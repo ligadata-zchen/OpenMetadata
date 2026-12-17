@@ -111,6 +111,12 @@
                 <groupId>org.antlr</groupId>
                 <artifactId>antlr4-maven-plugin</artifactId>
                 <version>${antlr.version}</version>
+                <configuration>
+                    <!-- Liga DI DSL / BSL grammars feed only the Python ingestion parsers -->
+                    <excludes>
+                        <exclude>com/ligadata/**</exclude>
+                    </excludes>
+                </configuration>
                 <executions>
                     <execution>
                         <phase>generate-resources</phase>
