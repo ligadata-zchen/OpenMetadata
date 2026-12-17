@@ -406,6 +406,10 @@ export interface ServiceConnection {
  *
  * Tableau Pipeline Connection Config
  *
+ * Liga-DI connection: DI DSL pipelines deployed on Flare 4.
+ *
+ * Liga-BSL connection: BSL modules, one subfolder of DSL files per module.
+ *
  * MlFlow Connection Config
  *
  * Sklearn Connection Config
@@ -2461,6 +2465,8 @@ export interface AirflowConnectionObject {
      * Regex to only include/exclude Process Chains that match the pattern.
      *
      * Regex exclude or include pipelines that match the pattern.
+     *
+     * Regex to only include/exclude modules that matches the pattern.
      */
     pipelineFilterPattern?: FilterPattern;
     /**
@@ -2629,6 +2635,26 @@ export interface AirflowConnectionObject {
      * administrator.
      */
     includeExtractRefreshes?: boolean;
+    /**
+     * Where the DI DSL is read from: the Flare 4 API (default) or a mounted volume.
+     *
+     * Where the BSL is read from: a mounted volume (default) or the BSL API once it is
+     * available.
+     */
+    dslSource?: SlSource;
+    /**
+     * Publish DSL schemas, caches, entities and segments as tables as well.
+     *
+     * Publish BSL schemas, caches, entities and segments as tables. BSL modules carry their
+     * lineage through these objects.
+     */
+    includeDslObjects?: boolean;
+    publish?:           PublishOptions;
+    /**
+     * perModule analyses every folder that holds DSL files on its own; singleUnit analyses all
+     * selected files together.
+     */
+    moduleMode?: ModuleMode;
     /**
      * Regex to only fetch MlModels with names matching the pattern.
      */
@@ -2876,6 +2902,8 @@ export interface UsernamePasswordAuthentication {
  * Regex to only include/exclude Process Chains that match the pattern.
  *
  * Regex exclude or include pipelines that match the pattern.
+ *
+ * Regex to only include/exclude modules that matches the pattern.
  *
  * Regex to only fetch MlModels with names matching the pattern.
  *
@@ -4780,6 +4808,120 @@ export enum DiscoveryMethod {
 }
 
 /**
+ * Where the DI DSL is read from: the Flare 4 API (default) or a mounted volume.
+ *
+ * Read the deployed DI DSL pipelines of one Flare 4 environment through the Flare portal
+ * and DIEnvService APIs.
+ *
+ * Read DSL files from a volume mounted at the same path on every ingestion runner.
+ *
+ * Where the BSL is read from: a mounted volume (default) or the BSL API once it is
+ * available.
+ *
+ * Read BSL modules from the BSL online API. Reserved: the API is not available yet.
+ */
+export interface SlSource {
+    /**
+     * Authorization header for DIEnvService, e.g. 'Basic ...'. Empty reuses the portal bearer
+     * token.
+     */
+    diAuthHeader?: string;
+    /**
+     * DIEnvService base URL. The service of an environment is <DI Base
+     * URL>/env-<x>/DIEnvService for namespace flare4-<x>.
+     */
+    diBaseUrl?: string;
+    /**
+     * DIEnvService URL per environment name or id, used before the derived URL.
+     */
+    diUrlMap?: { [key: string]: string };
+    /**
+     * Id of the Flare environment (stage, prod, ...) to ingest.
+     *
+     * BSL environment to ingest.
+     */
+    environment?: string;
+    /**
+     * Name of the selected Flare environment.
+     */
+    environmentName?: string;
+    /**
+     * Flare portal password.
+     */
+    password?: string;
+    /**
+     * Deployed pipeline names to ingest. Empty ingests every deployed pipeline of the
+     * environment.
+     */
+    pipelines?: string[];
+    /**
+     * Flare UI portal base URL used for login, environments and getDeployedDSL, e.g.
+     * http://host:8686/dataflare.
+     */
+    portalUrl?: string;
+    sourceType: SourceType;
+    /**
+     * HTTP timeout in seconds.
+     */
+    timeout?: number;
+    /**
+     * Flare portal token used instead of logging in. When username and password are also set, a
+     * rejected token triggers a login.
+     *
+     * BSL API token.
+     */
+    token?: string;
+    /**
+     * Flare portal user.
+     */
+    username?: string;
+    /**
+     * Verify the TLS certificates of the Flare endpoints.
+     */
+    verifySSL?: boolean;
+    /**
+     * envVars.json (EnvKV) with the ${VAR} values, relative to Root Path or absolute. A
+     * directory merges every JSON file in it.
+     */
+    envVarsFile?: string;
+    /**
+     * Glob of the DSL files to read.
+     */
+    filePattern?: string;
+    /**
+     * Directory of the mounted volume on the ingestion runner. Browsing and reading never leave
+     * it.
+     */
+    rootPath?: string;
+    /**
+     * Paths relative to Root Path. Liga-DI: DSL files or folders; Liga-BSL: module subfolders.
+     * Empty selects everything under Root Path.
+     */
+    selections?: string[];
+    /**
+     * BSL API base URL.
+     */
+    hostPort?: string;
+    /**
+     * BSL modules to ingest. Empty ingests every module.
+     */
+    modules?: string[];
+}
+
+/**
+ * Flare 4 API source type.
+ *
+ * Mounted volume source type.
+ *
+ * BSL API source type.
+ */
+export enum SourceType {
+    BslAPI = "BslApi",
+    Flare = "Flare",
+    Volume = "Volume",
+}
+
+/**
  * Configuration for Sink Component in the OpenMetadata Ingestion Framework.
  */
 export interface ElasticsSearch {
@@ -5000,6 +5142,17 @@ export enum HiveMetastoreConnectionDetailsType {
 }
 
 /**
+ * perModule analyses every folder that holds DSL files on its own; singleUnit analyses all
+ * selected files together.
+ *
+ * How the selected BSL folders are analysed.
+ */
+export enum ModuleMode {
+    PerModule = "perModule",
+    SingleUnit = "singleUnit",
+}
+
+/**
  * We support username/password or client certificate authentication
  *
  * Configuration for connecting to Nifi Basic Auth.
@@ -5207,6 +5360,50 @@ export interface PolicyAgentConfig {
      * Supports masked access policy extraction.
      */
     supportsMaskedAccess?: boolean;
+}
+
+/**
+ * Where and how the objects found in the DSL are published.
+ */
+export interface PublishOptions {
+    /**
+     * Publish column level lineage. Off publishes table level lineage only.
+     */
+    columnLineage?: boolean;
+    /**
+     * Database the DSL tables are published in.
+     */
+    databaseName?: string;
+    /**
+     * Database service for Hive destinations and jdbc / kafka origins. Created as
+     * CustomDatabase when it does not exist.
+     */
+    databaseServiceName: string;
+    /**
+     * Schema used when a destination does not name a <schema>.<table>.
+     */
+    defaultSchemaName?: string;
+    /**
+     * ${VAR} values that take precedence over Flare masterEnv and the env vars file.
+     */
+    envVarOverrides?: { [key: string]: string };
+    /**
+     * Publish the per-stage tables and hops as well.
+     */
+    includeStages?: boolean;
+    /**
+     * Off: an existing, different locationId is kept and reported.
+     */
+    locationIdOverwrite?: boolean;
+    /**
+     * Storage service for landing-zone origins and file destinations. Created as CustomStorage
+     * when it does not exist.
+     */
+    storageServiceName: string;
+    /**
+     * Off: tables and containers owned by another connector only get the locationId and lineage.
+     */
+    updateExistingColumns?: boolean;
 }
 
 /**
@@ -5706,6 +5903,8 @@ export enum AirflowConnectionType {
     KafkaConnect = "KafkaConnect",
     Kinesis = "Kinesis",
     KinesisFirehose = "KinesisFirehose",
+    LigaBSL = "LigaBSL",
+    LigaDI = "LigaDI",
     Lightdash = "Lightdash",
     Looker = "Looker",
     MCP = "Mcp",

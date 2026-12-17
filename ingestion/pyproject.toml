@@ -271,6 +271,15 @@ extend-exclude = [
     "ingestion/env",
     "../openmetadata-airflow-apis/build",
     "openmetadata-airflow-apis/build",
+    # verbatim ligameta-poc copies, kept byte-identical by scripts/liga/sync_from_poc.py
+    "src/metadata/ingestion/source/pipeline/ligadi/engine",
+    "ingestion/src/metadata/ingestion/source/pipeline/ligadi/engine",
+    "src/metadata/ingestion/source/pipeline/ligabsl/engine",
+    "ingestion/src/metadata/ingestion/source/pipeline/ligabsl/engine",
+    "tests/unit/topology/pipeline/liga/ligadi",
+    "ingestion/tests/unit/topology/pipeline/liga/ligadi",
+    "tests/unit/topology/pipeline/liga/ligabsl",
+    "ingestion/tests/unit/topology/pipeline/liga/ligabsl",
 ]
 
 [tool.ruff.format]
@@ -437,6 +446,8 @@ exclude = [
   "**/__pycache__",
   "src/metadata/generated/*",
   "src/metadata/__version__.py",
+  "src/metadata/ingestion/source/pipeline/ligadi/engine",
+  "src/metadata/ingestion/source/pipeline/ligabsl/engine",
 ]
 
 # Pin the analysis target to the lowest supported Python version so

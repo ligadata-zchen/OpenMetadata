@@ -604,6 +604,10 @@ services:
       - ingestion-volume-dags:/opt/airflow/dags
       - ingestion-volume-tmp:/tmp
       - /var/run/docker.sock:/var/run/docker.sock:z  # Need 600 permissions to run DockerOperator
+      # Liga-DI / Liga-BSL mounted-volume sources: the DSL folders, read-only, at the
+      # path the service's Root Path names (the same path on every ingestion runner).
+      # - /path/to/dsls:/opt/liga/dsl:ro
+      # - /path/to/bsls:/opt/liga/bsl:ro
 
 
   mock-oidc-provider:

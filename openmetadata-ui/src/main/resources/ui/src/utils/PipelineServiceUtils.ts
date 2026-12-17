@@ -12,6 +12,10 @@
  */
 
 import { cloneDeep } from 'lodash';
+import {
+  isLigaServiceType,
+  LIGA_SOURCE_UI_SCHEMA,
+} from '../constants/LigaSource.constants';
 import { COMMON_UI_SCHEMA } from '../constants/ServiceUISchema.constant';
 import { PipelineServiceType } from '../generated/entity/services/pipelineService';
 import { loadConnectionSchema } from './loadConnectionSchema';
@@ -60,6 +64,10 @@ const pipelineSchemaLoaders: Partial<
     loadConnectionSchema('connections/pipeline/data360PipelineConnection.json'),
   [PipelineServiceType.TableauPipeline]: () =>
     loadConnectionSchema('connections/pipeline/tableauPipelineConnection.json'),
+  [PipelineServiceType.LigaDI]: () =>
+    loadConnectionSchema('connections/pipeline/ligaDIConnection.json'),
+  [PipelineServiceType.LigaBSL]: () =>
+    loadConnectionSchema('connections/pipeline/ligaBSLConnection.json'),
 };
 
 const resolveSchemaModule = (mod: SchemaModule): Record<string, unknown> => {
@@ -71,7 +79,10 @@ const resolveSchemaModule = (mod: SchemaModule): Record<string, unknown> => {
 export const getPipelineConfig = async (type: PipelineServiceType) => {
   const loader = pipelineSchemaLoaders[type];
   let schema: Record<string, unknown> = {};
-  const uiSchema = { ...COMMON_UI_SCHEMA };
+  const uiSchema = {
+    ...COMMON_UI_SCHEMA,
+    ...(isLigaServiceType(type) && LIGA_SOURCE_UI_SCHEMA),
+  };
 
   if (loader) {
     const mod = await loader();

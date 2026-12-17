@@ -1,0 +1,15 @@
+{
+  "EnvKV" : {
+    "${cephfs_verified}" : "rfs://flaredriver:7787/mnt/cephfs/verified/",
+    "${Schema_Name}" : "flare4_k8",
+    "${cephfs_bad}" : "rfs://flaredriver:7787/mnt/cephfs/bad/",
+    "${RFS_FS_Processed}" : "rfs://flaredriver:7787/opt/Flare4/Data/processed",
+    "${HDFS_OUTPUT}" : "/user/ldprod/QA/Flare4/Dev/",
+    "${RFS_FS_Output}" : "rfs://flaredriver:7787/opt/Flare4/Data/output",
+    "${cephfs_live}" : "rfs://flaredriver:7787/mnt/cephfs/live/",
+    "${RFS_FS_Live}" : "rfs://flaredriver:7787/opt/Flare4/Data/live",
+    "${RFS_FS_Bad}" : "rfs://flaredriver:7787/opt/Flare4/Data/bad",
+    "${cephfs_processed}" : "rfs://flaredriver:7787/mnt/cephfs/processed/",
+    "${RFS_FS_Verified}" : "rfs://flaredriver:7787/opt/Flare4/Data/verified"
+  }
+}

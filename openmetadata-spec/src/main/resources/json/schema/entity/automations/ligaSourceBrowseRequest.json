@@ -1,0 +1,51 @@
+{
+  "$id": "https://open-metadata.org/schema/entity/automations/ligaSourceBrowseRequest.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LigaSourceBrowseRequest",
+  "javaType": "org.openmetadata.schema.entity.automations.LigaSourceBrowseRequest",
+  "description": "List what a Liga-DI / Liga-BSL source offers (Flare environments, deployed pipelines, folders of the mounted volume), run on the ingestion runner.",
+  "type": "object",
+  "definitions": {
+    "browseAction": {
+      "javaType": "org.openmetadata.schema.entity.automations.LigaSourceBrowseAction",
+      "description": "What to list.",
+      "type": "string",
+      "enum": ["LIST_ENVIRONMENTS", "LIST_PIPELINES", "LIST_FOLDER"]
+    }
+  },
+  "properties": {
+    "action": {
+      "description": "What to list.",
+      "$ref": "#/definitions/browseAction"
+    },
+    "connectionType": {
+      "description": "Pipeline service type of the connection: LigaDI or LigaBSL.",
+      "type": "string"
+    },
+    "connection": {
+      "description": "Connection as entered in the service form.",
+      "$ref": "../services/pipelineService.json#/definitions/pipelineConnection"
+    },
+    "serviceName": {
+      "description": "Name of the existing service the form edits, to reuse its stored secrets.",
+      "$ref": "../../type/basic.json#/definitions/entityName",
+      "default": null
+    },
+    "path": {
+      "description": "LIST_FOLDER: folder relative to the volume root path; empty lists the root.",
+      "type": "string",
+      "default": ""
+    },
+    "secretsManagerProvider": {
+      "description": "Secrets Manager Provider to use for fetching secrets.",
+      "$ref": "../../security/secrets/secretsManagerProvider.json",
+      "default": "db"
+    },
+    "ingestionRunner": {
+      "description": "Optional value of the ingestion runner name responsible for running the request",
+      "type": "string"
+    }
+  },
+  "required": ["action", "connectionType", "connection"],
+  "additionalProperties": false
+}

@@ -44,7 +44,9 @@
         "MicrosoftFabricPipeline",
         "Data360Pipeline",
         "SapBw4HanaPipeline",
-        "TableauPipeline"
+        "TableauPipeline",
+        "LigaDI",
+        "LigaBSL"
       ],
       "javaEnums": [
         {
@@ -130,6 +132,12 @@
         },
         {
           "name": "TableauPipeline"
+        },
+        {
+          "name": "LigaDI"
+        },
+        {
+          "name": "LigaBSL"
         }
       ]
     },
@@ -227,6 +235,12 @@
             },
             {
               "$ref": "./connections/pipeline/tableauPipelineConnection.json"
+            },
+            {
+              "$ref": "./connections/pipeline/ligaDIConnection.json"
+            },
+            {
+              "$ref": "./connections/pipeline/ligaBSLConnection.json"
             }
           ]
         }

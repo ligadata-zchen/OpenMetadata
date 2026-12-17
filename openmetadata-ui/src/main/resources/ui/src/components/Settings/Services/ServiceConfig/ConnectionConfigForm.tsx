@@ -39,6 +39,10 @@ import {
   COLLATE_SAAS_RUNNER,
   RUNNER,
 } from '../../../../constants/constants';
+import {
+  isLigaServiceType,
+  LIGA_SOURCE_PICKER_FIELD,
+} from '../../../../constants/LigaSource.constants';
 import { useAirflowStatus } from '../../../../context/AirflowStatusProvider/AirflowStatusProvider';
 import { useApplicationStore } from '../../../../hooks/useApplicationStore';
 import {
@@ -77,6 +81,7 @@ import {
   ConnectionConfigFormHandle,
   ConnectionConfigFormProps,
 } from './ConnectionConfigForm.interface';
+import LigaSourcePicker from './LigaSourcePicker/LigaSourcePicker';
 
 const ConnectionConfigForm = forwardRef<
   ConnectionConfigFormHandle,
@@ -205,6 +210,7 @@ const ConnectionConfigForm = forwardRef<
     const customFields: RegistryFieldsType = {
       BooleanField: BooleanFieldTemplate,
       authSelect: AuthSelectField,
+      [LIGA_SOURCE_PICKER_FIELD]: LigaSourcePicker,
     };
 
     const connectionSchema = useMemo(
@@ -362,8 +368,24 @@ const ConnectionConfigForm = forwardRef<
     );
 
     const formContext = useMemo(
-      () => ({ handleFocus: handleFieldFocus }),
-      [handleFieldFocus]
+      () => ({
+        handleFocus: handleFieldFocus,
+        ...(isLigaServiceType(serviceType) && {
+          ligaSource: {
+            connectionType: serviceType,
+            config: formatFormDataForSubmit(currentFormData),
+            serviceName: data?.name,
+            ingestionRunner,
+          },
+        }),
+      }),
+      [
+        currentFormData,
+        data?.name,
+        handleFieldFocus,
+        ingestionRunner,
+        serviceType,
+      ]
     );
 
     useEffect(() => {

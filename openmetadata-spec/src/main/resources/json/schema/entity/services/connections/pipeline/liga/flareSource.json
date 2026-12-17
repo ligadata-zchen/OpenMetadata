@@ -1,0 +1,99 @@
+{
+  "$id": "https://open-metadata.org/schema/entity/services/connections/pipeline/liga/flareSource.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Flare 4 API",
+  "description": "Read the deployed DI DSL pipelines of one Flare 4 environment through the Flare portal and DIEnvService APIs.",
+  "javaType": "org.openmetadata.schema.services.connections.pipeline.liga.FlareSource",
+  "type": "object",
+  "definitions": {
+    "flareSourceType": {
+      "description": "Flare 4 API source type.",
+      "type": "string",
+      "enum": ["Flare"],
+      "default": "Flare"
+    }
+  },
+  "properties": {
+    "sourceType": {
+      "title": "Source Type",
+      "$ref": "#/definitions/flareSourceType",
+      "default": "Flare"
+    },
+    "portalUrl": {
+      "title": "Flare Portal URL",
+      "description": "Flare UI portal base URL used for login, environments and getDeployedDSL, e.g. http://host:8686/dataflare.",
+      "type": "string",
+      "format": "uri"
+    },
+    "diBaseUrl": {
+      "title": "DI Base URL",
+      "description": "DIEnvService base URL. The service of an environment is <DI Base URL>/env-<x>/DIEnvService for namespace flare4-<x>.",
+      "type": "string",
+      "format": "uri"
+    },
+    "diUrlMap": {
+      "title": "DI URL Overrides",
+      "description": "DIEnvService URL per environment name or id, used before the derived URL.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "username": {
+      "title": "Username",
+      "description": "Flare portal user.",
+      "type": "string"
+    },
+    "password": {
+      "title": "Password",
+      "description": "Flare portal password.",
+      "type": "string",
+      "format": "password"
+    },
+    "token": {
+      "title": "Portal Token",
+      "description": "Flare portal token used instead of logging in. When username and password are also set, a rejected token triggers a login.",
+      "type": "string",
+      "format": "password"
+    },
+    "diAuthHeader": {
+      "title": "DI Authorization Header",
+      "description": "Authorization header for DIEnvService, e.g. 'Basic ...'. Empty reuses the portal bearer token.",
+      "type": "string",
+      "format": "password"
+    },
+    "environment": {
+      "title": "Environment",
+      "description": "Id of the Flare environment (stage, prod, ...) to ingest.",
+      "type": "string"
+    },
+    "environmentName": {
+      "title": "Environment Name",
+      "description": "Name of the selected Flare environment.",
+      "type": "string"
+    },
+    "pipelines": {
+      "title": "Pipelines",
+      "description": "Deployed pipeline names to ingest. Empty ingests every deployed pipeline of the environment.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "timeout": {
+      "title": "Timeout",
+      "description": "HTTP timeout in seconds.",
+      "type": "integer",
+      "default": 60
+    },
+    "verifySSL": {
+      "title": "Verify SSL",
+      "description": "Verify the TLS certificates of the Flare endpoints.",
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": ["sourceType", "portalUrl", "environment"],
+  "additionalProperties": false
+}

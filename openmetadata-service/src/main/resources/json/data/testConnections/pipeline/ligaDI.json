@@ -1,0 +1,43 @@
+{
+    "name": "LigaDI",
+    "displayName": "Liga-DI Test Connection",
+    "description": "This Test Connection validates the DSL source (Flare 4 API or mounted volume), that its DSL parses, and the services the DSL objects are published into.",
+    "steps": [
+        {
+            "name": "CheckAccess",
+            "description": "Log in to Flare and find the selected environment, or find the Root Path on the ingestion runner.",
+            "errorMessage": "Failed to reach the DSL source, please validate the Flare URLs and credentials, or that the volume is mounted on the ingestion runner",
+            "shortCircuit": true,
+            "mandatory": true,
+            "category": "ConnectionGate"
+        },
+        {
+            "name": "GetPipelines",
+            "description": "List the deployed pipelines of the environment, or the DSL files of the selection.",
+            "errorMessage": "Failed to list the DSL pipelines, please validate the environment, the selection and the filters",
+            "shortCircuit": false,
+            "mandatory": true
+        },
+        {
+            "name": "ParseDsl",
+            "description": "Fetch the DSL and parse it with the DI DSL grammar.",
+            "errorMessage": "The DSL could not be fetched or parsed",
+            "shortCircuit": false,
+            "mandatory": true
+        },
+        {
+            "name": "CheckTargetServices",
+            "description": "Look up the database and storage services the tables and containers are published into; missing ones are created on the first run.",
+            "errorMessage": "Failed to look up the target services",
+            "shortCircuit": false,
+            "mandatory": true
+        },
+        {
+            "name": "CheckCustomProperties",
+            "description": "Check the locationId, ligaSource and ligaVersion custom properties.",
+            "errorMessage": "Failed to look up the Liga custom properties",
+            "shortCircuit": false,
+            "mandatory": false
+        }
+    ]
+}

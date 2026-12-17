@@ -44,18 +44,21 @@ import org.openmetadata.schema.ServiceConnectionEntityInterface;
 import org.openmetadata.schema.ServiceEntityInterface;
 import org.openmetadata.schema.api.data.RestoreEntity;
 import org.openmetadata.schema.entity.automations.CreateWorkflow;
+import org.openmetadata.schema.entity.automations.LigaSourceBrowseRequest;
 import org.openmetadata.schema.entity.automations.QueryRunnerRequest;
 import org.openmetadata.schema.entity.automations.TestServiceConnectionRequest;
 import org.openmetadata.schema.entity.automations.TestSparkEngineConnectionRequest;
 import org.openmetadata.schema.entity.automations.Workflow;
 import org.openmetadata.schema.entity.automations.WorkflowStatus;
 import org.openmetadata.schema.entity.automations.WorkflowType;
+import org.openmetadata.schema.entity.services.ServiceType;
 import org.openmetadata.schema.entity.services.ingestionPipelines.PipelineServiceClientResponse;
 import org.openmetadata.schema.metadataIngestion.ReverseIngestionPipeline;
 import org.openmetadata.schema.type.EntityHistory;
 import org.openmetadata.schema.type.EntityReference;
 import org.openmetadata.schema.type.Include;
 import org.openmetadata.schema.type.MetadataOperation;
+import org.openmetadata.schema.type.PipelineConnection;
 import org.openmetadata.schema.utils.ResultList;
 import org.openmetadata.sdk.PipelineServiceClientInterface;
 import org.openmetadata.service.Entity;
@@ -632,6 +635,7 @@ public class WorkflowResource extends EntityResource<Workflow, WorkflowRepositor
       case REVERSE_INGESTION -> authorizeReverseIngestionTrigger(securityContext, workflow);
       case QUERY_RUNNER -> authorizeQueryRunnerTrigger(securityContext, workflow);
       case TEST_SPARK_ENGINE_CONNECTION -> authorizeSparkEngineTrigger(securityContext, workflow);
+      case LIGA_SOURCE_BROWSE -> authorizeLigaSourceBrowseTrigger(securityContext, workflow);
       case null -> throw unauthorizableTrigger(workflow, "it has no workflow type");
     }
   }
@@ -773,11 +777,26 @@ public class WorkflowResource extends EntityResource<Workflow, WorkflowRepositor
 
   private void authorizeTestConnection(
       SecurityContext securityContext, TestServiceConnectionRequest testRequest) {
-    String serviceName = testRequest.getServiceName();
+    authorizeConnectionUse(
+        securityContext, testRequest.getServiceName(), testRequest.getServiceType());
+  }
 
-    if (serviceName != null && testRequest.getServiceType() != null) {
-      String serviceEntityType =
-          Entity.getServiceEntityRepository(testRequest.getServiceType()).getEntityType();
+  /**
+   * A Liga browse runs on the ingestion runner with the connection it carries, like a test
+   * connection, so it is authorized the same way.
+   */
+  private void authorizeLigaSourceBrowseTrigger(
+      SecurityContext securityContext, Workflow workflow) {
+    if (!(typedRequest(workflow) instanceof LigaSourceBrowseRequest browseRequest)) {
+      throw unauthorizableTrigger(workflow, "request is not a valid LigaSourceBrowseRequest");
+    }
+    authorizeConnectionUse(securityContext, browseRequest.getServiceName(), ServiceType.PIPELINE);
+  }
+
+  private void authorizeConnectionUse(
+      SecurityContext securityContext, String serviceName, ServiceType serviceType) {
+    if (serviceName != null && serviceType != null) {
+      String serviceEntityType = Entity.getServiceEntityRepository(serviceType).getEntityType();
       OperationContext serviceOpCtx =
           new OperationContext(serviceEntityType, MetadataOperation.EDIT_ALL);
       ResourceContext<?> serviceResourceCtx =
@@ -828,6 +847,11 @@ public class WorkflowResource extends EntityResource<Workflow, WorkflowRepositor
       if (!ConnectionSecretsGuard.readsStoredSecrets(securityContext)) {
         requireSecretsReenteredOnRetarget(workflow, originalWorkflow);
       }
+    } else if (WorkflowType.LIGA_SOURCE_BROWSE.equals(workflow.getWorkflowType())) {
+      originalWorkflow = buildFromStoredLigaConnection(securityContext, workflow);
+      if (!ConnectionSecretsGuard.readsStoredSecrets(securityContext)) {
+        requireLigaSecretsReenteredOnRetarget(workflow, originalWorkflow);
+      }
     } else {
       originalWorkflow =
           repository.findByNameOrNull(workflow.getFullyQualifiedName(), Include.NON_DELETED);
@@ -867,11 +891,7 @@ public class WorkflowResource extends EntityResource<Workflow, WorkflowRepositor
     } catch (AuthorizationException e) {
       Workflow workflowConverted =
           (Workflow) ClassConverterFactory.getConverter(Workflow.class).convert(workflow);
-      if (workflowConverted.getRequest() instanceof TestServiceConnectionRequest) {
-        ((ServiceConnectionEntityInterface)
-                ((TestServiceConnectionRequest) workflowConverted.getRequest()).getConnection())
-            .setConfig(null);
-      }
+      nullifyConnectionConfig(workflowConverted.getRequest());
       return workflowConverted;
     }
     Workflow workflowDecrypted = secretsManager.decryptWorkflow(workflow);
@@ -910,5 +930,56 @@ public class WorkflowResource extends EntityResource<Workflow, WorkflowRepositor
       }
     }
     return originalWorkflow;
+  }
+
+  private static void nullifyConnectionConfig(Object request) {
+    if (request instanceof TestServiceConnectionRequest testRequest) {
+      ((ServiceConnectionEntityInterface) testRequest.getConnection()).setConfig(null);
+    } else if (request instanceof LigaSourceBrowseRequest browseRequest) {
+      browseRequest.getConnection().setConfig(null);
+    }
+  }
+
+  /**
+   * A browse from the form of an existing Liga service carries masked secrets; the stored service
+   * connection supplies them, as for a test connection.
+   */
+  private Workflow buildFromStoredLigaConnection(
+      SecurityContext securityContext, Workflow workflow) {
+    final Workflow originalWorkflow =
+        (Workflow) ClassConverterFactory.getConverter(Workflow.class).convert(workflow);
+    if (originalWorkflow.getRequest() instanceof LigaSourceBrowseRequest browseRequest
+        && browseRequest.getServiceName() != null) {
+      final EntityRepository<? extends EntityInterface<?>> serviceRepository =
+          Entity.getServiceEntityRepository(ServiceType.PIPELINE);
+      final ServiceEntityInterface storedService =
+          (ServiceEntityInterface)
+              serviceRepository.findByNameOrNull(
+                  browseRequest.getServiceName(), Include.NON_DELETED);
+      if (storedService != null && storedService.getConnection() != null) {
+        authorizer.authorize(
+            securityContext,
+            new OperationContext(serviceRepository.getEntityType(), MetadataOperation.EDIT_ALL),
+            new ResourceContext<>(serviceRepository.getEntityType(), storedService.getId(), null));
+        browseRequest.setConnection((PipelineConnection) storedService.getConnection());
+      }
+    }
+    return originalWorkflow;
+  }
+
+  /** A browse against another endpoint may not borrow the stored secrets it would be sent. */
+  private static void requireLigaSecretsReenteredOnRetarget(Workflow workflow, Workflow original) {
+    final Workflow converted =
+        (Workflow) ClassConverterFactory.getConverter(Workflow.class).convert(workflow);
+    if (converted.getRequest() instanceof LigaSourceBrowseRequest request
+        && original.getRequest() instanceof LigaSourceBrowseRequest stored
+        && request.getConnection() != null
+        && stored.getConnection() != null) {
+      ConnectionSecretsGuard.requireSecretsReenteredOnRetarget(
+          request.getConnection().getConfig(),
+          stored.getConnection().getConfig(),
+          request.getConnectionType(),
+          ServiceType.PIPELINE);
+    }
   }
 }

@@ -1,0 +1,43 @@
+{
+    "name": "LigaBSL",
+    "displayName": "Liga-BSL Test Connection",
+    "description": "This Test Connection validates the DSL source (mounted volume, or the BSL API once available), that its DSL parses, and the services the DSL objects are published into.",
+    "steps": [
+        {
+            "name": "CheckAccess",
+            "description": "Find the Root Path on the ingestion runner.",
+            "errorMessage": "Failed to reach the DSL source, please validate that the volume is mounted on the ingestion runner",
+            "shortCircuit": true,
+            "mandatory": true,
+            "category": "ConnectionGate"
+        },
+        {
+            "name": "GetModules",
+            "description": "List the BSL modules (folders holding DSL files) of the selection.",
+            "errorMessage": "Failed to list the BSL modules, please validate the selection and the filters",
+            "shortCircuit": false,
+            "mandatory": true
+        },
+        {
+            "name": "ParseDsl",
+            "description": "Fetch the DSL and parse it with the BSL grammar.",
+            "errorMessage": "The DSL could not be fetched or parsed",
+            "shortCircuit": false,
+            "mandatory": true
+        },
+        {
+            "name": "CheckTargetServices",
+            "description": "Look up the database and storage services the tables and containers are published into; missing ones are created on the first run.",
+            "errorMessage": "Failed to look up the target services",
+            "shortCircuit": false,
+            "mandatory": true
+        },
+        {
+            "name": "CheckCustomProperties",
+            "description": "Check the locationId, ligaSource and ligaVersion custom properties.",
+            "errorMessage": "Failed to look up the Liga custom properties",
+            "shortCircuit": false,
+            "mandatory": false
+        }
+    ]
+}

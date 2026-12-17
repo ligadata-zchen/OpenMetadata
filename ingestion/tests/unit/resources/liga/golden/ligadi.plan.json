@@ -1,0 +1,6439 @@
+{
+ "counts": {
+  "container": 5,
+  "database": 1,
+  "databaseSchema": 2,
+  "databaseService": 1,
+  "extensionFix": 10,
+  "lineage": 6,
+  "pipeline": 3,
+  "pipelineService": 1,
+  "storageService": 1,
+  "table": 6
+ },
+ "requests": [
+  {
+   "body": {
+    "connection": {
+     "config": {
+      "type": "CustomDatabase"
+     }
+    },
+    "description": "Created from DI DSL",
+    "name": "liga_db",
+    "serviceType": "CustomDatabase"
+   },
+   "kind": "databaseService",
+   "method": "PUT",
+   "name": "liga_db",
+   "path": "/v1/services/databaseServices",
+   "skipIfExists": "/v1/services/databaseServices/name/liga_db"
+  },
+  {
+   "body": {
+    "description": "Created from DI DSL",
+    "name": "dsl",
+    "service": "liga_db"
+   },
+   "kind": "database",
+   "method": "PUT",
+   "name": "liga_db.dsl",
+   "path": "/v1/databases"
+  },
+  {
+   "body": {
+    "database": "liga_db.dsl",
+    "description": "Created from DI DSL",
+    "displayName": "dsl",
+    "name": "dsl"
+   },
+   "kind": "databaseSchema",
+   "method": "PUT",
+   "name": "liga_db.dsl.dsl",
+   "path": "/v1/databaseSchemas"
+  },
+  {
+   "body": {
+    "database": "liga_db.dsl",
+    "description": "Created from DI DSL",
+    "displayName": "flare4_k8",
+    "name": "flare4_k8"
+   },
+   "kind": "databaseSchema",
+   "method": "PUT",
+   "name": "liga_db.dsl.flare4_k8",
+   "path": "/v1/databaseSchemas"
+  },
+  {
+   "body": {
+    "columns": [
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "Hs_make",
+      "name": "Hs_make",
+      "ordinalPosition": 1
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "Hs_mdel",
+      "name": "Hs_mdel",
+      "ordinalPosition": 2
+     },
+     {
+      "dataType": "INT",
+      "dataTypeDisplay": "Int",
+      "displayName": "_2g",
+      "name": "_2g",
+      "ordinalPosition": 3
+     },
+     {
+      "dataType": "INT",
+      "dataTypeDisplay": "Int",
+      "displayName": "_3g",
+      "name": "_3g",
+      "ordinalPosition": 4
+     },
+     {
+      "dataType": "INT",
+      "dataTypeDisplay": "Int",
+      "displayName": "_3gp",
+      "name": "_3gp",
+      "ordinalPosition": 5
+     },
+     {
+      "dataType": "INT",
+      "dataTypeDisplay": "Int",
+      "displayName": "_lte",
+      "name": "_lte",
+      "ordinalPosition": 6
+     },
+     {
+      "dataType": "INT",
+      "dataTypeDisplay": "Int",
+      "displayName": "Gprs",
+      "name": "Gprs",
+      "ordinalPosition": 7
+     },
+     {
+      "dataType": "INT",
+      "dataTypeDisplay": "Int",
+      "displayName": "Edge",
+      "name": "Edge",
+      "ordinalPosition": 8
+     },
+     {
+      "dataType": "INT",
+      "dataTypeDisplay": "Int",
+      "displayName": "Device_category",
+      "name": "Device_category",
+      "ordinalPosition": 9
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "Msisdn",
+      "name": "Msisdn",
+      "ordinalPosition": 10
+     }
+    ],
+    "databaseSchema": "liga_db.dsl.dsl",
+    "description": "DI DSL destination (cache)\n- dslFqn: `com.ligadata.diexecsvc.Caches.DimAdc_DimAdc`\n- defined in: `dsls/v1/DimAdc.dsl#L36`",
+    "displayName": "DimAdc_DimAdc",
+    "name": "DimAdc_DimAdc",
+    "sourceUrl": "dsls/v1/DimAdc.dsl#L36",
+    "tableType": "Regular"
+   },
+   "kind": "table",
+   "method": "PUT",
+   "name": "liga_db.dsl.dsl.DimAdc_DimAdc",
+   "path": "/v1/tables"
+  },
+  {
+   "body": {
+    "columns": [
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "opco_id",
+      "name": "opco_id",
+      "ordinalPosition": 1
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "structure_version",
+      "name": "structure_version",
+      "ordinalPosition": 2
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "chargeableparty",
+      "name": "chargeableparty",
+      "ordinalPosition": 3
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "servicetype",
+      "name": "servicetype",
+      "ordinalPosition": 4
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "servicesubtype",
+      "name": "servicesubtype",
+      "ordinalPosition": 5
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "servedmsisdn",
+      "name": "servedmsisdn",
+      "ordinalPosition": 6
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "servedmsisdn_norm",
+      "name": "servedmsisdn_norm",
+      "ordinalPosition": 7
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "servedimsi",
+      "name": "servedimsi",
+      "ordinalPosition": 8
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "servedimei",
+      "name": "servedimei",
+      "ordinalPosition": 9
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "chargedmsisdn",
+      "name": "chargedmsisdn",
+      "ordinalPosition": 10
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "providermsisdn",
+      "name": "providermsisdn",
+      "ordinalPosition": 11
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "serviceidentifier",
+      "name": "serviceidentifier",
+      "ordinalPosition": 12
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "servicescenario",
+      "name": "servicescenario",
+      "ordinalPosition": 13
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "roamingposition",
+      "name": "roamingposition",
+      "ordinalPosition": 14
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "unique_record_identifier",
+      "name": "unique_record_identifier",
+      "ordinalPosition": 15
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "partialsequencenumber",
+      "name": "partialsequencenumber",
+      "ordinalPosition": 16
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "lastpartialoutput",
+      "name": "lastpartialoutput",
+      "ordinalPosition": 17
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "chrononumber",
+      "name": "chrononumber",
+      "ordinalPosition": 18
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "callreferencenumber",
+      "name": "callreferencenumber",
+      "ordinalPosition": 19
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "servicesessionid",
+      "name": "servicesessionid",
+      "ordinalPosition": 20
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "netflag",
+      "name": "netflag",
+      "ordinalPosition": 21
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "peakflag",
+      "name": "peakflag",
+      "ordinalPosition": 22
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "paytype",
+      "name": "paytype",
+      "ordinalPosition": 23
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "chargingcontextid",
+      "name": "chargingcontextid",
+      "ordinalPosition": 24
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "servicecontextid",
+      "name": "servicecontextid",
+      "ordinalPosition": 25
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "servingelement",
+      "name": "servingelement",
+      "ordinalPosition": 26
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "chargestarttime",
+      "name": "chargestarttime",
+      "ordinalPosition": 27
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "chargestoptime",
+      "name": "chargestoptime",
+      "ordinalPosition": 28
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "totalcharge_money",
+      "name": "totalcharge_money",
+      "ordinalPosition": 29
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "totalcharge_units",
+      "name": "totalcharge_units",
+      "ordinalPosition": 30
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "totalcharge_units_unit",
+      "name": "totalcharge_units_unit",
+      "ordinalPosition": 31
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "serviceduration",
+      "name": "serviceduration",
+      "ordinalPosition": 32
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "serviceduration_unit",
+      "name": "serviceduration_unit",
+      "ordinalPosition": 33
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "debitunits",
+      "name": "debitunits",
+      "ordinalPosition": 34
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "creditunits",
+      "name": "creditunits",
+      "ordinalPosition": 35
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "freeunits",
+      "name": "freeunits",
+      "ordinalPosition": 36
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ratedunits_unit",
+      "name": "ratedunits_unit",
+      "ordinalPosition": 37
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "sourcefilename",
+      "name": "sourcefilename",
+      "ordinalPosition": 38
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "currencycode",
+      "name": "currencycode",
+      "ordinalPosition": 39
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "serviceclassid",
+      "name": "serviceclassid",
+      "ordinalPosition": 40
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "accountgroupid",
+      "name": "accountgroupid",
+      "ordinalPosition": 41
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "friendsandfamilyindicator",
+      "name": "friendsandfamilyindicator",
+      "ordinalPosition": 42
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "friendsandfamilynumber",
+      "name": "friendsandfamilynumber",
+      "ordinalPosition": 43
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ccn_nodename",
+      "name": "ccn_nodename",
+      "ordinalPosition": 44
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "sdp_nodename",
+      "name": "sdp_nodename",
+      "ordinalPosition": 45
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "resultcode",
+      "name": "resultcode",
+      "ordinalPosition": 46
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "resultcodeextenstion",
+      "name": "resultcodeextenstion",
+      "ordinalPosition": 47
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "serviceextension",
+      "name": "serviceextension",
+      "ordinalPosition": 48
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ccntriggertime",
+      "name": "ccntriggertime",
+      "ordinalPosition": 49
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "terminationcause",
+      "name": "terminationcause",
+      "ordinalPosition": 50
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "causecode",
+      "name": "causecode",
+      "ordinalPosition": 51
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "numberofsdpinterrogations",
+      "name": "numberofsdpinterrogations",
+      "ordinalPosition": 52
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "tariffinfo",
+      "name": "tariffinfo",
+      "ordinalPosition": 53
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "serviceofferings_orig",
+      "name": "serviceofferings_orig",
+      "ordinalPosition": 54
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "serviceofferings",
+      "name": "serviceofferings",
+      "ordinalPosition": 55
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "communityinformation",
+      "name": "communityinformation",
+      "ordinalPosition": 56
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "das",
+      "name": "das",
+      "ordinalPosition": 57
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "subdas",
+      "name": "subdas",
+      "ordinalPosition": 58
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "providersdas",
+      "name": "providersdas",
+      "ordinalPosition": 59
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "providerssubdas",
+      "name": "providerssubdas",
+      "ordinalPosition": 60
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "usagecounters",
+      "name": "usagecounters",
+      "ordinalPosition": 61
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "accumulators",
+      "name": "accumulators",
+      "ordinalPosition": 62
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "usedoffers",
+      "name": "usedoffers",
+      "ordinalPosition": 63
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "zonediscounts",
+      "name": "zonediscounts",
+      "ordinalPosition": 64
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "pamdata",
+      "name": "pamdata",
+      "ordinalPosition": 65
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "specifiedconsumptions_offers",
+      "name": "specifiedconsumptions_offers",
+      "ordinalPosition": 66
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "specifiedconsumptions_offerattributes",
+      "name": "specifiedconsumptions_offerattributes",
+      "ordinalPosition": 67
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "specifiedconsumptions_das",
+      "name": "specifiedconsumptions_das",
+      "ordinalPosition": 68
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "specifiedconsumptions_nocost",
+      "name": "specifiedconsumptions_nocost",
+      "ordinalPosition": 69
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "specifiedconsumptions_duration",
+      "name": "specifiedconsumptions_duration",
+      "ordinalPosition": 70
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "specifiedconsumptions_usagecounters",
+      "name": "specifiedconsumptions_usagecounters",
+      "ordinalPosition": 71
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "specifiedconsumptions_accumulators",
+      "name": "specifiedconsumptions_accumulators",
+      "ordinalPosition": 72
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "appliedproductfees_total",
+      "name": "appliedproductfees_total",
+      "ordinalPosition": 73
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "appliedproductfees_das",
+      "name": "appliedproductfees_das",
+      "ordinalPosition": 74
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "appliedproductfees_usagecounters",
+      "name": "appliedproductfees_usagecounters",
+      "ordinalPosition": 75
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "bonus_amounts",
+      "name": "bonus_amounts",
+      "ordinalPosition": 76
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "bonus_das",
+      "name": "bonus_das",
+      "ordinalPosition": 77
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "bonus_accumulators",
+      "name": "bonus_accumulators",
+      "ordinalPosition": 78
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "bonus_lifecycle",
+      "name": "bonus_lifecycle",
+      "ordinalPosition": 79
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "bonus_offers",
+      "name": "bonus_offers",
+      "ordinalPosition": 80
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "authorizedqos",
+      "name": "authorizedqos",
+      "ordinalPosition": 81
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "usedunchargedserviceunits",
+      "name": "usedunchargedserviceunits",
+      "ordinalPosition": 82
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "usedunchargedserviceunits_unit",
+      "name": "usedunchargedserviceunits_unit",
+      "ordinalPosition": 83
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "trunkinformationincoming",
+      "name": "trunkinformationincoming",
+      "ordinalPosition": 84
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "trunkinformationoutgoing",
+      "name": "trunkinformationoutgoing",
+      "ordinalPosition": 85
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "creditcontrolfailurehandling",
+      "name": "creditcontrolfailurehandling",
+      "ordinalPosition": 86
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "usersessionid",
+      "name": "usersessionid",
+      "ordinalPosition": 87
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "relatedicid",
+      "name": "relatedicid",
+      "ordinalPosition": 88
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "subscriptionidlocation",
+      "name": "subscriptionidlocation",
+      "ordinalPosition": 89
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "serviceproviderid",
+      "name": "serviceproviderid",
+      "ordinalPosition": 90
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "otherpartymsisdn",
+      "name": "otherpartymsisdn",
+      "ordinalPosition": 91
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "otherpartymsisdn_norm",
+      "name": "otherpartymsisdn_norm",
+      "ordinalPosition": 92
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "otherpartymnprn",
+      "name": "otherpartymnprn",
+      "ordinalPosition": 93
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "otherpartylocation",
+      "name": "otherpartylocation",
+      "ordinalPosition": 94
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "otherpartymnpresult",
+      "name": "otherpartymnpresult",
+      "ordinalPosition": 95
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "otherpartymnpimsi",
+      "name": "otherpartymnpimsi",
+      "ordinalPosition": 96
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "subscriptiontype",
+      "name": "subscriptiontype",
+      "ordinalPosition": 97
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "smscaddress",
+      "name": "smscaddress",
+      "ordinalPosition": 98
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "chargingid",
+      "name": "chargingid",
+      "ordinalPosition": 99
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "pdptype",
+      "name": "pdptype",
+      "ordinalPosition": 100
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "pdpaddress",
+      "name": "pdpaddress",
+      "ordinalPosition": 101
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "sgsnaddress",
+      "name": "sgsnaddress",
+      "ordinalPosition": 102
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ggsnaddress",
+      "name": "ggsnaddress",
+      "ordinalPosition": 103
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "apn",
+      "name": "apn",
+      "ordinalPosition": 104
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "chargingcharacteristics",
+      "name": "chargingcharacteristics",
+      "ordinalPosition": 105
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "rattype",
+      "name": "rattype",
+      "ordinalPosition": 106
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "imei",
+      "name": "imei",
+      "ordinalPosition": 107
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "pdpcontexttype",
+      "name": "pdpcontexttype",
+      "ordinalPosition": 108
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "nasport",
+      "name": "nasport",
+      "ordinalPosition": 109
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "locationmccmnc",
+      "name": "locationmccmnc",
+      "ordinalPosition": 110
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "locationlac",
+      "name": "locationlac",
+      "ordinalPosition": 111
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "locationci",
+      "name": "locationci",
+      "ordinalPosition": 112
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "locationsac",
+      "name": "locationsac",
+      "ordinalPosition": 113
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "locationrac",
+      "name": "locationrac",
+      "ordinalPosition": 114
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "locationtac",
+      "name": "locationtac",
+      "ordinalPosition": 115
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ratinggroup",
+      "name": "ratinggroup",
+      "ordinalPosition": 116
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "nodeid",
+      "name": "nodeid",
+      "ordinalPosition": 117
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "bitrates",
+      "name": "bitrates",
+      "ordinalPosition": 118
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "otherpartyidprefix",
+      "name": "otherpartyidprefix",
+      "ordinalPosition": 119
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "reroutingaddress",
+      "name": "reroutingaddress",
+      "ordinalPosition": 120
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ringduration",
+      "name": "ringduration",
+      "ordinalPosition": 121
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "dialeddigitlength",
+      "name": "dialeddigitlength",
+      "ordinalPosition": 122
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "otherpartyton",
+      "name": "otherpartyton",
+      "ordinalPosition": 123
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "otherpartynpi",
+      "name": "otherpartynpi",
+      "ordinalPosition": 124
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "extra1",
+      "name": "extra1",
+      "ordinalPosition": 125
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "extra2",
+      "name": "extra2",
+      "ordinalPosition": 126
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "extra3",
+      "name": "extra3",
+      "ordinalPosition": 127
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "extra4",
+      "name": "extra4",
+      "ordinalPosition": 128
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "extra5",
+      "name": "extra5",
+      "ordinalPosition": 129
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "tdf1",
+      "name": "tdf1",
+      "ordinalPosition": 130
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "tdf2",
+      "name": "tdf2",
+      "ordinalPosition": 131
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "tdf3",
+      "name": "tdf3",
+      "ordinalPosition": 132
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "tdf4",
+      "name": "tdf4",
+      "ordinalPosition": 133
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "tdf5",
+      "name": "tdf5",
+      "ordinalPosition": 134
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "providerlookupfailed",
+      "name": "providerlookupfailed",
+      "ordinalPosition": 135
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "specifiedconsumptions_qualifiers",
+      "name": "specifiedconsumptions_qualifiers",
+      "ordinalPosition": 136
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "usedoffersadditionalinfo",
+      "name": "usedoffersadditionalinfo",
+      "ordinalPosition": 137
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "scapv2_spi1",
+      "name": "scapv2_spi1",
+      "ordinalPosition": 138
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "scapv2_spi2",
+      "name": "scapv2_spi2",
+      "ordinalPosition": 139
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "scapv2_spi3",
+      "name": "scapv2_spi3",
+      "ordinalPosition": 140
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "file_name",
+      "name": "file_name",
+      "ordinalPosition": 141
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "file_offset",
+      "name": "file_offset",
+      "ordinalPosition": 142
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "kamanja_loaded_date",
+      "name": "kamanja_loaded_date",
+      "ordinalPosition": 143
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "file_mod_date",
+      "name": "file_mod_date",
+      "ordinalPosition": 144
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "msisdn_key",
+      "name": "msisdn_key",
+      "ordinalPosition": 145
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "date_key",
+      "name": "date_key",
+      "ordinalPosition": 146
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "event_timestamp_enrich",
+      "name": "event_timestamp_enrich",
+      "ordinalPosition": 147
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "original_timestamp_enrich",
+      "name": "original_timestamp_enrich",
+      "ordinalPosition": 148
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "msg_unique_id_enrich",
+      "name": "msg_unique_id_enrich",
+      "ordinalPosition": 149
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "base_file_name",
+      "name": "base_file_name",
+      "ordinalPosition": 150
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "path_v",
+      "name": "path_v",
+      "ordinalPosition": 151
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "line_number",
+      "name": "line_number",
+      "ordinalPosition": 152
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "file_id",
+      "name": "file_id",
+      "ordinalPosition": 153
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "processed_timestamp",
+      "name": "processed_timestamp",
+      "ordinalPosition": 154
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ltz_event_timestamp_enrich",
+      "name": "ltz_event_timestamp_enrich",
+      "ordinalPosition": 155
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "business_key_hash_enrich",
+      "name": "business_key_hash_enrich",
+      "ordinalPosition": 156
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "file_hash_enrich",
+      "name": "file_hash_enrich",
+      "ordinalPosition": 157
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "late_arrival_enrich",
+      "name": "late_arrival_enrich",
+      "ordinalPosition": 158
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "is_late_arrival_enrich",
+      "name": "is_late_arrival_enrich",
+      "ordinalPosition": 159
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "bill_type_enrich",
+      "name": "bill_type_enrich",
+      "ordinalPosition": 160
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "call_type_enrich",
+      "name": "call_type_enrich",
+      "ordinalPosition": 161
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "network_type_enrich",
+      "name": "network_type_enrich",
+      "ordinalPosition": 162
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "country_code_enrich",
+      "name": "country_code_enrich",
+      "ordinalPosition": 163
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "tac_enrich",
+      "name": "tac_enrich",
+      "ordinalPosition": 164
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "cgi_enrich",
+      "name": "cgi_enrich",
+      "ordinalPosition": 165
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "normalizedchargedpartycgi_enrich",
+      "name": "normalizedchargedpartycgi_enrich",
+      "ordinalPosition": 166
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "latitude_enrich",
+      "name": "latitude_enrich",
+      "ordinalPosition": 167
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "longitude_enrich",
+      "name": "longitude_enrich",
+      "ordinalPosition": 168
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "locationtype_enrich",
+      "name": "locationtype_enrich",
+      "ordinalPosition": 169
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "is_roaming_enrich",
+      "name": "is_roaming_enrich",
+      "ordinalPosition": 170
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "is_free_enrich",
+      "name": "is_free_enrich",
+      "ordinalPosition": 171
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "site_id_enrich",
+      "name": "site_id_enrich",
+      "ordinalPosition": 172
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "cell_id_enrich",
+      "name": "cell_id_enrich",
+      "ordinalPosition": 173
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "data_type_enrich",
+      "name": "data_type_enrich",
+      "ordinalPosition": 174
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "service_subtype_enrich",
+      "name": "service_subtype_enrich",
+      "ordinalPosition": 175
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "service_type_enrich",
+      "name": "service_type_enrich",
+      "ordinalPosition": 176
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "hour_enrich",
+      "name": "hour_enrich",
+      "ordinalPosition": 177
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "operator_enrich",
+      "name": "operator_enrich",
+      "ordinalPosition": 178
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "smartphone_ind_enrich",
+      "name": "smartphone_ind_enrich",
+      "ordinalPosition": 179
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "hs_make_enrich",
+      "name": "hs_make_enrich",
+      "ordinalPosition": 180
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "hs_model_enrich",
+      "name": "hs_model_enrich",
+      "ordinalPosition": 181
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "nw_2g_ind_enrich",
+      "name": "nw_2g_ind_enrich",
+      "ordinalPosition": 182
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "nw_3g_ind_enrich",
+      "name": "nw_3g_ind_enrich",
+      "ordinalPosition": 183
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "_3gp_enrich",
+      "name": "_3gp_enrich",
+      "ordinalPosition": 184
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "lte_4g_ind_enrich",
+      "name": "lte_4g_ind_enrich",
+      "ordinalPosition": 185
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "edge_ind_enrich",
+      "name": "edge_ind_enrich",
+      "ordinalPosition": 186
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "gprs_ind_enrich",
+      "name": "gprs_ind_enrich",
+      "ordinalPosition": 187
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "call_duration_enrich",
+      "name": "call_duration_enrich",
+      "ordinalPosition": 188
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ma_amount_used_enirch",
+      "name": "ma_amount_used_enirch",
+      "ordinalPosition": 189
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "amount_enrich",
+      "name": "amount_enrich",
+      "ordinalPosition": 190
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ma_balance_before_enrich",
+      "name": "ma_balance_before_enrich",
+      "ordinalPosition": 191
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ma_balance_after_enrich",
+      "name": "ma_balance_after_enrich",
+      "ordinalPosition": 192
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "amount_ucs_enrich",
+      "name": "amount_ucs_enrich",
+      "ordinalPosition": 193
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "amount_uas_enrich",
+      "name": "amount_uas_enrich",
+      "ordinalPosition": 194
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "uccnt",
+      "name": "uccnt",
+      "ordinalPosition": 195
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "aucnt",
+      "name": "aucnt",
+      "ordinalPosition": 196
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "chargedmsisdn_enrich",
+      "name": "chargedmsisdn_enrich",
+      "ordinalPosition": 197
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "otherpartymsisdn_enrich",
+      "name": "otherpartymsisdn_enrich",
+      "ordinalPosition": 198
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ucs_wallet_enrich",
+      "name": "ucs_wallet_enrich",
+      "ordinalPosition": 199
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "da_id_enrich",
+      "name": "da_id_enrich",
+      "ordinalPosition": 200
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "da_amount_before_enrich",
+      "name": "da_amount_before_enrich",
+      "ordinalPosition": 201
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "da_amount_after_enrich",
+      "name": "da_amount_after_enrich",
+      "ordinalPosition": 202
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "da_amount_enrich",
+      "name": "da_amount_enrich",
+      "ordinalPosition": 203
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "imei_number",
+      "name": "imei_number",
+      "ordinalPosition": 204
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "imsi_number",
+      "name": "imsi_number",
+      "ordinalPosition": 205
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "data_volume_enrich",
+      "name": "data_volume_enrich",
+      "ordinalPosition": 206
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "charge_duration_enrich",
+      "name": "charge_duration_enrich",
+      "ordinalPosition": 207
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "das_wallet_enrich",
+      "name": "das_wallet_enrich",
+      "ordinalPosition": 208
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "dacnt",
+      "name": "dacnt",
+      "ordinalPosition": 209
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "remarkcd",
+      "name": "remarkcd",
+      "ordinalPosition": 210
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "remark",
+      "name": "remark",
+      "ordinalPosition": 211
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "offercode",
+      "name": "offercode",
+      "ordinalPosition": 212
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "offerdescr",
+      "name": "offerdescr",
+      "ordinalPosition": 213
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "bundlerate",
+      "name": "bundlerate",
+      "ordinalPosition": 214
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "bundledescr",
+      "name": "bundledescr",
+      "ordinalPosition": 215
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "is_free_pam_source_enrich",
+      "name": "is_free_pam_source_enrich",
+      "ordinalPosition": 216
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "is_vas_enrich",
+      "name": "is_vas_enrich",
+      "ordinalPosition": 217
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "is_call_center_enrich",
+      "name": "is_call_center_enrich",
+      "ordinalPosition": 218
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "tbl_dt",
+      "name": "tbl_dt",
+      "ordinalPosition": 219
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "servicetypeenrich",
+      "name": "servicetypeenrich",
+      "ordinalPosition": 220
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "partPath",
+      "name": "partPath",
+      "ordinalPosition": 221
+     }
+    ],
+    "databaseSchema": "liga_db.dsl.flare4_k8",
+    "description": "DI DSL destination (hdfs)\n- dslFqn: `com.ligadata.diexecsvc.pipelines.CCN_CDR`\n- saveDataFolder: `/user/ldprod/QA/Flare4/Dev/CCN_CDR`\n- tableName: `flare4_k8.CCN_CDR`\n- connName: `fs:hdfs:Hdfs_con`\n- hiveConnectionName: `db:hive:Hive_con`\n- locationId: `1459052675471647637` (kind=`hdfs`, key=`hdfs:fs:hdfs:hdfs_con:/user/ldprod/QA/Flare4/Dev/CCN_CDR`)\n- defined in: `dsls/CCN_CDR.dsl#L164`",
+    "displayName": "flare4_k8.CCN_CDR",
+    "extension": {
+     "locationId": 1459052675471647637
+    },
+    "name": "CCN_CDR",
+    "sourceUrl": "dsls/CCN_CDR.dsl#L164",
+    "tableType": "Regular"
+   },
+   "kind": "table",
+   "method": "PUT",
+   "name": "liga_db.dsl.flare4_k8.CCN_CDR",
+   "path": "/v1/tables"
+  },
+  {
+   "body": null,
+   "kind": "extensionFix",
+   "mergeLocation": {
+    "descriptionLine": "- locationId: `1459052675471647637` (kind=`hdfs`, key=`hdfs:fs:hdfs:hdfs_con:/user/ldprod/QA/Flare4/Dev/CCN_CDR`)",
+    "locationId": 1459052675471647637
+   },
+   "method": "PATCH",
+   "name": "liga_db.dsl.flare4_k8.CCN_CDR",
+   "path": "/v1/tables/name/liga_db.dsl.flare4_k8.CCN_CDR"
+  },
+  {
+   "body": {
+    "columns": [
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "tbl_dt",
+      "name": "tbl_dt",
+      "ordinalPosition": 1
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "servicetypeenrich",
+      "name": "servicetypeenrich",
+      "ordinalPosition": 2
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "partPath",
+      "name": "partPath",
+      "ordinalPosition": 3
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "_rec_msgProcessedTime",
+      "name": "_rec_msgProcessedTime",
+      "ordinalPosition": 4
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "_fs_fileId",
+      "name": "_fs_fileId",
+      "ordinalPosition": 5
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "_fs_fileModDateTime",
+      "name": "_fs_fileModDateTime",
+      "ordinalPosition": 6
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "_rec_msgSrcName",
+      "name": "_rec_msgSrcName",
+      "ordinalPosition": 7
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "_rec_msgSrcPos",
+      "name": "_rec_msgSrcPos",
+      "ordinalPosition": 8
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "_rec_msgSrcId",
+      "name": "_rec_msgSrcId",
+      "ordinalPosition": 9
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "_rec_srcDate",
+      "name": "_rec_srcDate",
+      "ordinalPosition": 10
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "opco_id",
+      "name": "opco_id",
+      "ordinalPosition": 11
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "structure_version",
+      "name": "structure_version",
+      "ordinalPosition": 12
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "chargeableparty",
+      "name": "chargeableparty",
+      "ordinalPosition": 13
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "servicetype",
+      "name": "servicetype",
+      "ordinalPosition": 14
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "servicesubtype",
+      "name": "servicesubtype",
+      "ordinalPosition": 15
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "servedmsisdn",
+      "name": "servedmsisdn",
+      "ordinalPosition": 16
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "servedmsisdn_norm",
+      "name": "servedmsisdn_norm",
+      "ordinalPosition": 17
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "servedimsi",
+      "name": "servedimsi",
+      "ordinalPosition": 18
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "servedimei",
+      "name": "servedimei",
+      "ordinalPosition": 19
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "chargedmsisdn",
+      "name": "chargedmsisdn",
+      "ordinalPosition": 20
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "providermsisdn",
+      "name": "providermsisdn",
+      "ordinalPosition": 21
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "serviceidentifier",
+      "name": "serviceidentifier",
+      "ordinalPosition": 22
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "servicescenario",
+      "name": "servicescenario",
+      "ordinalPosition": 23
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "roamingposition",
+      "name": "roamingposition",
+      "ordinalPosition": 24
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "unique_record_identifier",
+      "name": "unique_record_identifier",
+      "ordinalPosition": 25
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "partialsequencenumber",
+      "name": "partialsequencenumber",
+      "ordinalPosition": 26
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "lastpartialoutput",
+      "name": "lastpartialoutput",
+      "ordinalPosition": 27
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "chrononumber",
+      "name": "chrononumber",
+      "ordinalPosition": 28
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "callreferencenumber",
+      "name": "callreferencenumber",
+      "ordinalPosition": 29
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "servicesessionid",
+      "name": "servicesessionid",
+      "ordinalPosition": 30
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "netflag",
+      "name": "netflag",
+      "ordinalPosition": 31
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "peakflag",
+      "name": "peakflag",
+      "ordinalPosition": 32
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "paytype",
+      "name": "paytype",
+      "ordinalPosition": 33
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "chargingcontextid",
+      "name": "chargingcontextid",
+      "ordinalPosition": 34
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "servicecontextid",
+      "name": "servicecontextid",
+      "ordinalPosition": 35
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "servingelement",
+      "name": "servingelement",
+      "ordinalPosition": 36
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "chargestarttime_SRC",
+      "name": "chargestarttime_SRC",
+      "ordinalPosition": 37
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "chargestoptime",
+      "name": "chargestoptime",
+      "ordinalPosition": 38
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "totalcharge_money",
+      "name": "totalcharge_money",
+      "ordinalPosition": 39
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "totalcharge_units",
+      "name": "totalcharge_units",
+      "ordinalPosition": 40
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "totalcharge_units_unit",
+      "name": "totalcharge_units_unit",
+      "ordinalPosition": 41
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "serviceduration",
+      "name": "serviceduration",
+      "ordinalPosition": 42
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "serviceduration_unit",
+      "name": "serviceduration_unit",
+      "ordinalPosition": 43
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "debitunits",
+      "name": "debitunits",
+      "ordinalPosition": 44
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "creditunits",
+      "name": "creditunits",
+      "ordinalPosition": 45
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "freeunits",
+      "name": "freeunits",
+      "ordinalPosition": 46
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ratedunits_unit",
+      "name": "ratedunits_unit",
+      "ordinalPosition": 47
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "sourcefilename",
+      "name": "sourcefilename",
+      "ordinalPosition": 48
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "currencycode",
+      "name": "currencycode",
+      "ordinalPosition": 49
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "serviceclassid",
+      "name": "serviceclassid",
+      "ordinalPosition": 50
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "accountgroupid",
+      "name": "accountgroupid",
+      "ordinalPosition": 51
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "friendsandfamilyindicator",
+      "name": "friendsandfamilyindicator",
+      "ordinalPosition": 52
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "friendsandfamilynumber",
+      "name": "friendsandfamilynumber",
+      "ordinalPosition": 53
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ccn_nodename",
+      "name": "ccn_nodename",
+      "ordinalPosition": 54
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "sdp_nodename",
+      "name": "sdp_nodename",
+      "ordinalPosition": 55
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "resultcode",
+      "name": "resultcode",
+      "ordinalPosition": 56
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "resultcodeextenstion",
+      "name": "resultcodeextenstion",
+      "ordinalPosition": 57
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "serviceextension",
+      "name": "serviceextension",
+      "ordinalPosition": 58
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ccntriggertime",
+      "name": "ccntriggertime",
+      "ordinalPosition": 59
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "terminationcause",
+      "name": "terminationcause",
+      "ordinalPosition": 60
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "causecode",
+      "name": "causecode",
+      "ordinalPosition": 61
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "numberofsdpinterrogations",
+      "name": "numberofsdpinterrogations",
+      "ordinalPosition": 62
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "tariffinfo",
+      "name": "tariffinfo",
+      "ordinalPosition": 63
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "serviceofferings_orig",
+      "name": "serviceofferings_orig",
+      "ordinalPosition": 64
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "serviceofferings",
+      "name": "serviceofferings",
+      "ordinalPosition": 65
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "communityinformation",
+      "name": "communityinformation",
+      "ordinalPosition": 66
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "das",
+      "name": "das",
+      "ordinalPosition": 67
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "subdas",
+      "name": "subdas",
+      "ordinalPosition": 68
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "providersdas",
+      "name": "providersdas",
+      "ordinalPosition": 69
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "providerssubdas",
+      "name": "providerssubdas",
+      "ordinalPosition": 70
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "usagecounters",
+      "name": "usagecounters",
+      "ordinalPosition": 71
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "accumulators",
+      "name": "accumulators",
+      "ordinalPosition": 72
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "usedoffers",
+      "name": "usedoffers",
+      "ordinalPosition": 73
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "zonediscounts",
+      "name": "zonediscounts",
+      "ordinalPosition": 74
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "pamdata",
+      "name": "pamdata",
+      "ordinalPosition": 75
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "specifiedconsumptions_offers",
+      "name": "specifiedconsumptions_offers",
+      "ordinalPosition": 76
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "specifiedconsumptions_offerattributes",
+      "name": "specifiedconsumptions_offerattributes",
+      "ordinalPosition": 77
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "specifiedconsumptions_das",
+      "name": "specifiedconsumptions_das",
+      "ordinalPosition": 78
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "specifiedconsumptions_nocost",
+      "name": "specifiedconsumptions_nocost",
+      "ordinalPosition": 79
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "specifiedconsumptions_duration",
+      "name": "specifiedconsumptions_duration",
+      "ordinalPosition": 80
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "specifiedconsumptions_usagecounters",
+      "name": "specifiedconsumptions_usagecounters",
+      "ordinalPosition": 81
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "specifiedconsumptions_accumulators",
+      "name": "specifiedconsumptions_accumulators",
+      "ordinalPosition": 82
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "appliedproductfees_total",
+      "name": "appliedproductfees_total",
+      "ordinalPosition": 83
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "appliedproductfees_das",
+      "name": "appliedproductfees_das",
+      "ordinalPosition": 84
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "appliedproductfees_usagecounters",
+      "name": "appliedproductfees_usagecounters",
+      "ordinalPosition": 85
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "bonus_amounts",
+      "name": "bonus_amounts",
+      "ordinalPosition": 86
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "bonus_das",
+      "name": "bonus_das",
+      "ordinalPosition": 87
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "bonus_accumulators",
+      "name": "bonus_accumulators",
+      "ordinalPosition": 88
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "bonus_lifecycle",
+      "name": "bonus_lifecycle",
+      "ordinalPosition": 89
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "bonus_offers",
+      "name": "bonus_offers",
+      "ordinalPosition": 90
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "authorizedqos",
+      "name": "authorizedqos",
+      "ordinalPosition": 91
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "usedunchargedserviceunits",
+      "name": "usedunchargedserviceunits",
+      "ordinalPosition": 92
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "usedunchargedserviceunits_unit",
+      "name": "usedunchargedserviceunits_unit",
+      "ordinalPosition": 93
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "trunkinformationincoming",
+      "name": "trunkinformationincoming",
+      "ordinalPosition": 94
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "trunkinformationoutgoing",
+      "name": "trunkinformationoutgoing",
+      "ordinalPosition": 95
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "creditcontrolfailurehandling",
+      "name": "creditcontrolfailurehandling",
+      "ordinalPosition": 96
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "usersessionid",
+      "name": "usersessionid",
+      "ordinalPosition": 97
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "relatedicid",
+      "name": "relatedicid",
+      "ordinalPosition": 98
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "subscriptionidlocation",
+      "name": "subscriptionidlocation",
+      "ordinalPosition": 99
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "serviceproviderid",
+      "name": "serviceproviderid",
+      "ordinalPosition": 100
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "otherpartymsisdn",
+      "name": "otherpartymsisdn",
+      "ordinalPosition": 101
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "otherpartymsisdn_norm",
+      "name": "otherpartymsisdn_norm",
+      "ordinalPosition": 102
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "otherpartymnprn",
+      "name": "otherpartymnprn",
+      "ordinalPosition": 103
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "otherpartylocation",
+      "name": "otherpartylocation",
+      "ordinalPosition": 104
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "otherpartymnpresult",
+      "name": "otherpartymnpresult",
+      "ordinalPosition": 105
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "otherpartymnpimsi",
+      "name": "otherpartymnpimsi",
+      "ordinalPosition": 106
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "subscriptiontype",
+      "name": "subscriptiontype",
+      "ordinalPosition": 107
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "smscaddress",
+      "name": "smscaddress",
+      "ordinalPosition": 108
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "chargingid",
+      "name": "chargingid",
+      "ordinalPosition": 109
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "pdptype",
+      "name": "pdptype",
+      "ordinalPosition": 110
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "pdpaddress",
+      "name": "pdpaddress",
+      "ordinalPosition": 111
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "sgsnaddress",
+      "name": "sgsnaddress",
+      "ordinalPosition": 112
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ggsnaddress",
+      "name": "ggsnaddress",
+      "ordinalPosition": 113
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "apn",
+      "name": "apn",
+      "ordinalPosition": 114
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "chargingcharacteristics",
+      "name": "chargingcharacteristics",
+      "ordinalPosition": 115
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "rattype",
+      "name": "rattype",
+      "ordinalPosition": 116
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "imei",
+      "name": "imei",
+      "ordinalPosition": 117
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "pdpcontexttype",
+      "name": "pdpcontexttype",
+      "ordinalPosition": 118
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "nasport",
+      "name": "nasport",
+      "ordinalPosition": 119
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "locationmccmnc",
+      "name": "locationmccmnc",
+      "ordinalPosition": 120
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "locationlac",
+      "name": "locationlac",
+      "ordinalPosition": 121
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "locationci",
+      "name": "locationci",
+      "ordinalPosition": 122
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "locationsac",
+      "name": "locationsac",
+      "ordinalPosition": 123
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "locationrac",
+      "name": "locationrac",
+      "ordinalPosition": 124
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "locationtac",
+      "name": "locationtac",
+      "ordinalPosition": 125
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ratinggroup",
+      "name": "ratinggroup",
+      "ordinalPosition": 126
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "nodeid",
+      "name": "nodeid",
+      "ordinalPosition": 127
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "bitrates",
+      "name": "bitrates",
+      "ordinalPosition": 128
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "otherpartyidprefix",
+      "name": "otherpartyidprefix",
+      "ordinalPosition": 129
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "reroutingaddress",
+      "name": "reroutingaddress",
+      "ordinalPosition": 130
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ringduration",
+      "name": "ringduration",
+      "ordinalPosition": 131
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "dialeddigitlength",
+      "name": "dialeddigitlength",
+      "ordinalPosition": 132
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "otherpartyton",
+      "name": "otherpartyton",
+      "ordinalPosition": 133
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "otherpartynpi",
+      "name": "otherpartynpi",
+      "ordinalPosition": 134
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "extra1",
+      "name": "extra1",
+      "ordinalPosition": 135
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "extra2",
+      "name": "extra2",
+      "ordinalPosition": 136
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "extra3",
+      "name": "extra3",
+      "ordinalPosition": 137
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "extra4",
+      "name": "extra4",
+      "ordinalPosition": 138
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "extra5",
+      "name": "extra5",
+      "ordinalPosition": 139
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "tdf1",
+      "name": "tdf1",
+      "ordinalPosition": 140
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "tdf2",
+      "name": "tdf2",
+      "ordinalPosition": 141
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "tdf3",
+      "name": "tdf3",
+      "ordinalPosition": 142
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "tdf4",
+      "name": "tdf4",
+      "ordinalPosition": 143
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "tdf5",
+      "name": "tdf5",
+      "ordinalPosition": 144
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "providerlookupfailed",
+      "name": "providerlookupfailed",
+      "ordinalPosition": 145
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "specifiedconsumptions_qualifiers",
+      "name": "specifiedconsumptions_qualifiers",
+      "ordinalPosition": 146
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "usedoffersadditionalinfo",
+      "name": "usedoffersadditionalinfo",
+      "ordinalPosition": 147
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "scapv2_spi1",
+      "name": "scapv2_spi1",
+      "ordinalPosition": 148
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "scapv2_spi2",
+      "name": "scapv2_spi2",
+      "ordinalPosition": 149
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "scapv2_spi3",
+      "name": "scapv2_spi3",
+      "ordinalPosition": 150
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "part1",
+      "name": "part1",
+      "ordinalPosition": 151
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ma_amount_used_enirch_val",
+      "name": "ma_amount_used_enirch_val",
+      "ordinalPosition": 152
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "da_id_enrich_val",
+      "name": "da_id_enrich_val",
+      "ordinalPosition": 153
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ma_balance_before_enrich_val",
+      "name": "ma_balance_before_enrich_val",
+      "ordinalPosition": 154
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ma_balance_after_enrich_val",
+      "name": "ma_balance_after_enrich_val",
+      "ordinalPosition": 155
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "da_amount_before_enrich_val",
+      "name": "da_amount_before_enrich_val",
+      "ordinalPosition": 156
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "da_amount_after_enrich_val",
+      "name": "da_amount_after_enrich_val",
+      "ordinalPosition": 157
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "da_amount_enrich_val",
+      "name": "da_amount_enrich_val",
+      "ordinalPosition": 158
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "pam_id_val",
+      "name": "pam_id_val",
+      "ordinalPosition": 159
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "file_name",
+      "name": "file_name",
+      "ordinalPosition": 160
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "base_file_name",
+      "name": "base_file_name",
+      "ordinalPosition": 161
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "file_id",
+      "name": "file_id",
+      "ordinalPosition": 162
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "kamanja_loaded_date",
+      "name": "kamanja_loaded_date",
+      "ordinalPosition": 163
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "processed_timestamp",
+      "name": "processed_timestamp",
+      "ordinalPosition": 164
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "file_mod_date",
+      "name": "file_mod_date",
+      "ordinalPosition": 165
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "fsys_dt_from_flname",
+      "name": "fsys_dt_from_flname",
+      "ordinalPosition": 166
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "chargestarttime",
+      "name": "chargestarttime",
+      "ordinalPosition": 167
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "cgi_enrich",
+      "name": "cgi_enrich",
+      "ordinalPosition": 168
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "msisdn_key",
+      "name": "msisdn_key",
+      "ordinalPosition": 169
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "event_timestamp_enrich",
+      "name": "event_timestamp_enrich",
+      "ordinalPosition": 170
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "msg_unique_id_enrich",
+      "name": "msg_unique_id_enrich",
+      "ordinalPosition": 171
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "late_arrival_enrich",
+      "name": "late_arrival_enrich",
+      "ordinalPosition": 172
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "business_key_hash_enrich",
+      "name": "business_key_hash_enrich",
+      "ordinalPosition": 173
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "call_type_enrich",
+      "name": "call_type_enrich",
+      "ordinalPosition": 174
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "otherpartymsisdn_enrich",
+      "name": "otherpartymsisdn_enrich",
+      "ordinalPosition": 175
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ma_amount_used_enirch",
+      "name": "ma_amount_used_enirch",
+      "ordinalPosition": 176
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "tac_enrich",
+      "name": "tac_enrich",
+      "ordinalPosition": 177
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "date_key",
+      "name": "date_key",
+      "ordinalPosition": 178
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "locationtype_enrich",
+      "name": "locationtype_enrich",
+      "ordinalPosition": 179
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "da_id_enrich",
+      "name": "da_id_enrich",
+      "ordinalPosition": 180
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "data_type_enrich",
+      "name": "data_type_enrich",
+      "ordinalPosition": 181
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "service_subtype_enrich",
+      "name": "service_subtype_enrich",
+      "ordinalPosition": 182
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "service_type_enrich",
+      "name": "service_type_enrich",
+      "ordinalPosition": 183
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "hour_enrich",
+      "name": "hour_enrich",
+      "ordinalPosition": 184
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "call_duration_enrich",
+      "name": "call_duration_enrich",
+      "ordinalPosition": 185
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "chargedmsisdn_enrich",
+      "name": "chargedmsisdn_enrich",
+      "ordinalPosition": 186
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "amount_enrich",
+      "name": "amount_enrich",
+      "ordinalPosition": 187
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ma_balance_before_enrich",
+      "name": "ma_balance_before_enrich",
+      "ordinalPosition": 188
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ma_balance_after_enrich",
+      "name": "ma_balance_after_enrich",
+      "ordinalPosition": 189
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "amount_ucs_enrich",
+      "name": "amount_ucs_enrich",
+      "ordinalPosition": 190
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "amount_uas_enrich",
+      "name": "amount_uas_enrich",
+      "ordinalPosition": 191
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "uccnt",
+      "name": "uccnt",
+      "ordinalPosition": 192
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "aucnt",
+      "name": "aucnt",
+      "ordinalPosition": 193
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ucs_wallet_enrich",
+      "name": "ucs_wallet_enrich",
+      "ordinalPosition": 194
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "da_amount_before_enrich",
+      "name": "da_amount_before_enrich",
+      "ordinalPosition": 195
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "da_amount_after_enrich",
+      "name": "da_amount_after_enrich",
+      "ordinalPosition": 196
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "da_amount_enrich",
+      "name": "da_amount_enrich",
+      "ordinalPosition": 197
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "pam_id",
+      "name": "pam_id",
+      "ordinalPosition": 198
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "imei_number",
+      "name": "imei_number",
+      "ordinalPosition": 199
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "imsi_number",
+      "name": "imsi_number",
+      "ordinalPosition": 200
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "data_volume_enrich",
+      "name": "data_volume_enrich",
+      "ordinalPosition": 201
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "das_wallet_enrich",
+      "name": "das_wallet_enrich",
+      "ordinalPosition": 202
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "dacnt",
+      "name": "dacnt",
+      "ordinalPosition": 203
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "remarkcd",
+      "name": "remarkcd",
+      "ordinalPosition": 204
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "remark",
+      "name": "remark",
+      "ordinalPosition": 205
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "offercode",
+      "name": "offercode",
+      "ordinalPosition": 206
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "offerdescr",
+      "name": "offerdescr",
+      "ordinalPosition": 207
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "bundlerate",
+      "name": "bundlerate",
+      "ordinalPosition": 208
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "bundledescr",
+      "name": "bundledescr",
+      "ordinalPosition": 209
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "is_call_center_enrich",
+      "name": "is_call_center_enrich",
+      "ordinalPosition": 210
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "call_center_long",
+      "name": "call_center_long",
+      "ordinalPosition": 211
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ltz_event_timestamp_enrich",
+      "name": "ltz_event_timestamp_enrich",
+      "ordinalPosition": 212
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "file_hash_enrich",
+      "name": "file_hash_enrich",
+      "ordinalPosition": 213
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "bill_type_enrich",
+      "name": "bill_type_enrich",
+      "ordinalPosition": 214
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "otherpartymsisdn_enrich_str",
+      "name": "otherpartymsisdn_enrich_str",
+      "ordinalPosition": 215
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "network_type_enrich",
+      "name": "network_type_enrich",
+      "ordinalPosition": 216
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "dim_prefix_key",
+      "name": "dim_prefix_key",
+      "ordinalPosition": 217
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "dim_prefix_rec",
+      "name": "dim_prefix_rec",
+      "ordinalPosition": 218
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "country_code_enrich",
+      "name": "country_code_enrich",
+      "ordinalPosition": 219
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "operator_enrich",
+      "name": "operator_enrich",
+      "ordinalPosition": 220
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "normalizedchargedpartycgi_enrich",
+      "name": "normalizedchargedpartycgi_enrich",
+      "ordinalPosition": 221
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "is_roaming_enrich",
+      "name": "is_roaming_enrich",
+      "ordinalPosition": 222
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "dim_wallet_rec",
+      "name": "dim_wallet_rec",
+      "ordinalPosition": 223
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "is_free_enrich",
+      "name": "is_free_enrich",
+      "ordinalPosition": 224
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "site_id_enrich",
+      "name": "site_id_enrich",
+      "ordinalPosition": 225
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "cell_id_enrich",
+      "name": "cell_id_enrich",
+      "ordinalPosition": 226
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "dim_pam_rec",
+      "name": "dim_pam_rec",
+      "ordinalPosition": 227
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "is_free_pam_source_enrich",
+      "name": "is_free_pam_source_enrich",
+      "ordinalPosition": 228
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "charge_duration_enrich",
+      "name": "charge_duration_enrich",
+      "ordinalPosition": 229
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "is_vas_enrich",
+      "name": "is_vas_enrich",
+      "ordinalPosition": 230
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "original_timestamp_enrich",
+      "name": "original_timestamp_enrich",
+      "ordinalPosition": 231
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "is_late_arrival_enrich",
+      "name": "is_late_arrival_enrich",
+      "ordinalPosition": 232
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "dim_adc_rec",
+      "name": "dim_adc_rec",
+      "ordinalPosition": 233
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "smartphone_ind_enrich",
+      "name": "smartphone_ind_enrich",
+      "ordinalPosition": 234
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "hs_make_enrich",
+      "name": "hs_make_enrich",
+      "ordinalPosition": 235
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "hs_model_enrich",
+      "name": "hs_model_enrich",
+      "ordinalPosition": 236
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "nw_2g_ind_enrich",
+      "name": "nw_2g_ind_enrich",
+      "ordinalPosition": 237
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "nw_3g_ind_enrich",
+      "name": "nw_3g_ind_enrich",
+      "ordinalPosition": 238
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "_3gp_enrich",
+      "name": "_3gp_enrich",
+      "ordinalPosition": 239
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "lte_4g_ind_enrich",
+      "name": "lte_4g_ind_enrich",
+      "ordinalPosition": 240
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "edge_ind_enrich",
+      "name": "edge_ind_enrich",
+      "ordinalPosition": 241
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "gprs_ind_enrich",
+      "name": "gprs_ind_enrich",
+      "ordinalPosition": 242
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "dim_map_rec",
+      "name": "dim_map_rec",
+      "ordinalPosition": 243
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "latitude_enrich",
+      "name": "latitude_enrich",
+      "ordinalPosition": 244
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "longitude_enrich",
+      "name": "longitude_enrich",
+      "ordinalPosition": 245
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "file_offset",
+      "name": "file_offset",
+      "ordinalPosition": 246
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "path_v",
+      "name": "path_v",
+      "ordinalPosition": 247
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "line_number",
+      "name": "line_number",
+      "ordinalPosition": 248
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ccncdrdetailrecordsinfo",
+      "name": "ccncdrdetailrecordsinfo",
+      "ordinalPosition": 249
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "macnt",
+      "name": "macnt",
+      "ordinalPosition": 250
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "recs",
+      "name": "recs",
+      "ordinalPosition": 251
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "offer_id",
+      "name": "offer_id",
+      "ordinalPosition": 252
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "roaming_enrich",
+      "name": "roaming_enrich",
+      "ordinalPosition": 253
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "rat_type",
+      "name": "rat_type",
+      "ordinalPosition": 254
+     }
+    ],
+    "databaseSchema": "liga_db.dsl.flare4_k8",
+    "description": "DI DSL destination (hdfs)\n- dslFqn: `com.ligadata.diexecsvc.pipelines.CCN_CDR_Detail`\n- saveDataFolder: `/user/ldprod/QA/Flare4/Dev/CCN_CDR_Detail`\n- tableName: `flare4_k8.CCN_CDR_Detail`\n- connName: `fs:hdfs:Hdfs_con`\n- hiveConnectionName: `db:hive:Hive_con`\n- locationId: `2449044557147859967` (kind=`hdfs`, key=`hdfs:fs:hdfs:hdfs_con:/user/ldprod/QA/Flare4/Dev/CCN_CDR_Detail`)\n- defined in: `dsls/CCN_CDR.dsl#L186`",
+    "displayName": "flare4_k8.CCN_CDR_Detail",
+    "extension": {
+     "locationId": 2449044557147859967
+    },
+    "name": "CCN_CDR_Detail",
+    "sourceUrl": "dsls/CCN_CDR.dsl#L186",
+    "tableType": "Regular"
+   },
+   "kind": "table",
+   "method": "PUT",
+   "name": "liga_db.dsl.flare4_k8.CCN_CDR_Detail",
+   "path": "/v1/tables"
+  },
+  {
+   "body": null,
+   "kind": "extensionFix",
+   "mergeLocation": {
+    "descriptionLine": "- locationId: `2449044557147859967` (kind=`hdfs`, key=`hdfs:fs:hdfs:hdfs_con:/user/ldprod/QA/Flare4/Dev/CCN_CDR_Detail`)",
+    "locationId": 2449044557147859967
+   },
+   "method": "PATCH",
+   "name": "liga_db.dsl.flare4_k8.CCN_CDR_Detail",
+   "path": "/v1/tables/name/liga_db.dsl.flare4_k8.CCN_CDR_Detail"
+  },
+  {
+   "body": {
+    "columns": [
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "origName",
+      "name": "origName",
+      "ordinalPosition": 1
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "origType",
+      "name": "origType",
+      "ordinalPosition": 2
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "pipelineName",
+      "name": "pipelineName",
+      "ordinalPosition": 3
+     },
+     {
+      "dataType": "BIGINT",
+      "dataTypeDisplay": "Long",
+      "displayName": "subTranId",
+      "name": "subTranId",
+      "ordinalPosition": 4
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "sourceName",
+      "name": "sourceName",
+      "ordinalPosition": 5
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "sourcePos",
+      "name": "sourcePos",
+      "ordinalPosition": 6
+     },
+     {
+      "dataType": "INT",
+      "dataTypeDisplay": "Int",
+      "displayName": "numSchemaErrors",
+      "name": "numSchemaErrors",
+      "ordinalPosition": 7
+     },
+     {
+      "dataType": "INT",
+      "dataTypeDisplay": "Int",
+      "displayName": "numExceptions",
+      "name": "numExceptions",
+      "ordinalPosition": 8
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "errorInfo",
+      "name": "errorInfo",
+      "ordinalPosition": 9
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "sourceData",
+      "name": "sourceData",
+      "ordinalPosition": 10
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "sourceFullName",
+      "name": "sourceFullName",
+      "ordinalPosition": 11
+     },
+     {
+      "dataType": "INT",
+      "dataTypeDisplay": "Int",
+      "displayName": "sourceDate",
+      "name": "sourceDate",
+      "ordinalPosition": 12
+     },
+     {
+      "dataType": "BIGINT",
+      "dataTypeDisplay": "Long",
+      "displayName": "recNum",
+      "name": "recNum",
+      "ordinalPosition": 13
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "pipeline_name",
+      "name": "pipeline_name",
+      "ordinalPosition": 14
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "file_date",
+      "name": "file_date",
+      "ordinalPosition": 15
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "rejectPartPath",
+      "name": "rejectPartPath",
+      "ordinalPosition": 16
+     }
+    ],
+    "databaseSchema": "liga_db.dsl.flare4_k8",
+    "description": "DI DSL destination (hdfs)\n- dslFqn: `com.ligadata.diexecsvc.pipelines.CCN_CDR_DSL_0_DefaultReject`\n- saveDataFolder: `/user/ldprod/QA/Flare4/Dev/rejected`\n- tableName: `Flare4_k8.rejected`\n- connName: `fs:hdfs:Hdfs_con`\n- hiveConnectionName: `db:hive:Hive_con`\n- locationId: `7288752893746966517` (kind=`hdfs`, key=`hdfs:fs:hdfs:hdfs_con:/user/ldprod/QA/Flare4/Dev/rejected`)\n- defined in: `dsls/CCN_CDR.dsl#L217`",
+    "displayName": "Flare4_k8.rejected",
+    "extension": {
+     "locationId": 7288752893746966517
+    },
+    "name": "rejected",
+    "sourceUrl": "dsls/CCN_CDR.dsl#L217",
+    "tableType": "Regular"
+   },
+   "kind": "table",
+   "method": "PUT",
+   "name": "liga_db.dsl.flare4_k8.rejected",
+   "path": "/v1/tables"
+  },
+  {
+   "body": null,
+   "kind": "extensionFix",
+   "mergeLocation": {
+    "descriptionLine": "- locationId: `7288752893746966517` (kind=`hdfs`, key=`hdfs:fs:hdfs:hdfs_con:/user/ldprod/QA/Flare4/Dev/rejected`)",
+    "locationId": 7288752893746966517
+   },
+   "method": "PATCH",
+   "name": "liga_db.dsl.flare4_k8.rejected",
+   "path": "/v1/tables/name/liga_db.dsl.flare4_k8.rejected"
+  },
+  {
+   "body": {
+    "columns": [
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ggsn_id",
+      "name": "ggsn_id",
+      "ordinalPosition": 1
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "sgsn_id",
+      "name": "sgsn_id",
+      "ordinalPosition": 2
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "begin_time",
+      "name": "begin_time",
+      "ordinalPosition": 3
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "begin_time_msel",
+      "name": "begin_time_msel",
+      "ordinalPosition": 4
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "end_time",
+      "name": "end_time",
+      "ordinalPosition": 5
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "end_time_msel",
+      "name": "end_time_msel",
+      "ordinalPosition": 6
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "protocol_category",
+      "name": "protocol_category",
+      "ordinalPosition": 7
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "protocol_type",
+      "name": "protocol_type",
+      "ordinalPosition": 8
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "servedmsisdn",
+      "name": "servedmsisdn",
+      "ordinalPosition": 9
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "servedimsi",
+      "name": "servedimsi",
+      "ordinalPosition": 10
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "imei",
+      "name": "imei",
+      "ordinalPosition": 11
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "apn",
+      "name": "apn",
+      "ordinalPosition": 12
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "sgsn_sig_ip",
+      "name": "sgsn_sig_ip",
+      "ordinalPosition": 13
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ggsn_sig_ip",
+      "name": "ggsn_sig_ip",
+      "ordinalPosition": 14
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "sgsn_user_ip",
+      "name": "sgsn_user_ip",
+      "ordinalPosition": 15
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ggsn_user_ip",
+      "name": "ggsn_user_ip",
+      "ordinalPosition": 16
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "mcc",
+      "name": "mcc",
+      "ordinalPosition": 17
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "mnc",
+      "name": "mnc",
+      "ordinalPosition": 18
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "rat",
+      "name": "rat",
+      "ordinalPosition": 19
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "lac",
+      "name": "lac",
+      "ordinalPosition": 20
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "rac",
+      "name": "rac",
+      "ordinalPosition": 21
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "sac",
+      "name": "sac",
+      "ordinalPosition": 22
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ci",
+      "name": "ci",
+      "ordinalPosition": 23
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "trafficup",
+      "name": "trafficup",
+      "ordinalPosition": 24
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "trafficdown",
+      "name": "trafficdown",
+      "ordinalPosition": 25
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "host",
+      "name": "host",
+      "ordinalPosition": 26
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "eci",
+      "name": "eci",
+      "ordinalPosition": 27
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "file_name",
+      "name": "file_name",
+      "ordinalPosition": 28
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "file_offset",
+      "name": "file_offset",
+      "ordinalPosition": 29
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "kamanja_loaded_date",
+      "name": "kamanja_loaded_date",
+      "ordinalPosition": 30
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "file_mod_date",
+      "name": "file_mod_date",
+      "ordinalPosition": 31
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "msisdn_key",
+      "name": "msisdn_key",
+      "ordinalPosition": 32
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "date_key",
+      "name": "date_key",
+      "ordinalPosition": 33
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "event_timestamp_enrich",
+      "name": "event_timestamp_enrich",
+      "ordinalPosition": 34
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "original_timestamp_enrich",
+      "name": "original_timestamp_enrich",
+      "ordinalPosition": 35
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "sgsn_sig_ip_enrich",
+      "name": "sgsn_sig_ip_enrich",
+      "ordinalPosition": 36
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ggsn_sig_ip_enrich",
+      "name": "ggsn_sig_ip_enrich",
+      "ordinalPosition": 37
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "sgsn_user_ip_enrich",
+      "name": "sgsn_user_ip_enrich",
+      "ordinalPosition": 38
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ggsn_user_ip_enrich",
+      "name": "ggsn_user_ip_enrich",
+      "ordinalPosition": 39
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "duration_enrich",
+      "name": "duration_enrich",
+      "ordinalPosition": 40
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "hour",
+      "name": "hour",
+      "ordinalPosition": 41
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "protocol_type_enrich",
+      "name": "protocol_type_enrich",
+      "ordinalPosition": 42
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "protocol_category_enrich",
+      "name": "protocol_category_enrich",
+      "ordinalPosition": 43
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ggsn_id_enrich",
+      "name": "ggsn_id_enrich",
+      "ordinalPosition": 44
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "sgsn_id_enrich",
+      "name": "sgsn_id_enrich",
+      "ordinalPosition": 45
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "tac_enrich",
+      "name": "tac_enrich",
+      "ordinalPosition": 46
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "network_type_enrich",
+      "name": "network_type_enrich",
+      "ordinalPosition": 47
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "data_type_enrich",
+      "name": "data_type_enrich",
+      "ordinalPosition": 48
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "normalizedchargedpartycgi_enrich",
+      "name": "normalizedchargedpartycgi_enrich",
+      "ordinalPosition": 49
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "latitude_enrich",
+      "name": "latitude_enrich",
+      "ordinalPosition": 50
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "longitude_enrich",
+      "name": "longitude_enrich",
+      "ordinalPosition": 51
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "location_type_enrich",
+      "name": "location_type_enrich",
+      "ordinalPosition": 52
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "imei_derived_enrich",
+      "name": "imei_derived_enrich",
+      "ordinalPosition": 53
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "tac_derived_enrich",
+      "name": "tac_derived_enrich",
+      "ordinalPosition": 54
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "cgi_derived_enrich",
+      "name": "cgi_derived_enrich",
+      "ordinalPosition": 55
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "country_enrich",
+      "name": "country_enrich",
+      "ordinalPosition": 56
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "operator_enrich",
+      "name": "operator_enrich",
+      "ordinalPosition": 57
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "late_arrival_enrich",
+      "name": "late_arrival_enrich",
+      "ordinalPosition": 58
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "msg_unique_id_enrich",
+      "name": "msg_unique_id_enrich",
+      "ordinalPosition": 59
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "base_file_name",
+      "name": "base_file_name",
+      "ordinalPosition": 60
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "path",
+      "name": "path",
+      "ordinalPosition": 61
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "line_number",
+      "name": "line_number",
+      "ordinalPosition": 62
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "file_id",
+      "name": "file_id",
+      "ordinalPosition": 63
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "processed_timestamp",
+      "name": "processed_timestamp",
+      "ordinalPosition": 64
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ltz_event_timestamp_enrich",
+      "name": "ltz_event_timestamp_enrich",
+      "ordinalPosition": 65
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "tbl_dt",
+      "name": "tbl_dt",
+      "ordinalPosition": 66
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "hr",
+      "name": "hr",
+      "ordinalPosition": 67
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "HDFS_1partPath",
+      "name": "HDFS_1partPath",
+      "ordinalPosition": 68
+     }
+    ],
+    "databaseSchema": "liga_db.dsl.flare4_k8",
+    "description": "DI DSL destination (hdfs)\n- dslFqn: `com.ligadata.diexecsvc.pipelines.DPI_CDR_copy_1_copy_0_HDFS__1`\n- saveDataFolder: `/user/ldprod/QA/Flare4/Dev/DPI_CDR`\n- tableName: `flare4_k8.DPI_CDR`\n- connName: `fs:hdfs:Hdfs_con`\n- hiveConnectionName: `db:hive:Hive_con`\n- locationId: `962396350182157362` (kind=`hdfs`, key=`hdfs:fs:hdfs:hdfs_con:/user/ldprod/QA/Flare4/Dev/DPI_CDR`)\n- defined in: `dsls/DPI_CDR.dsl#L68`",
+    "displayName": "flare4_k8.DPI_CDR",
+    "extension": {
+     "locationId": 962396350182157362
+    },
+    "name": "DPI_CDR",
+    "sourceUrl": "dsls/DPI_CDR.dsl#L68",
+    "tableType": "Regular"
+   },
+   "kind": "table",
+   "method": "PUT",
+   "name": "liga_db.dsl.flare4_k8.DPI_CDR",
+   "path": "/v1/tables"
+  },
+  {
+   "body": null,
+   "kind": "extensionFix",
+   "mergeLocation": {
+    "descriptionLine": "- locationId: `962396350182157362` (kind=`hdfs`, key=`hdfs:fs:hdfs:hdfs_con:/user/ldprod/QA/Flare4/Dev/DPI_CDR`)",
+    "locationId": 962396350182157362
+   },
+   "method": "PATCH",
+   "name": "liga_db.dsl.flare4_k8.DPI_CDR",
+   "path": "/v1/tables/name/liga_db.dsl.flare4_k8.DPI_CDR"
+  },
+  {
+   "body": {
+    "columns": [
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "_tdm_fsys_event_date",
+      "name": "_tdm_fsys_event_date",
+      "ordinalPosition": 1
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "_tdm_fsys_msgtype",
+      "name": "_tdm_fsys_msgtype",
+      "ordinalPosition": 2
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "_tdm_file_date",
+      "name": "_tdm_file_date",
+      "ordinalPosition": 3
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "_tdm_fsys_fileId",
+      "name": "_tdm_fsys_fileId",
+      "ordinalPosition": 4
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "_tdm_node_name",
+      "name": "_tdm_node_name",
+      "ordinalPosition": 5
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "_tdm_pipeline_name",
+      "name": "_tdm_pipeline_name",
+      "ordinalPosition": 6
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "file_date",
+      "name": "file_date",
+      "ordinalPosition": 7
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "HDFS_1_trans_destTransPartPath",
+      "name": "HDFS_1_trans_destTransPartPath",
+      "ordinalPosition": 8
+     }
+    ],
+    "databaseSchema": "liga_db.dsl.flare4_k8",
+    "description": "DI DSL destination (hdfs)\n- dslFqn: `com.ligadata.diexecsvc.pipelines.DPI_CDR_copy_1_copy_0_HDFS__1_trans_dest`\n- saveDataFolder: `/user/ldprod/QA/Flare4/Dev/TRANSDATE`\n- tableName: `flare4_k8.transdate`\n- connName: `fs:hdfs:Hdfs_con`\n- hiveConnectionName: `db:hive:Hive_con`\n- locationId: `4870944709428178527` (kind=`hdfs`, key=`hdfs:fs:hdfs:hdfs_con:/user/ldprod/QA/Flare4/Dev/TRANSDATE`)\n- defined in: `dsls/DPI_CDR.dsl#L91`",
+    "displayName": "flare4_k8.transdate",
+    "extension": {
+     "locationId": 4870944709428178527
+    },
+    "name": "transdate",
+    "sourceUrl": "dsls/DPI_CDR.dsl#L91",
+    "tableType": "Regular"
+   },
+   "kind": "table",
+   "method": "PUT",
+   "name": "liga_db.dsl.flare4_k8.transdate",
+   "path": "/v1/tables"
+  },
+  {
+   "body": null,
+   "kind": "extensionFix",
+   "mergeLocation": {
+    "descriptionLine": "- locationId: `4870944709428178527` (kind=`hdfs`, key=`hdfs:fs:hdfs:hdfs_con:/user/ldprod/QA/Flare4/Dev/TRANSDATE`)",
+    "locationId": 4870944709428178527
+   },
+   "method": "PATCH",
+   "name": "liga_db.dsl.flare4_k8.transdate",
+   "path": "/v1/tables/name/liga_db.dsl.flare4_k8.transdate"
+  },
+  {
+   "body": {
+    "connection": {
+     "config": {
+      "type": "CustomStorage"
+     }
+    },
+    "description": "Created from DI DSL",
+    "name": "liga_lz",
+    "serviceType": "CustomStorage"
+   },
+   "kind": "storageService",
+   "method": "PUT",
+   "name": "liga_lz",
+   "path": "/v1/services/storageServices",
+   "skipIfExists": "/v1/services/storageServices/name/liga_lz"
+  },
+  {
+   "body": {
+    "dataModel": {
+     "columns": [
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "_rec_msgSrcName",
+       "name": "_rec_msgSrcName",
+       "ordinalPosition": 1
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "msisdn_key",
+       "name": "msisdn_key",
+       "ordinalPosition": 2
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "line_number",
+       "name": "line_number",
+       "ordinalPosition": 3
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "apn",
+       "name": "apn",
+       "ordinalPosition": 4
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "ggsn_sig_ip_enrich",
+       "name": "ggsn_sig_ip_enrich",
+       "ordinalPosition": 5
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "eci",
+       "name": "eci",
+       "ordinalPosition": 6
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "buket_id",
+       "name": "buket_id",
+       "ordinalPosition": 7
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "file_mod_date",
+       "name": "file_mod_date",
+       "ordinalPosition": 8
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "mcc",
+       "name": "mcc",
+       "ordinalPosition": 9
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "sgsn_id_enrich",
+       "name": "sgsn_id_enrich",
+       "ordinalPosition": 10
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "file_name",
+       "name": "file_name",
+       "ordinalPosition": 11
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "ggsn_user_ip",
+       "name": "ggsn_user_ip",
+       "ordinalPosition": 12
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "mnc",
+       "name": "mnc",
+       "ordinalPosition": 13
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "sgsn_id",
+       "name": "sgsn_id",
+       "ordinalPosition": 14
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "_fs_fileName",
+       "name": "_fs_fileName",
+       "ordinalPosition": 15
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "location_type_enrich",
+       "name": "location_type_enrich",
+       "ordinalPosition": 16
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "host",
+       "name": "host",
+       "ordinalPosition": 17
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "end_time_msel",
+       "name": "end_time_msel",
+       "ordinalPosition": 18
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "ggsn_id_enrich",
+       "name": "ggsn_id_enrich",
+       "ordinalPosition": 19
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "imei_derived_enrich",
+       "name": "imei_derived_enrich",
+       "ordinalPosition": 20
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "lac",
+       "name": "lac",
+       "ordinalPosition": 21
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "_fs_fileId",
+       "name": "_fs_fileId",
+       "ordinalPosition": 22
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "original_timestamp_enrich",
+       "name": "original_timestamp_enrich",
+       "ordinalPosition": 23
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "ggsn_user_ip_enrich",
+       "name": "ggsn_user_ip_enrich",
+       "ordinalPosition": 24
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "kamanja_loaded_date",
+       "name": "kamanja_loaded_date",
+       "ordinalPosition": 25
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "_rec_srcDate",
+       "name": "_rec_srcDate",
+       "ordinalPosition": 26
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "_sys_MsgTS",
+       "name": "_sys_MsgTS",
+       "ordinalPosition": 27
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "cgi_derived_enrich",
+       "name": "cgi_derived_enrich",
+       "ordinalPosition": 28
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "sgsn_sig_ip_enrich",
+       "name": "sgsn_sig_ip_enrich",
+       "ordinalPosition": 29
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "_rec_msgSrcPos",
+       "name": "_rec_msgSrcPos",
+       "ordinalPosition": 30
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "begin_time_msel",
+       "name": "begin_time_msel",
+       "ordinalPosition": 31
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "event_timestamp_enrich",
+       "name": "event_timestamp_enrich",
+       "ordinalPosition": 32
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "country_enrich",
+       "name": "country_enrich",
+       "ordinalPosition": 33
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "longitude_enrich",
+       "name": "longitude_enrich",
+       "ordinalPosition": 34
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "late_arrival_enrich",
+       "name": "late_arrival_enrich",
+       "ordinalPosition": 35
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "tac_enrich",
+       "name": "tac_enrich",
+       "ordinalPosition": 36
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "ci",
+       "name": "ci",
+       "ordinalPosition": 37
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "ggsn_sig_ip",
+       "name": "ggsn_sig_ip",
+       "ordinalPosition": 38
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "servedimsi",
+       "name": "servedimsi",
+       "ordinalPosition": 39
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "base_file_name",
+       "name": "base_file_name",
+       "ordinalPosition": 40
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "rat",
+       "name": "rat",
+       "ordinalPosition": 41
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "network_type_enrich",
+       "name": "network_type_enrich",
+       "ordinalPosition": 42
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "hour",
+       "name": "hour",
+       "ordinalPosition": 43
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "end_time",
+       "name": "end_time",
+       "ordinalPosition": 44
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "protocol_category",
+       "name": "protocol_category",
+       "ordinalPosition": 45
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "rac",
+       "name": "rac",
+       "ordinalPosition": 46
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "processed_timestamp",
+       "name": "processed_timestamp",
+       "ordinalPosition": 47
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "fsys_dt_from_flname",
+       "name": "fsys_dt_from_flname",
+       "ordinalPosition": 48
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "normalizedchargedpartycgi_enrich",
+       "name": "normalizedchargedpartycgi_enrich",
+       "ordinalPosition": 49
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "operator_enrich",
+       "name": "operator_enrich",
+       "ordinalPosition": 50
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "sac",
+       "name": "sac",
+       "ordinalPosition": 51
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "sgsn_sig_ip",
+       "name": "sgsn_sig_ip",
+       "ordinalPosition": 52
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "ltz_event_timestamp_enrich",
+       "name": "ltz_event_timestamp_enrich",
+       "ordinalPosition": 53
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "begin_time",
+       "name": "begin_time",
+       "ordinalPosition": 54
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "trafficdown",
+       "name": "trafficdown",
+       "ordinalPosition": 55
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "file_id",
+       "name": "file_id",
+       "ordinalPosition": 56
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "_fs_fileModDateTime",
+       "name": "_fs_fileModDateTime",
+       "ordinalPosition": 57
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "tac_derived_enrich",
+       "name": "tac_derived_enrich",
+       "ordinalPosition": 58
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "latitude_enrich",
+       "name": "latitude_enrich",
+       "ordinalPosition": 59
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "file_offset",
+       "name": "file_offset",
+       "ordinalPosition": 60
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "protocol_type_enrich",
+       "name": "protocol_type_enrich",
+       "ordinalPosition": 61
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "imei",
+       "name": "imei",
+       "ordinalPosition": 62
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "msg_unique_id_enrich",
+       "name": "msg_unique_id_enrich",
+       "ordinalPosition": 63
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "trafficup",
+       "name": "trafficup",
+       "ordinalPosition": 64
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "protocol_type",
+       "name": "protocol_type",
+       "ordinalPosition": 65
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "date_key",
+       "name": "date_key",
+       "ordinalPosition": 66
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "path",
+       "name": "path",
+       "ordinalPosition": 67
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "data_type_enrich",
+       "name": "data_type_enrich",
+       "ordinalPosition": 68
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "protocol_category_enrich",
+       "name": "protocol_category_enrich",
+       "ordinalPosition": 69
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "ggsn_id",
+       "name": "ggsn_id",
+       "ordinalPosition": 70
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "duration_enrich",
+       "name": "duration_enrich",
+       "ordinalPosition": 71
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "part1",
+       "name": "part1",
+       "ordinalPosition": 72
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "servedmsisdn",
+       "name": "servedmsisdn",
+       "ordinalPosition": 73
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "_rec_msgSrcId",
+       "name": "_rec_msgSrcId",
+       "ordinalPosition": 74
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "sgsn_user_ip",
+       "name": "sgsn_user_ip",
+       "ordinalPosition": 75
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "sgsn_user_ip_enrich",
+       "name": "sgsn_user_ip_enrich",
+       "ordinalPosition": 76
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "_sys_MsgId",
+       "name": "_sys_MsgId",
+       "ordinalPosition": 77
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "tbl_dt",
+       "name": "tbl_dt",
+       "ordinalPosition": 78
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "hr",
+       "name": "hr",
+       "ordinalPosition": 79
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "Azure_Data_Lake_Storage_1partPath",
+       "name": "Azure_Data_Lake_Storage_1partPath",
+       "ordinalPosition": 80
+      }
+     ],
+     "isPartitioned": false
+    },
+    "description": "DI DSL destination (adls2)\n- dslFqn: `com.ligadata.diexecsvc.pipelines.DPI_CDR_copy_1_copy_0_Azure_Data_Lake_Storage_1`\n- saveDataFolder: `dpipoc/DPI_CDR`\n- connName: `azure:adls2:ADLS_Con`\n- locationId: `5215422682317322162` (kind=`adls2`, key=`adls2:azure:adls2:adls_con:dpipoc/DPI_CDR`)\n- defined in: `dsls/DPI_CDR.dsl#L56`",
+    "displayName": "DPI_CDR_copy_1_copy_0_Azure_Data_Lake_Storage_1",
+    "extension": {
+     "locationId": 5215422682317322162
+    },
+    "name": "DPI_CDR_copy_1_copy_0_Azure_Data_Lake_Storage_1",
+    "prefix": "dpipoc/DPI_CDR",
+    "service": "liga_lz",
+    "sourceUrl": "dsls/DPI_CDR.dsl#L56"
+   },
+   "kind": "container",
+   "method": "PUT",
+   "name": "liga_lz.DPI_CDR_copy_1_copy_0_Azure_Data_Lake_Storage_1",
+   "path": "/v1/containers"
+  },
+  {
+   "body": null,
+   "kind": "extensionFix",
+   "mergeLocation": {
+    "descriptionLine": "- locationId: `5215422682317322162` (kind=`adls2`, key=`adls2:azure:adls2:adls_con:dpipoc/DPI_CDR`)",
+    "locationId": 5215422682317322162
+   },
+   "method": "PATCH",
+   "name": "liga_lz.DPI_CDR_copy_1_copy_0_Azure_Data_Lake_Storage_1",
+   "path": "/v1/containers/name/liga_lz.DPI_CDR_copy_1_copy_0_Azure_Data_Lake_Storage_1"
+  },
+  {
+   "body": {
+    "dataModel": {
+     "columns": [
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "origName",
+       "name": "origName",
+       "ordinalPosition": 1
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "origType",
+       "name": "origType",
+       "ordinalPosition": 2
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "pipelineName",
+       "name": "pipelineName",
+       "ordinalPosition": 3
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "displayName": "subTranId",
+       "name": "subTranId",
+       "ordinalPosition": 4
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "sourceName",
+       "name": "sourceName",
+       "ordinalPosition": 5
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "sourcePos",
+       "name": "sourcePos",
+       "ordinalPosition": 6
+      },
+      {
+       "dataType": "INT",
+       "dataTypeDisplay": "Int",
+       "displayName": "numSchemaErrors",
+       "name": "numSchemaErrors",
+       "ordinalPosition": 7
+      },
+      {
+       "dataType": "INT",
+       "dataTypeDisplay": "Int",
+       "displayName": "numExceptions",
+       "name": "numExceptions",
+       "ordinalPosition": 8
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "errorInfo",
+       "name": "errorInfo",
+       "ordinalPosition": 9
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "sourceData",
+       "name": "sourceData",
+       "ordinalPosition": 10
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "sourceFullName",
+       "name": "sourceFullName",
+       "ordinalPosition": 11
+      },
+      {
+       "dataType": "INT",
+       "dataTypeDisplay": "Int",
+       "displayName": "sourceDate",
+       "name": "sourceDate",
+       "ordinalPosition": 12
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "displayName": "recNum",
+       "name": "recNum",
+       "ordinalPosition": 13
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "pipeline_name",
+       "name": "pipeline_name",
+       "ordinalPosition": 14
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "file_date",
+       "name": "file_date",
+       "ordinalPosition": 15
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "HDFS_2RejectPartPath",
+       "name": "HDFS_2RejectPartPath",
+       "ordinalPosition": 16
+      }
+     ],
+     "isPartitioned": false
+    },
+    "description": "DI DSL destination (hdfs)\n- dslFqn: `com.ligadata.diexecsvc.pipelines.DPI_CDR_copy_1_copy_0_DefaultReject`\n- saveDataFolder: `/user/ldprod/QA/Flare4/Dev/rejected`\n- connName: `fs:hdfs:Hdfs_con`\n- locationId: `7288752893746966517` (kind=`hdfs`, key=`hdfs:fs:hdfs:hdfs_con:/user/ldprod/QA/Flare4/Dev/rejected`)\n- defined in: `dsls/DPI_CDR.dsl#L126`",
+    "displayName": "DPI_CDR_copy_1_copy_0_DefaultReject",
+    "extension": {
+     "locationId": 7288752893746966517
+    },
+    "name": "DPI_CDR_copy_1_copy_0_DefaultReject",
+    "prefix": "/user/ldprod/QA/Flare4/Dev/rejected",
+    "service": "liga_lz",
+    "sourceUrl": "dsls/DPI_CDR.dsl#L126"
+   },
+   "kind": "container",
+   "method": "PUT",
+   "name": "liga_lz.DPI_CDR_copy_1_copy_0_DefaultReject",
+   "path": "/v1/containers"
+  },
+  {
+   "body": null,
+   "kind": "extensionFix",
+   "mergeLocation": {
+    "descriptionLine": "- locationId: `7288752893746966517` (kind=`hdfs`, key=`hdfs:fs:hdfs:hdfs_con:/user/ldprod/QA/Flare4/Dev/rejected`)",
+    "locationId": 7288752893746966517
+   },
+   "method": "PATCH",
+   "name": "liga_lz.DPI_CDR_copy_1_copy_0_DefaultReject",
+   "path": "/v1/containers/name/liga_lz.DPI_CDR_copy_1_copy_0_DefaultReject"
+  },
+  {
+   "body": {
+    "dataModel": {
+     "columns": [
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileName",
+       "name": "_fs_fileName",
+       "ordinalPosition": 1
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "description": "origin system attribute",
+       "displayName": "_fs_filePath",
+       "name": "_fs_filePath",
+       "ordinalPosition": 2
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileId",
+       "name": "_fs_fileId",
+       "ordinalPosition": 3
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileModDateTime",
+       "name": "_fs_fileModDateTime",
+       "ordinalPosition": 4
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_filePos",
+       "name": "_fs_filePos",
+       "ordinalPosition": 5
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileSize",
+       "name": "_fs_fileSize",
+       "ordinalPosition": 6
+      },
+      {
+       "dataType": "BOOLEAN",
+       "dataTypeDisplay": "Boolean",
+       "description": "origin system attribute",
+       "displayName": "_fs_isFileCompressed",
+       "name": "_fs_isFileCompressed",
+       "ordinalPosition": 7
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgRecordNum",
+       "name": "_rec_msgRecordNum",
+       "ordinalPosition": 8
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgSrcName",
+       "name": "_rec_msgSrcName",
+       "ordinalPosition": 9
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgSrcPos",
+       "name": "_rec_msgSrcPos",
+       "ordinalPosition": 10
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgSrcId",
+       "name": "_rec_msgSrcId",
+       "ordinalPosition": 11
+      },
+      {
+       "dataType": "INT",
+       "dataTypeDisplay": "Int",
+       "description": "origin system attribute",
+       "displayName": "_rec_srcDate",
+       "name": "_rec_srcDate",
+       "ordinalPosition": 12
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "Hs_make",
+       "name": "Hs_make",
+       "ordinalPosition": 13
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "Hs_mdel",
+       "name": "Hs_mdel",
+       "ordinalPosition": 14
+      },
+      {
+       "dataType": "INT",
+       "dataTypeDisplay": "Int",
+       "displayName": "_2g",
+       "name": "_2g",
+       "ordinalPosition": 15
+      },
+      {
+       "dataType": "INT",
+       "dataTypeDisplay": "Int",
+       "displayName": "_3g",
+       "name": "_3g",
+       "ordinalPosition": 16
+      },
+      {
+       "dataType": "INT",
+       "dataTypeDisplay": "Int",
+       "displayName": "_3gp",
+       "name": "_3gp",
+       "ordinalPosition": 17
+      },
+      {
+       "dataType": "INT",
+       "dataTypeDisplay": "Int",
+       "displayName": "_lte",
+       "name": "_lte",
+       "ordinalPosition": 18
+      },
+      {
+       "dataType": "INT",
+       "dataTypeDisplay": "Int",
+       "displayName": "Gprs",
+       "name": "Gprs",
+       "ordinalPosition": 19
+      },
+      {
+       "dataType": "INT",
+       "dataTypeDisplay": "Int",
+       "displayName": "Edge",
+       "name": "Edge",
+       "ordinalPosition": 20
+      },
+      {
+       "dataType": "INT",
+       "dataTypeDisplay": "Int",
+       "displayName": "Device_category",
+       "name": "Device_category",
+       "ordinalPosition": 21
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "Msisdn",
+       "name": "Msisdn",
+       "ordinalPosition": 22
+      }
+     ],
+     "isPartitioned": false
+    },
+    "description": "DI DSL origin (fs)\n- dslFqn: `com.ligadata.diexecsvc.Caches.DimAdc_Landing_Zone_1`\n- schemaName: `DimAdc`\n- lzFolders: `rfs://flaredriver:7787/opt/Flare4/Data/live/DimAdc`\n- feedSrcName: `DimAdc`\n- locationId: `6487449222293103431` (kind=`fs`, key=`fs::rfs:/flaredriver:7787/opt/Flare4/Data/live/DimAdc`)\n- defined in: `dsls/v1/DimAdc.dsl#L20`",
+    "displayName": "DimAdc_Landing_Zone_1",
+    "extension": {
+     "locationId": 6487449222293103431
+    },
+    "name": "DimAdc_Landing_Zone_1",
+    "prefix": "rfs://flaredriver:7787/opt/Flare4/Data/live/DimAdc",
+    "service": "liga_lz",
+    "sourceUrl": "dsls/v1/DimAdc.dsl#L20"
+   },
+   "kind": "container",
+   "method": "PUT",
+   "name": "liga_lz.DimAdc_Landing_Zone_1",
+   "path": "/v1/containers"
+  },
+  {
+   "body": null,
+   "kind": "extensionFix",
+   "mergeLocation": {
+    "descriptionLine": "- locationId: `6487449222293103431` (kind=`fs`, key=`fs::rfs:/flaredriver:7787/opt/Flare4/Data/live/DimAdc`)",
+    "locationId": 6487449222293103431
+   },
+   "method": "PATCH",
+   "name": "liga_lz.DimAdc_Landing_Zone_1",
+   "path": "/v1/containers/name/liga_lz.DimAdc_Landing_Zone_1"
+  },
+  {
+   "body": {
+    "dataModel": {
+     "columns": [
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileName",
+       "name": "_fs_fileName",
+       "ordinalPosition": 1
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "description": "origin system attribute",
+       "displayName": "_fs_filePath",
+       "name": "_fs_filePath",
+       "ordinalPosition": 2
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileId",
+       "name": "_fs_fileId",
+       "ordinalPosition": 3
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileModDateTime",
+       "name": "_fs_fileModDateTime",
+       "ordinalPosition": 4
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_filePos",
+       "name": "_fs_filePos",
+       "ordinalPosition": 5
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileSize",
+       "name": "_fs_fileSize",
+       "ordinalPosition": 6
+      },
+      {
+       "dataType": "BOOLEAN",
+       "dataTypeDisplay": "Boolean",
+       "description": "origin system attribute",
+       "displayName": "_fs_isFileCompressed",
+       "name": "_fs_isFileCompressed",
+       "ordinalPosition": 7
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgRecordNum",
+       "name": "_rec_msgRecordNum",
+       "ordinalPosition": 8
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgSrcName",
+       "name": "_rec_msgSrcName",
+       "ordinalPosition": 9
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgSrcPos",
+       "name": "_rec_msgSrcPos",
+       "ordinalPosition": 10
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgSrcId",
+       "name": "_rec_msgSrcId",
+       "ordinalPosition": 11
+      },
+      {
+       "dataType": "INT",
+       "dataTypeDisplay": "Int",
+       "description": "origin system attribute",
+       "displayName": "_rec_srcDate",
+       "name": "_rec_srcDate",
+       "ordinalPosition": 12
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "opco_id",
+       "name": "opco_id",
+       "ordinalPosition": 13
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "structure_version",
+       "name": "structure_version",
+       "ordinalPosition": 14
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "chargeableparty",
+       "name": "chargeableparty",
+       "ordinalPosition": 15
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "servicetype",
+       "name": "servicetype",
+       "ordinalPosition": 16
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "servicesubtype",
+       "name": "servicesubtype",
+       "ordinalPosition": 17
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "servedmsisdn",
+       "name": "servedmsisdn",
+       "ordinalPosition": 18
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "servedmsisdn_norm",
+       "name": "servedmsisdn_norm",
+       "ordinalPosition": 19
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "servedimsi",
+       "name": "servedimsi",
+       "ordinalPosition": 20
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "servedimei",
+       "name": "servedimei",
+       "ordinalPosition": 21
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "chargedmsisdn",
+       "name": "chargedmsisdn",
+       "ordinalPosition": 22
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "providermsisdn",
+       "name": "providermsisdn",
+       "ordinalPosition": 23
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "serviceidentifier",
+       "name": "serviceidentifier",
+       "ordinalPosition": 24
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "servicescenario",
+       "name": "servicescenario",
+       "ordinalPosition": 25
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "roamingposition",
+       "name": "roamingposition",
+       "ordinalPosition": 26
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "unique_record_identifier",
+       "name": "unique_record_identifier",
+       "ordinalPosition": 27
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "partialsequencenumber",
+       "name": "partialsequencenumber",
+       "ordinalPosition": 28
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "lastpartialoutput",
+       "name": "lastpartialoutput",
+       "ordinalPosition": 29
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "chrononumber",
+       "name": "chrononumber",
+       "ordinalPosition": 30
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "callreferencenumber",
+       "name": "callreferencenumber",
+       "ordinalPosition": 31
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "servicesessionid",
+       "name": "servicesessionid",
+       "ordinalPosition": 32
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "netflag",
+       "name": "netflag",
+       "ordinalPosition": 33
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "peakflag",
+       "name": "peakflag",
+       "ordinalPosition": 34
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "paytype",
+       "name": "paytype",
+       "ordinalPosition": 35
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "chargingcontextid",
+       "name": "chargingcontextid",
+       "ordinalPosition": 36
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "servicecontextid",
+       "name": "servicecontextid",
+       "ordinalPosition": 37
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "servingelement",
+       "name": "servingelement",
+       "ordinalPosition": 38
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "chargestarttime_SRC",
+       "name": "chargestarttime_SRC",
+       "ordinalPosition": 39
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "chargestoptime",
+       "name": "chargestoptime",
+       "ordinalPosition": 40
+      },
+      {
+       "dataType": "DOUBLE",
+       "dataTypeDisplay": "Double",
+       "displayName": "totalcharge_money",
+       "name": "totalcharge_money",
+       "ordinalPosition": 41
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "totalcharge_units",
+       "name": "totalcharge_units",
+       "ordinalPosition": 42
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "totalcharge_units_unit",
+       "name": "totalcharge_units_unit",
+       "ordinalPosition": 43
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "serviceduration",
+       "name": "serviceduration",
+       "ordinalPosition": 44
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "serviceduration_unit",
+       "name": "serviceduration_unit",
+       "ordinalPosition": 45
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "debitunits",
+       "name": "debitunits",
+       "ordinalPosition": 46
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "creditunits",
+       "name": "creditunits",
+       "ordinalPosition": 47
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "freeunits",
+       "name": "freeunits",
+       "ordinalPosition": 48
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "ratedunits_unit",
+       "name": "ratedunits_unit",
+       "ordinalPosition": 49
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "sourcefilename",
+       "name": "sourcefilename",
+       "ordinalPosition": 50
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "currencycode",
+       "name": "currencycode",
+       "ordinalPosition": 51
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "serviceclassid",
+       "name": "serviceclassid",
+       "ordinalPosition": 52
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "accountgroupid",
+       "name": "accountgroupid",
+       "ordinalPosition": 53
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "friendsandfamilyindicator",
+       "name": "friendsandfamilyindicator",
+       "ordinalPosition": 54
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "friendsandfamilynumber",
+       "name": "friendsandfamilynumber",
+       "ordinalPosition": 55
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "ccn_nodename",
+       "name": "ccn_nodename",
+       "ordinalPosition": 56
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "sdp_nodename",
+       "name": "sdp_nodename",
+       "ordinalPosition": 57
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "resultcode",
+       "name": "resultcode",
+       "ordinalPosition": 58
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "resultcodeextenstion",
+       "name": "resultcodeextenstion",
+       "ordinalPosition": 59
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "serviceextension",
+       "name": "serviceextension",
+       "ordinalPosition": 60
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "ccntriggertime",
+       "name": "ccntriggertime",
+       "ordinalPosition": 61
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "terminationcause",
+       "name": "terminationcause",
+       "ordinalPosition": 62
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "causecode",
+       "name": "causecode",
+       "ordinalPosition": 63
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "numberofsdpinterrogations",
+       "name": "numberofsdpinterrogations",
+       "ordinalPosition": 64
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "tariffinfo",
+       "name": "tariffinfo",
+       "ordinalPosition": 65
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "serviceofferings_orig",
+       "name": "serviceofferings_orig",
+       "ordinalPosition": 66
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "serviceofferings",
+       "name": "serviceofferings",
+       "ordinalPosition": 67
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "communityinformation",
+       "name": "communityinformation",
+       "ordinalPosition": 68
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "das",
+       "name": "das",
+       "ordinalPosition": 69
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "subdas",
+       "name": "subdas",
+       "ordinalPosition": 70
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "providersdas",
+       "name": "providersdas",
+       "ordinalPosition": 71
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "providerssubdas",
+       "name": "providerssubdas",
+       "ordinalPosition": 72
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "usagecounters",
+       "name": "usagecounters",
+       "ordinalPosition": 73
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "accumulators",
+       "name": "accumulators",
+       "ordinalPosition": 74
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "usedoffers",
+       "name": "usedoffers",
+       "ordinalPosition": 75
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "zonediscounts",
+       "name": "zonediscounts",
+       "ordinalPosition": 76
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "pamdata",
+       "name": "pamdata",
+       "ordinalPosition": 77
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "specifiedconsumptions_offers",
+       "name": "specifiedconsumptions_offers",
+       "ordinalPosition": 78
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "specifiedconsumptions_offerattributes",
+       "name": "specifiedconsumptions_offerattributes",
+       "ordinalPosition": 79
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "specifiedconsumptions_das",
+       "name": "specifiedconsumptions_das",
+       "ordinalPosition": 80
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "specifiedconsumptions_nocost",
+       "name": "specifiedconsumptions_nocost",
+       "ordinalPosition": 81
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "specifiedconsumptions_duration",
+       "name": "specifiedconsumptions_duration",
+       "ordinalPosition": 82
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "specifiedconsumptions_usagecounters",
+       "name": "specifiedconsumptions_usagecounters",
+       "ordinalPosition": 83
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "specifiedconsumptions_accumulators",
+       "name": "specifiedconsumptions_accumulators",
+       "ordinalPosition": 84
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "appliedproductfees_total",
+       "name": "appliedproductfees_total",
+       "ordinalPosition": 85
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "appliedproductfees_das",
+       "name": "appliedproductfees_das",
+       "ordinalPosition": 86
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "appliedproductfees_usagecounters",
+       "name": "appliedproductfees_usagecounters",
+       "ordinalPosition": 87
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "bonus_amounts",
+       "name": "bonus_amounts",
+       "ordinalPosition": 88
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "bonus_das",
+       "name": "bonus_das",
+       "ordinalPosition": 89
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "bonus_accumulators",
+       "name": "bonus_accumulators",
+       "ordinalPosition": 90
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "bonus_lifecycle",
+       "name": "bonus_lifecycle",
+       "ordinalPosition": 91
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "bonus_offers",
+       "name": "bonus_offers",
+       "ordinalPosition": 92
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "authorizedqos",
+       "name": "authorizedqos",
+       "ordinalPosition": 93
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "usedunchargedserviceunits",
+       "name": "usedunchargedserviceunits",
+       "ordinalPosition": 94
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "usedunchargedserviceunits_unit",
+       "name": "usedunchargedserviceunits_unit",
+       "ordinalPosition": 95
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "trunkinformationincoming",
+       "name": "trunkinformationincoming",
+       "ordinalPosition": 96
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "trunkinformationoutgoing",
+       "name": "trunkinformationoutgoing",
+       "ordinalPosition": 97
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "creditcontrolfailurehandling",
+       "name": "creditcontrolfailurehandling",
+       "ordinalPosition": 98
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "usersessionid",
+       "name": "usersessionid",
+       "ordinalPosition": 99
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "relatedicid",
+       "name": "relatedicid",
+       "ordinalPosition": 100
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "subscriptionidlocation",
+       "name": "subscriptionidlocation",
+       "ordinalPosition": 101
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "serviceproviderid",
+       "name": "serviceproviderid",
+       "ordinalPosition": 102
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "otherpartymsisdn",
+       "name": "otherpartymsisdn",
+       "ordinalPosition": 103
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "otherpartymsisdn_norm",
+       "name": "otherpartymsisdn_norm",
+       "ordinalPosition": 104
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "otherpartymnprn",
+       "name": "otherpartymnprn",
+       "ordinalPosition": 105
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "otherpartylocation",
+       "name": "otherpartylocation",
+       "ordinalPosition": 106
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "otherpartymnpresult",
+       "name": "otherpartymnpresult",
+       "ordinalPosition": 107
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "otherpartymnpimsi",
+       "name": "otherpartymnpimsi",
+       "ordinalPosition": 108
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "subscriptiontype",
+       "name": "subscriptiontype",
+       "ordinalPosition": 109
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "smscaddress",
+       "name": "smscaddress",
+       "ordinalPosition": 110
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "chargingid",
+       "name": "chargingid",
+       "ordinalPosition": 111
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "pdptype",
+       "name": "pdptype",
+       "ordinalPosition": 112
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "pdpaddress",
+       "name": "pdpaddress",
+       "ordinalPosition": 113
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "sgsnaddress",
+       "name": "sgsnaddress",
+       "ordinalPosition": 114
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "ggsnaddress",
+       "name": "ggsnaddress",
+       "ordinalPosition": 115
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "apn",
+       "name": "apn",
+       "ordinalPosition": 116
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "chargingcharacteristics",
+       "name": "chargingcharacteristics",
+       "ordinalPosition": 117
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "rattype",
+       "name": "rattype",
+       "ordinalPosition": 118
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "imei",
+       "name": "imei",
+       "ordinalPosition": 119
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "pdpcontexttype",
+       "name": "pdpcontexttype",
+       "ordinalPosition": 120
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "nasport",
+       "name": "nasport",
+       "ordinalPosition": 121
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "locationmccmnc",
+       "name": "locationmccmnc",
+       "ordinalPosition": 122
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "locationlac",
+       "name": "locationlac",
+       "ordinalPosition": 123
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "locationci",
+       "name": "locationci",
+       "ordinalPosition": 124
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "locationsac",
+       "name": "locationsac",
+       "ordinalPosition": 125
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "locationrac",
+       "name": "locationrac",
+       "ordinalPosition": 126
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "locationtac",
+       "name": "locationtac",
+       "ordinalPosition": 127
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "ratinggroup",
+       "name": "ratinggroup",
+       "ordinalPosition": 128
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "nodeid",
+       "name": "nodeid",
+       "ordinalPosition": 129
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "bitrates",
+       "name": "bitrates",
+       "ordinalPosition": 130
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "otherpartyidprefix",
+       "name": "otherpartyidprefix",
+       "ordinalPosition": 131
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "reroutingaddress",
+       "name": "reroutingaddress",
+       "ordinalPosition": 132
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "ringduration",
+       "name": "ringduration",
+       "ordinalPosition": 133
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "dialeddigitlength",
+       "name": "dialeddigitlength",
+       "ordinalPosition": 134
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "otherpartyton",
+       "name": "otherpartyton",
+       "ordinalPosition": 135
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "otherpartynpi",
+       "name": "otherpartynpi",
+       "ordinalPosition": 136
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "extra1",
+       "name": "extra1",
+       "ordinalPosition": 137
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "extra2",
+       "name": "extra2",
+       "ordinalPosition": 138
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "extra3",
+       "name": "extra3",
+       "ordinalPosition": 139
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "extra4",
+       "name": "extra4",
+       "ordinalPosition": 140
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "extra5",
+       "name": "extra5",
+       "ordinalPosition": 141
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "tdf1",
+       "name": "tdf1",
+       "ordinalPosition": 142
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "tdf2",
+       "name": "tdf2",
+       "ordinalPosition": 143
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "tdf3",
+       "name": "tdf3",
+       "ordinalPosition": 144
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "tdf4",
+       "name": "tdf4",
+       "ordinalPosition": 145
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "tdf5",
+       "name": "tdf5",
+       "ordinalPosition": 146
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "providerlookupfailed",
+       "name": "providerlookupfailed",
+       "ordinalPosition": 147
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "specifiedconsumptions_qualifiers",
+       "name": "specifiedconsumptions_qualifiers",
+       "ordinalPosition": 148
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "usedoffersadditionalinfo",
+       "name": "usedoffersadditionalinfo",
+       "ordinalPosition": 149
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "scapv2_spi1",
+       "name": "scapv2_spi1",
+       "ordinalPosition": 150
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "scapv2_spi2",
+       "name": "scapv2_spi2",
+       "ordinalPosition": 151
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "scapv2_spi3",
+       "name": "scapv2_spi3",
+       "ordinalPosition": 152
+      }
+     ],
+     "isPartitioned": false
+    },
+    "description": "DI DSL origin (fs)\n- dslFqn: `com.ligadata.diexecsvc.pipelines.CCN_CDR_DSL_0_Landing__Zone__CCN__CDR`\n- schemaName: `Landing__Zone__CCN__CDR_InLine_Schema`\n- lzFolders: `rfs://flaredriver:7787/opt/Flare4/Data/live/CCN_CDR`\n- feedSrcName: `CCN_CDR_Detail`\n- locationId: `3340657313444177057` (kind=`fs`, key=`fs::rfs:/flaredriver:7787/opt/Flare4/Data/live/CCN_CDR`)\n- defined in: `dsls/CCN_CDR.dsl#L147`",
+    "displayName": "CCN_CDR_DSL_0_Landing__Zone__CCN__CDR",
+    "extension": {
+     "locationId": 3340657313444177057
+    },
+    "name": "CCN_CDR_DSL_0_Landing__Zone__CCN__CDR",
+    "prefix": "rfs://flaredriver:7787/opt/Flare4/Data/live/CCN_CDR",
+    "service": "liga_lz",
+    "sourceUrl": "dsls/CCN_CDR.dsl#L147"
+   },
+   "kind": "container",
+   "method": "PUT",
+   "name": "liga_lz.CCN_CDR_DSL_0_Landing__Zone__CCN__CDR",
+   "path": "/v1/containers"
+  },
+  {
+   "body": null,
+   "kind": "extensionFix",
+   "mergeLocation": {
+    "descriptionLine": "- locationId: `3340657313444177057` (kind=`fs`, key=`fs::rfs:/flaredriver:7787/opt/Flare4/Data/live/CCN_CDR`)",
+    "locationId": 3340657313444177057
+   },
+   "method": "PATCH",
+   "name": "liga_lz.CCN_CDR_DSL_0_Landing__Zone__CCN__CDR",
+   "path": "/v1/containers/name/liga_lz.CCN_CDR_DSL_0_Landing__Zone__CCN__CDR"
+  },
+  {
+   "body": {
+    "dataModel": {
+     "columns": [
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileName",
+       "name": "_fs_fileName",
+       "ordinalPosition": 1
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "description": "origin system attribute",
+       "displayName": "_fs_filePath",
+       "name": "_fs_filePath",
+       "ordinalPosition": 2
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileId",
+       "name": "_fs_fileId",
+       "ordinalPosition": 3
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileModDateTime",
+       "name": "_fs_fileModDateTime",
+       "ordinalPosition": 4
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_filePos",
+       "name": "_fs_filePos",
+       "ordinalPosition": 5
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileSize",
+       "name": "_fs_fileSize",
+       "ordinalPosition": 6
+      },
+      {
+       "dataType": "BOOLEAN",
+       "dataTypeDisplay": "Boolean",
+       "description": "origin system attribute",
+       "displayName": "_fs_isFileCompressed",
+       "name": "_fs_isFileCompressed",
+       "ordinalPosition": 7
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgRecordNum",
+       "name": "_rec_msgRecordNum",
+       "ordinalPosition": 8
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgSrcName",
+       "name": "_rec_msgSrcName",
+       "ordinalPosition": 9
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgSrcPos",
+       "name": "_rec_msgSrcPos",
+       "ordinalPosition": 10
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgSrcId",
+       "name": "_rec_msgSrcId",
+       "ordinalPosition": 11
+      },
+      {
+       "dataType": "INT",
+       "dataTypeDisplay": "Int",
+       "description": "origin system attribute",
+       "displayName": "_rec_srcDate",
+       "name": "_rec_srcDate",
+       "ordinalPosition": 12
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "ggsn_id",
+       "name": "ggsn_id",
+       "ordinalPosition": 13
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "sgsn_id",
+       "name": "sgsn_id",
+       "ordinalPosition": 14
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "displayName": "begin_time",
+       "name": "begin_time",
+       "ordinalPosition": 15
+      },
+      {
+       "dataType": "INT",
+       "dataTypeDisplay": "Int",
+       "displayName": "begin_time_msel",
+       "name": "begin_time_msel",
+       "ordinalPosition": 16
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "displayName": "end_time",
+       "name": "end_time",
+       "ordinalPosition": 17
+      },
+      {
+       "dataType": "INT",
+       "dataTypeDisplay": "Int",
+       "displayName": "end_time_msel",
+       "name": "end_time_msel",
+       "ordinalPosition": 18
+      },
+      {
+       "dataType": "INT",
+       "dataTypeDisplay": "Int",
+       "displayName": "protocol_category",
+       "name": "protocol_category",
+       "ordinalPosition": 19
+      },
+      {
+       "dataType": "INT",
+       "dataTypeDisplay": "Int",
+       "displayName": "protocol_type",
+       "name": "protocol_type",
+       "ordinalPosition": 20
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "displayName": "servedmsisdn",
+       "name": "servedmsisdn",
+       "ordinalPosition": 21
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "servedimsi",
+       "name": "servedimsi",
+       "ordinalPosition": 22
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "imei",
+       "name": "imei",
+       "ordinalPosition": 23
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "apn",
+       "name": "apn",
+       "ordinalPosition": 24
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "sgsn_sig_ip",
+       "name": "sgsn_sig_ip",
+       "ordinalPosition": 25
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "ggsn_sig_ip",
+       "name": "ggsn_sig_ip",
+       "ordinalPosition": 26
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "sgsn_user_ip",
+       "name": "sgsn_user_ip",
+       "ordinalPosition": 27
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "ggsn_user_ip",
+       "name": "ggsn_user_ip",
+       "ordinalPosition": 28
+      },
+      {
+       "dataType": "INT",
+       "dataTypeDisplay": "Int",
+       "displayName": "mcc",
+       "name": "mcc",
+       "ordinalPosition": 29
+      },
+      {
+       "dataType": "INT",
+       "dataTypeDisplay": "Int",
+       "displayName": "mnc",
+       "name": "mnc",
+       "ordinalPosition": 30
+      },
+      {
+       "dataType": "INT",
+       "dataTypeDisplay": "Int",
+       "displayName": "rat",
+       "name": "rat",
+       "ordinalPosition": 31
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "lac",
+       "name": "lac",
+       "ordinalPosition": 32
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "rac",
+       "name": "rac",
+       "ordinalPosition": 33
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "sac",
+       "name": "sac",
+       "ordinalPosition": 34
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "ci",
+       "name": "ci",
+       "ordinalPosition": 35
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "trafficup",
+       "name": "trafficup",
+       "ordinalPosition": 36
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "trafficdown",
+       "name": "trafficdown",
+       "ordinalPosition": 37
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "host",
+       "name": "host",
+       "ordinalPosition": 38
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "eci",
+       "name": "eci",
+       "ordinalPosition": 39
+      }
+     ],
+     "isPartitioned": false
+    },
+    "description": "DI DSL origin (fs)\n- dslFqn: `com.ligadata.diexecsvc.pipelines.DPI_CDR_copy_1_copy_0_Landing__Zone__1`\n- schemaName: `Landing__Zone__1_InLine_Schema`\n- lzFolders: `rfs://flaredriver:7787/opt/Flare4/Data/live/DPI_CDR`\n- feedSrcName: `DPI_CDR_DSL`\n- locationId: `4416166786418627166` (kind=`fs`, key=`fs::rfs:/flaredriver:7787/opt/Flare4/Data/live/DPI_CDR`)\n- defined in: `dsls/DPI_CDR.dsl#L35`",
+    "displayName": "DPI_CDR_copy_1_copy_0_Landing__Zone__1",
+    "extension": {
+     "locationId": 4416166786418627166
+    },
+    "name": "DPI_CDR_copy_1_copy_0_Landing__Zone__1",
+    "prefix": "rfs://flaredriver:7787/opt/Flare4/Data/live/DPI_CDR",
+    "service": "liga_lz",
+    "sourceUrl": "dsls/DPI_CDR.dsl#L35"
+   },
+   "kind": "container",
+   "method": "PUT",
+   "name": "liga_lz.DPI_CDR_copy_1_copy_0_Landing__Zone__1",
+   "path": "/v1/containers"
+  },
+  {
+   "body": null,
+   "kind": "extensionFix",
+   "mergeLocation": {
+    "descriptionLine": "- locationId: `4416166786418627166` (kind=`fs`, key=`fs::rfs:/flaredriver:7787/opt/Flare4/Data/live/DPI_CDR`)",
+    "locationId": 4416166786418627166
+   },
+   "method": "PATCH",
+   "name": "liga_lz.DPI_CDR_copy_1_copy_0_Landing__Zone__1",
+   "path": "/v1/containers/name/liga_lz.DPI_CDR_copy_1_copy_0_Landing__Zone__1"
+  },
+  {
+   "body": {
+    "connection": {
+     "config": {
+      "type": "CustomPipeline"
+     }
+    },
+    "description": "Created from DI DSL",
+    "name": "liga_pipelines",
+    "serviceType": "CustomPipeline"
+   },
+   "kind": "pipelineService",
+   "method": "PUT",
+   "name": "liga_pipelines",
+   "path": "/v1/services/pipelineServices",
+   "skipIfExists": "/v1/services/pipelineServices/name/liga_pipelines"
+  },
+  {
+   "body": {
+    "description": "DI DSL cache pipeline `com.ligadata.diexecsvc.Caches.DimAdc`",
+    "displayName": "DimAdc",
+    "name": "DimAdc",
+    "service": "liga_pipelines",
+    "sourceUrl": "dsls/v1/DimAdc.dsl#L39",
+    "tasks": [
+     {
+      "displayName": "DimAdc_Landing_Zone_1",
+      "name": "DimAdc_Landing_Zone_1"
+     },
+     {
+      "displayName": "DimAdc_DimAdc",
+      "name": "DimAdc_DimAdc"
+     },
+     {
+      "displayName": "DimAdc_rejects",
+      "name": "DimAdc_rejects"
+     },
+     {
+      "displayName": "final",
+      "name": "final"
+     }
+    ]
+   },
+   "kind": "pipeline",
+   "method": "PUT",
+   "name": "liga_pipelines.DimAdc",
+   "path": "/v1/pipelines"
+  },
+  {
+   "body": {
+    "description": "DI DSL event pipeline `com.ligadata.diexecsvc.pipelines.CCN_CDR`",
+    "displayName": "CCN_CDR",
+    "name": "CCN_CDR",
+    "service": "liga_pipelines",
+    "sourceUrl": "dsls/CCN_CDR.dsl#L247",
+    "tasks": [
+     {
+      "displayName": "CCN_CDR_DSL_0_Landing__Zone__CCN__CDR",
+      "name": "CCN_CDR_DSL_0_Landing__Zone__CCN__CDR"
+     },
+     {
+      "displayName": "CCN_CDR_DSL_0_Attribute__Splitter__da__amount__before__enrich",
+      "name": "CCN_CDR_DSL_0_Attribute__Splitter__da__amount__before__enrich"
+     },
+     {
+      "displayName": "CCN_CDR_DSL_0_Attribute__Splitter__da__amount__enrich",
+      "name": "CCN_CDR_DSL_0_Attribute__Splitter__da__amount__enrich"
+     },
+     {
+      "displayName": "CCN_CDR_DSL_0_Attribute__Splitter__1",
+      "name": "CCN_CDR_DSL_0_Attribute__Splitter__1"
+     },
+     {
+      "displayName": "CCN_CDR_DSL_0_Attribute__Splitter__ma__amount__used__enirch",
+      "name": "CCN_CDR_DSL_0_Attribute__Splitter__ma__amount__used__enirch"
+     },
+     {
+      "displayName": "CCN_CDR_DSL_0_Attribute__Splitter__ma__balance__before__enrich",
+      "name": "CCN_CDR_DSL_0_Attribute__Splitter__ma__balance__before__enrich"
+     },
+     {
+      "displayName": "CCN_CDR_DSL_0_Enrich__1",
+      "name": "CCN_CDR_DSL_0_Enrich__1"
+     },
+     {
+      "displayName": "CCN_CDR_DSL_0_Attribute__Splitter__pam__id",
+      "name": "CCN_CDR_DSL_0_Attribute__Splitter__pam__id"
+     },
+     {
+      "displayName": "CCN_CDR_DSL_0_Attribute__Splitter__da__amount__after__enrich",
+      "name": "CCN_CDR_DSL_0_Attribute__Splitter__da__amount__after__enrich"
+     },
+     {
+      "displayName": "CCN_CDR_DSL_0_Attribute__Splitter__ma__balance__after__enrich",
+      "name": "CCN_CDR_DSL_0_Attribute__Splitter__ma__balance__after__enrich"
+     },
+     {
+      "displayName": "CCN_CDR_DSL_0_Attribute__Renamer__1",
+      "name": "CCN_CDR_DSL_0_Attribute__Renamer__1"
+     },
+     {
+      "displayName": "CCN_CDR_DSL_0_Attribute__Splitter__da__id__enrich",
+      "name": "CCN_CDR_DSL_0_Attribute__Splitter__da__id__enrich"
+     },
+     {
+      "displayName": "CCN_CDR_DSL_0_Attribute__Remover__1",
+      "name": "CCN_CDR_DSL_0_Attribute__Remover__1"
+     },
+     {
+      "displayName": "CCN_CDR_DSL_0_DetailsRecords__1",
+      "name": "CCN_CDR_DSL_0_DetailsRecords__1"
+     },
+     {
+      "displayName": "CCN_CDR",
+      "name": "CCN_CDR"
+     },
+     {
+      "displayName": "CCN_CDR_Detail",
+      "name": "CCN_CDR_Detail"
+     },
+     {
+      "displayName": "CCN_CDR_DSL_rejects",
+      "name": "CCN_CDR_DSL_rejects"
+     },
+     {
+      "displayName": "final",
+      "name": "final"
+     }
+    ]
+   },
+   "kind": "pipeline",
+   "method": "PUT",
+   "name": "liga_pipelines.CCN_CDR",
+   "path": "/v1/pipelines"
+  },
+  {
+   "body": {
+    "description": "DI DSL event pipeline `com.ligadata.diexecsvc.pipelines.DPI_CDR`",
+    "displayName": "DPI_CDR",
+    "name": "DPI_CDR",
+    "service": "liga_pipelines",
+    "sourceUrl": "dsls/DPI_CDR.dsl#L156",
+    "tasks": [
+     {
+      "displayName": "DPI_CDR_copy_1_copy_0_Landing__Zone__1",
+      "name": "DPI_CDR_copy_1_copy_0_Landing__Zone__1"
+     },
+     {
+      "displayName": "DPI_CDR_copy_1_copy_0_Attribute__Renamer__1",
+      "name": "DPI_CDR_copy_1_copy_0_Attribute__Renamer__1"
+     },
+     {
+      "displayName": "DPI_CDR_copy_1_copy_0_Attribute__Remover__1",
+      "name": "DPI_CDR_copy_1_copy_0_Attribute__Remover__1"
+     },
+     {
+      "displayName": "DPI_CDR_copy_1_copy_0_Attribute__Splitter__1",
+      "name": "DPI_CDR_copy_1_copy_0_Attribute__Splitter__1"
+     },
+     {
+      "displayName": "DPI_CDR_copy_1_copy_0_Enrich__1",
+      "name": "DPI_CDR_copy_1_copy_0_Enrich__1"
+     },
+     {
+      "displayName": "DPI_CDR_copy_1_copy_0_HDFS__1_trans_enrich",
+      "name": "DPI_CDR_copy_1_copy_0_HDFS__1_trans_enrich"
+     },
+     {
+      "displayName": "DPI_CDR_copy_1_copy_0_HDFS__1_trans_dest",
+      "name": "DPI_CDR_copy_1_copy_0_HDFS__1_trans_dest"
+     },
+     {
+      "displayName": "DPI_CDR_copy_1_copy_0_Azure_Data_Lake_Storage_1",
+      "name": "DPI_CDR_copy_1_copy_0_Azure_Data_Lake_Storage_1"
+     },
+     {
+      "displayName": "DPI_CDR_copy_1_copy_0_HDFS__1",
+      "name": "DPI_CDR_copy_1_copy_0_HDFS__1"
+     },
+     {
+      "displayName": "DPI_CDR_copy_1_copy_rejects",
+      "name": "DPI_CDR_copy_1_copy_rejects"
+     },
+     {
+      "displayName": "final",
+      "name": "final"
+     }
+    ]
+   },
+   "kind": "pipeline",
+   "method": "PUT",
+   "name": "liga_pipelines.DPI_CDR",
+   "path": "/v1/pipelines"
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_lz.DimAdc_Landing_Zone_1",
+      "type": "container"
+     },
+     "lineageDetails": {
+      "pipeline": {
+       "fullyQualifiedName": "liga_pipelines.DimAdc",
+       "type": "pipeline"
+      }
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_db.dsl.dsl.DimAdc_DimAdc",
+      "type": "table"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_lz.DimAdc_Landing_Zone_1 -> liga_db.dsl.dsl.DimAdc_DimAdc",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_lz.DimAdc_Landing_Zone_1",
+     "type": "container"
+    },
+    "pipeline": {
+     "fqn": "liga_pipelines.DimAdc",
+     "type": "pipeline"
+    },
+    "toEntity": {
+     "fqn": "liga_db.dsl.dsl.DimAdc_DimAdc",
+     "type": "table"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_lz.CCN_CDR_DSL_0_Landing__Zone__CCN__CDR",
+      "type": "container"
+     },
+     "lineageDetails": {
+      "pipeline": {
+       "fullyQualifiedName": "liga_pipelines.CCN_CDR",
+       "type": "pipeline"
+      }
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_db.dsl.flare4_k8.CCN_CDR",
+      "type": "table"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_lz.CCN_CDR_DSL_0_Landing__Zone__CCN__CDR -> liga_db.dsl.flare4_k8.CCN_CDR",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_lz.CCN_CDR_DSL_0_Landing__Zone__CCN__CDR",
+     "type": "container"
+    },
+    "pipeline": {
+     "fqn": "liga_pipelines.CCN_CDR",
+     "type": "pipeline"
+    },
+    "toEntity": {
+     "fqn": "liga_db.dsl.flare4_k8.CCN_CDR",
+     "type": "table"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_lz.CCN_CDR_DSL_0_Landing__Zone__CCN__CDR",
+      "type": "container"
+     },
+     "lineageDetails": {
+      "pipeline": {
+       "fullyQualifiedName": "liga_pipelines.CCN_CDR",
+       "type": "pipeline"
+      }
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_db.dsl.flare4_k8.CCN_CDR_Detail",
+      "type": "table"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_lz.CCN_CDR_DSL_0_Landing__Zone__CCN__CDR -> liga_db.dsl.flare4_k8.CCN_CDR_Detail",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_lz.CCN_CDR_DSL_0_Landing__Zone__CCN__CDR",
+     "type": "container"
+    },
+    "pipeline": {
+     "fqn": "liga_pipelines.CCN_CDR",
+     "type": "pipeline"
+    },
+    "toEntity": {
+     "fqn": "liga_db.dsl.flare4_k8.CCN_CDR_Detail",
+     "type": "table"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_lz.DPI_CDR_copy_1_copy_0_Landing__Zone__1",
+      "type": "container"
+     },
+     "lineageDetails": {
+      "pipeline": {
+       "fullyQualifiedName": "liga_pipelines.DPI_CDR",
+       "type": "pipeline"
+      }
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_lz.DPI_CDR_copy_1_copy_0_Azure_Data_Lake_Storage_1",
+      "type": "container"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_lz.DPI_CDR_copy_1_copy_0_Landing__Zone__1 -> liga_lz.DPI_CDR_copy_1_copy_0_Azure_Data_Lake_Storage_1",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_lz.DPI_CDR_copy_1_copy_0_Landing__Zone__1",
+     "type": "container"
+    },
+    "pipeline": {
+     "fqn": "liga_pipelines.DPI_CDR",
+     "type": "pipeline"
+    },
+    "toEntity": {
+     "fqn": "liga_lz.DPI_CDR_copy_1_copy_0_Azure_Data_Lake_Storage_1",
+     "type": "container"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_lz.DPI_CDR_copy_1_copy_0_Landing__Zone__1",
+      "type": "container"
+     },
+     "lineageDetails": {
+      "pipeline": {
+       "fullyQualifiedName": "liga_pipelines.DPI_CDR",
+       "type": "pipeline"
+      }
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_db.dsl.flare4_k8.DPI_CDR",
+      "type": "table"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_lz.DPI_CDR_copy_1_copy_0_Landing__Zone__1 -> liga_db.dsl.flare4_k8.DPI_CDR",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_lz.DPI_CDR_copy_1_copy_0_Landing__Zone__1",
+     "type": "container"
+    },
+    "pipeline": {
+     "fqn": "liga_pipelines.DPI_CDR",
+     "type": "pipeline"
+    },
+    "toEntity": {
+     "fqn": "liga_db.dsl.flare4_k8.DPI_CDR",
+     "type": "table"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_lz.DPI_CDR_copy_1_copy_0_Landing__Zone__1",
+      "type": "container"
+     },
+     "lineageDetails": {
+      "pipeline": {
+       "fullyQualifiedName": "liga_pipelines.DPI_CDR",
+       "type": "pipeline"
+      }
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_db.dsl.flare4_k8.transdate",
+      "type": "table"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_lz.DPI_CDR_copy_1_copy_0_Landing__Zone__1 -> liga_db.dsl.flare4_k8.transdate",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_lz.DPI_CDR_copy_1_copy_0_Landing__Zone__1",
+     "type": "container"
+    },
+    "pipeline": {
+     "fqn": "liga_pipelines.DPI_CDR",
+     "type": "pipeline"
+    },
+    "toEntity": {
+     "fqn": "liga_db.dsl.flare4_k8.transdate",
+     "type": "table"
+    }
+   }
+  }
+ ]
+}

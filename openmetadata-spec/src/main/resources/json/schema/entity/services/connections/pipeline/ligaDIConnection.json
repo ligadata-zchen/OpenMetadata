@@ -1,0 +1,57 @@
+{
+  "$id": "https://open-metadata.org/schema/entity/services/connections/pipeline/ligaDIConnection.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LigaDIConnection",
+  "description": "Liga-DI connection: DI DSL pipelines deployed on Flare 4.",
+  "type": "object",
+  "javaType": "org.openmetadata.schema.services.connections.pipeline.LigaDIConnection",
+  "definitions": {
+    "ligaDIType": {
+      "description": "Service type.",
+      "type": "string",
+      "enum": ["LigaDI"],
+      "default": "LigaDI"
+    }
+  },
+  "properties": {
+    "type": {
+      "title": "Service Type",
+      "description": "Service Type",
+      "$ref": "#/definitions/ligaDIType",
+      "default": "LigaDI"
+    },
+    "dslSource": {
+      "title": "DSL Source",
+      "description": "Where the DI DSL is read from: the Flare 4 API (default) or a mounted volume.",
+      "oneOf": [
+        {
+          "$ref": "liga/flareSource.json"
+        },
+        {
+          "$ref": "liga/volumeSource.json"
+        }
+      ]
+    },
+    "publish": {
+      "title": "Publish Options",
+      "$ref": "liga/publishOptions.json"
+    },
+    "includeDslObjects": {
+      "title": "Include DSL Objects",
+      "description": "Publish DSL schemas, caches, entities and segments as tables as well.",
+      "type": "boolean",
+      "default": false
+    },
+    "pipelineFilterPattern": {
+      "description": "Regex to only include/exclude pipelines that matches the pattern.",
+      "$ref": "../../../../type/filterPattern.json#/definitions/filterPattern",
+      "title": "Default Pipeline Filter Pattern"
+    },
+    "supportsMetadataExtraction": {
+      "title": "Supports Metadata Extraction",
+      "$ref": "../connectionBasicType.json#/definitions/supportsMetadataExtraction"
+    }
+  },
+  "additionalProperties": false,
+  "required": ["type", "dslSource", "publish"]
+}

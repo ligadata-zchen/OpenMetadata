@@ -1,0 +1,78 @@
+/*
+ *  Copyright 2026 Collate.
+ *  Licensed under the Apache License, Version 2.0 (the "License");
+ *  you may not use this file except in compliance with the License.
+ *  You may obtain a copy of the License at
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *  Unless required by applicable law or agreed to in writing, software
+ *  distributed under the License is distributed on an "AS IS" BASIS,
+ *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *  See the License for the specific language governing permissions and
+ *  limitations under the License.
+ */
+/**
+ * Items a Liga source offers. Never carries secrets or environment variable values.
+ */
+export interface LigaSourceBrowseResponse {
+    /**
+     * Why the listing failed, when it did.
+     */
+    error?: string;
+    /**
+     * Listed items.
+     */
+    items?: BrowseItem[];
+    /**
+     * The listing was cut at the item limit.
+     */
+    truncated?: boolean;
+}
+
+/**
+ * One environment, pipeline, folder or file.
+ */
+export interface BrowseItem {
+    /**
+     * Description reported by the source.
+     */
+    description?: string;
+    /**
+     * Folder: number of DSL files directly inside it. A BSL module is a folder with at least
+     * one.
+     */
+    dslFileCount?: number;
+    /**
+     * Identifier to store in the connection: environment id, pipeline name or relative path.
+     */
+    id: string;
+    /**
+     * Item kind.
+     */
+    kind: Kind;
+    /**
+     * Display name.
+     */
+    name: string;
+    /**
+     * Path relative to the volume root path.
+     */
+    path?: string;
+    /**
+     * Environment or pipeline status reported by Flare.
+     */
+    status?: string;
+    /**
+     * Deployed pipeline version.
+     */
+    version?: string;
+}
+
+/**
+ * Item kind.
+ */
+export enum Kind {
+    Environment = "environment",
+    File = "file",
+    Folder = "folder",
+    Pipeline = "pipeline",
+}

@@ -1,0 +1,69 @@
+{
+  "$id": "https://open-metadata.org/schema/entity/services/connections/pipeline/ligaBSLConnection.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LigaBSLConnection",
+  "description": "Liga-BSL connection: BSL modules, one subfolder of DSL files per module.",
+  "type": "object",
+  "javaType": "org.openmetadata.schema.services.connections.pipeline.LigaBSLConnection",
+  "definitions": {
+    "ligaBSLType": {
+      "description": "Service type.",
+      "type": "string",
+      "enum": ["LigaBSL"],
+      "default": "LigaBSL"
+    },
+    "moduleMode": {
+      "description": "How the selected BSL folders are analysed.",
+      "type": "string",
+      "enum": ["perModule", "singleUnit"],
+      "default": "perModule"
+    }
+  },
+  "properties": {
+    "type": {
+      "title": "Service Type",
+      "description": "Service Type",
+      "$ref": "#/definitions/ligaBSLType",
+      "default": "LigaBSL"
+    },
+    "dslSource": {
+      "title": "BSL Source",
+      "description": "Where the BSL is read from: a mounted volume (default) or the BSL API once it is available.",
+      "oneOf": [
+        {
+          "$ref": "liga/volumeSource.json"
+        },
+        {
+          "$ref": "liga/bslApiSource.json"
+        }
+      ]
+    },
+    "publish": {
+      "title": "Publish Options",
+      "$ref": "liga/publishOptions.json"
+    },
+    "moduleMode": {
+      "title": "Module Mode",
+      "description": "perModule analyses every folder that holds DSL files on its own; singleUnit analyses all selected files together.",
+      "$ref": "#/definitions/moduleMode",
+      "default": "perModule"
+    },
+    "includeDslObjects": {
+      "title": "Include DSL Objects",
+      "description": "Publish BSL schemas, caches, entities and segments as tables. BSL modules carry their lineage through these objects.",
+      "type": "boolean",
+      "default": true
+    },
+    "pipelineFilterPattern": {
+      "description": "Regex to only include/exclude modules that matches the pattern.",
+      "$ref": "../../../../type/filterPattern.json#/definitions/filterPattern",
+      "title": "Default Pipeline Filter Pattern"
+    },
+    "supportsMetadataExtraction": {
+      "title": "Supports Metadata Extraction",
+      "$ref": "../connectionBasicType.json#/definitions/supportsMetadataExtraction"
+    }
+  },
+  "additionalProperties": false,
+  "required": ["type", "dslSource", "publish"]
+}

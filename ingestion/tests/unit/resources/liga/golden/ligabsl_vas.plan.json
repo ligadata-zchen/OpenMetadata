@@ -1,0 +1,4761 @@
+{
+ "counts": {
+  "container": 7,
+  "database": 1,
+  "databaseSchema": 1,
+  "databaseService": 1,
+  "extensionFix": 12,
+  "lineage": 29,
+  "storageService": 1,
+  "table": 13
+ },
+ "requests": [
+  {
+   "body": {
+    "connection": {
+     "config": {
+      "type": "CustomDatabase"
+     }
+    },
+    "description": "Created from DI DSL",
+    "name": "liga_db",
+    "serviceType": "CustomDatabase"
+   },
+   "kind": "databaseService",
+   "method": "PUT",
+   "name": "liga_db",
+   "path": "/v1/services/databaseServices",
+   "skipIfExists": "/v1/services/databaseServices/name/liga_db"
+  },
+  {
+   "body": {
+    "description": "Created from DI DSL",
+    "name": "dsl",
+    "service": "liga_db"
+   },
+   "kind": "database",
+   "method": "PUT",
+   "name": "liga_db.dsl",
+   "path": "/v1/databases"
+  },
+  {
+   "body": {
+    "database": "liga_db.dsl",
+    "description": "Created from DI DSL",
+    "displayName": "com.mtn.ucl.vas.UsageClusterPackage",
+    "name": "com_mtn_ucl_vas_UsageClusterPackage"
+   },
+   "kind": "databaseSchema",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage",
+   "path": "/v1/databaseSchemas"
+  },
+  {
+   "body": {
+    "columns": [
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "wallet_type",
+      "name": "wallet_type",
+      "ordinalPosition": 1
+     },
+     {
+      "constraint": "PRIMARY_KEY",
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "da_id",
+      "name": "da_id",
+      "ordinalPosition": 2
+     }
+    ],
+    "databaseSchema": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage",
+    "description": "DI DSL cache\n- dslFqn: `com.mtn.ucl.vas.UsageClusterPackage.cs18_wallet_types`\n- dataFolders: `/app/hive/warehouse/nigeria.db/cs18_wallet_types_parq`\n- locationId: `2699022906909563530` (kind=`fs`, key=`fs::/app/hive/warehouse/nigeria.db/cs18_wallet_types_parq`)\n- defined in: `bsls/vas/ucl.vas.vp_cs18_wallet_types.dsl#L4`",
+    "displayName": "cs18_wallet_types",
+    "extension": {
+     "locationId": 2699022906909563530
+    },
+    "name": "cs18_wallet_types",
+    "sourceUrl": "bsls/vas/ucl.vas.vp_cs18_wallet_types.dsl#L4",
+    "tableType": "Regular"
+   },
+   "kind": "table",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.cs18_wallet_types",
+   "path": "/v1/tables"
+  },
+  {
+   "body": null,
+   "kind": "extensionFix",
+   "mergeLocation": {
+    "descriptionLine": "- locationId: `2699022906909563530` (kind=`fs`, key=`fs::/app/hive/warehouse/nigeria.db/cs18_wallet_types_parq`)",
+    "locationId": 2699022906909563530
+   },
+   "method": "PATCH",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.cs18_wallet_types",
+   "path": "/v1/tables/name/liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.cs18_wallet_types"
+  },
+  {
+   "body": {
+    "columns": [
+     {
+      "constraint": "PRIMARY_KEY",
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "cdr_cgi",
+      "name": "cdr_cgi",
+      "ordinalPosition": 1
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "state",
+      "name": "state",
+      "ordinalPosition": 2
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "region",
+      "name": "region",
+      "ordinalPosition": 3
+     }
+    ],
+    "databaseSchema": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage",
+    "description": "DI DSL cache\n- dslFqn: `com.mtn.ucl.vas.UsageClusterPackage.vp_dim_cellsite`\n- dataFolders: `/app/hive/warehouse/nigeria.db/vp_dim_cellsite_parq`\n- locationId: `3237147578599955022` (kind=`fs`, key=`fs::/app/hive/warehouse/nigeria.db/vp_dim_cellsite_parq`)\n- defined in: `bsls/vas/ucl.vas.vp_dim_cellsite.dsl#L4`",
+    "displayName": "vp_dim_cellsite",
+    "extension": {
+     "locationId": 3237147578599955022
+    },
+    "name": "vp_dim_cellsite",
+    "sourceUrl": "bsls/vas/ucl.vas.vp_dim_cellsite.dsl#L4",
+    "tableType": "Regular"
+   },
+   "kind": "table",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_cellsite",
+   "path": "/v1/tables"
+  },
+  {
+   "body": null,
+   "kind": "extensionFix",
+   "mergeLocation": {
+    "descriptionLine": "- locationId: `3237147578599955022` (kind=`fs`, key=`fs::/app/hive/warehouse/nigeria.db/vp_dim_cellsite_parq`)",
+    "locationId": 3237147578599955022
+   },
+   "method": "PATCH",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_cellsite",
+   "path": "/v1/tables/name/liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_cellsite"
+  },
+  {
+   "body": {
+    "columns": [
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "package_group",
+      "name": "package_group",
+      "ordinalPosition": 1
+     },
+     {
+      "constraint": "PRIMARY_KEY",
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "package_cd",
+      "name": "package_cd",
+      "ordinalPosition": 2
+     }
+    ],
+    "databaseSchema": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage",
+    "description": "DI DSL cache\n- dslFqn: `com.mtn.ucl.vas.UsageClusterPackage.vp_dim_package_ng`\n- dataFolders: `/app/hive/warehouse/nigeria.db/vp_dim_package_ng_parq`\n- locationId: `4601589330483656969` (kind=`fs`, key=`fs::/app/hive/warehouse/nigeria.db/vp_dim_package_ng_parq`)\n- defined in: `bsls/vas/ucl.vas.vp_dim_package_ng.dsl#L4`",
+    "displayName": "vp_dim_package_ng",
+    "extension": {
+     "locationId": 4601589330483656969
+    },
+    "name": "vp_dim_package_ng",
+    "sourceUrl": "bsls/vas/ucl.vas.vp_dim_package_ng.dsl#L4",
+    "tableType": "Regular"
+   },
+   "kind": "table",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_package_ng",
+   "path": "/v1/tables"
+  },
+  {
+   "body": null,
+   "kind": "extensionFix",
+   "mergeLocation": {
+    "descriptionLine": "- locationId: `4601589330483656969` (kind=`fs`, key=`fs::/app/hive/warehouse/nigeria.db/vp_dim_package_ng_parq`)",
+    "locationId": 4601589330483656969
+   },
+   "method": "PATCH",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_package_ng",
+   "path": "/v1/tables/name/liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_package_ng"
+  },
+  {
+   "body": {
+    "columns": [
+     {
+      "constraint": "PRIMARY_KEY",
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "cbn",
+      "name": "cbn",
+      "ordinalPosition": 1
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "bank_code",
+      "name": "bank_code",
+      "ordinalPosition": 2
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "bank_name",
+      "name": "bank_name",
+      "ordinalPosition": 3
+     }
+    ],
+    "databaseSchema": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage",
+    "description": "DI DSL cache\n- dslFqn: `com.mtn.ucl.vas.UsageClusterPackage.vp_mod_banks`\n- dataFolders: `/app/hive/warehouse/nigeria.db/mod_banks_parq`\n- locationId: `2952170583109439287` (kind=`fs`, key=`fs::/app/hive/warehouse/nigeria.db/mod_banks_parq`)\n- defined in: `bsls/vas/ucl.vas.vp_mod_banks.dsl#L4`",
+    "displayName": "vp_mod_banks",
+    "extension": {
+     "locationId": 2952170583109439287
+    },
+    "name": "vp_mod_banks",
+    "sourceUrl": "bsls/vas/ucl.vas.vp_mod_banks.dsl#L4",
+    "tableType": "Regular"
+   },
+   "kind": "table",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_mod_banks",
+   "path": "/v1/tables"
+  },
+  {
+   "body": null,
+   "kind": "extensionFix",
+   "mergeLocation": {
+    "descriptionLine": "- locationId: `2952170583109439287` (kind=`fs`, key=`fs::/app/hive/warehouse/nigeria.db/mod_banks_parq`)",
+    "locationId": 2952170583109439287
+   },
+   "method": "PATCH",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_mod_banks",
+   "path": "/v1/tables/name/liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_mod_banks"
+  },
+  {
+   "body": {
+    "columns": [
+     {
+      "constraint": "PRIMARY_KEY",
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "mcc_mnc_mgt",
+      "name": "mcc_mnc_mgt",
+      "ordinalPosition": 1
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "country",
+      "name": "country",
+      "ordinalPosition": 2
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "operator",
+      "name": "operator",
+      "ordinalPosition": 3
+     }
+    ],
+    "databaseSchema": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage",
+    "description": "DI DSL cache\n- dslFqn: `com.mtn.ucl.vas.UsageClusterPackage.vp_roaming_lookup`\n- dataFolders: `/app/hive/warehouse/nigeria.db/roaming_lookup_parq`\n- locationId: `7499915534064123905` (kind=`fs`, key=`fs::/app/hive/warehouse/nigeria.db/roaming_lookup_parq`)\n- defined in: `bsls/vas/ucl.vas.vp_roaming_lookup.dsl#L4`",
+    "displayName": "vp_roaming_lookup",
+    "extension": {
+     "locationId": 7499915534064123905
+    },
+    "name": "vp_roaming_lookup",
+    "sourceUrl": "bsls/vas/ucl.vas.vp_roaming_lookup.dsl#L4",
+    "tableType": "Regular"
+   },
+   "kind": "table",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_roaming_lookup",
+   "path": "/v1/tables"
+  },
+  {
+   "body": null,
+   "kind": "extensionFix",
+   "mergeLocation": {
+    "descriptionLine": "- locationId: `7499915534064123905` (kind=`fs`, key=`fs::/app/hive/warehouse/nigeria.db/roaming_lookup_parq`)",
+    "locationId": 7499915534064123905
+   },
+   "method": "PATCH",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_roaming_lookup",
+   "path": "/v1/tables/name/liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_roaming_lookup"
+  },
+  {
+   "body": {
+    "columns": [
+     {
+      "dataType": "INT",
+      "dataTypeDisplay": "Int",
+      "description": "partition key",
+      "displayName": "snapshotDate",
+      "name": "snapshotDate",
+      "ordinalPosition": 1
+     },
+     {
+      "constraint": "PRIMARY_KEY",
+      "dataType": "BIGINT",
+      "dataTypeDisplay": "Long",
+      "displayName": "msisdn_key",
+      "name": "msisdn_key",
+      "ordinalPosition": 2
+     },
+     {
+      "dataType": "INT",
+      "dataTypeDisplay": "Int",
+      "description": "parameter",
+      "displayName": "date_key",
+      "name": "date_key",
+      "ordinalPosition": 3
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "description": "parameter",
+      "displayName": "hour_enrich",
+      "name": "hour_enrich",
+      "ordinalPosition": 4
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "description": "parameter",
+      "displayName": "service_class_id",
+      "name": "service_class_id",
+      "ordinalPosition": 5
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "description": "parameter",
+      "displayName": "product_id",
+      "name": "product_id",
+      "ordinalPosition": 6
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "description": "parameter",
+      "displayName": "vas_productname",
+      "name": "vas_productname",
+      "ordinalPosition": 7
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "description": "parameter",
+      "displayName": "service_name",
+      "name": "service_name",
+      "ordinalPosition": 8
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "description": "parameter",
+      "displayName": "partner_name",
+      "name": "partner_name",
+      "ordinalPosition": 9
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "description": "parameter",
+      "displayName": "partner_id",
+      "name": "partner_id",
+      "ordinalPosition": 10
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "description": "parameter",
+      "displayName": "service_id",
+      "name": "service_id",
+      "ordinalPosition": 11
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "description": "parameter",
+      "displayName": "ratinggroup",
+      "name": "ratinggroup",
+      "ordinalPosition": 12
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "description": "parameter",
+      "displayName": "subscriptionidlocation",
+      "name": "subscriptionidlocation",
+      "ordinalPosition": 13
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "description": "parameter",
+      "displayName": "product_type",
+      "name": "product_type",
+      "ordinalPosition": 14
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "description": "parameter",
+      "displayName": "channel",
+      "name": "channel",
+      "ordinalPosition": 15
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "description": "parameter",
+      "displayName": "cgi",
+      "name": "cgi",
+      "ordinalPosition": 16
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "description": "parameter",
+      "displayName": "transactionid",
+      "name": "transactionid",
+      "ordinalPosition": 17
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "description": "parameter",
+      "displayName": "da_id",
+      "name": "da_id",
+      "ordinalPosition": 18
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "description": "parameter",
+      "displayName": "wallet_type",
+      "name": "wallet_type",
+      "ordinalPosition": 19
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "description": "parameter",
+      "displayName": "event_type",
+      "name": "event_type",
+      "ordinalPosition": 20
+     },
+     {
+      "dataType": "DOUBLE",
+      "dataTypeDisplay": "Double",
+      "description": "parameter",
+      "displayName": "ma_amount_used",
+      "name": "ma_amount_used",
+      "ordinalPosition": 21
+     },
+     {
+      "dataType": "DOUBLE",
+      "dataTypeDisplay": "Double",
+      "description": "parameter",
+      "displayName": "amount",
+      "name": "amount",
+      "ordinalPosition": 22
+     },
+     {
+      "dataType": "BIGINT",
+      "dataTypeDisplay": "Long",
+      "description": "parameter",
+      "displayName": "event_count",
+      "name": "event_count",
+      "ordinalPosition": 23
+     },
+     {
+      "dataType": "DOUBLE",
+      "dataTypeDisplay": "Double",
+      "description": "parameter",
+      "displayName": "duration",
+      "name": "duration",
+      "ordinalPosition": 24
+     },
+     {
+      "dataType": "UNKNOWN",
+      "description": "local",
+      "displayName": "date_dt_tmp",
+      "name": "date_dt_tmp",
+      "ordinalPosition": 25
+     },
+     {
+      "dataType": "UNKNOWN",
+      "description": "local",
+      "displayName": "dow_int",
+      "name": "dow_int",
+      "ordinalPosition": 26
+     },
+     {
+      "dataType": "UNKNOWN",
+      "description": "local",
+      "displayName": "dow_tmp",
+      "name": "dow_tmp",
+      "ordinalPosition": 27
+     },
+     {
+      "dataType": "UNKNOWN",
+      "description": "local",
+      "displayName": "month_tmp",
+      "name": "month_tmp",
+      "ordinalPosition": 28
+     },
+     {
+      "dataType": "UNKNOWN",
+      "description": "local",
+      "displayName": "offer_id_tmp",
+      "name": "offer_id_tmp",
+      "ordinalPosition": 29
+     },
+     {
+      "dataType": "UNKNOWN",
+      "description": "local",
+      "displayName": "providermsisdn_tmp",
+      "name": "providermsisdn_tmp",
+      "ordinalPosition": 30
+     },
+     {
+      "dataType": "UNKNOWN",
+      "description": "local",
+      "displayName": "servedimei_tmp",
+      "name": "servedimei_tmp",
+      "ordinalPosition": 31
+     },
+     {
+      "dataType": "UNKNOWN",
+      "description": "local",
+      "displayName": "accountgroupid_tmp",
+      "name": "accountgroupid_tmp",
+      "ordinalPosition": 32
+     },
+     {
+      "dataType": "UNKNOWN",
+      "description": "local",
+      "displayName": "service_type_tmp",
+      "name": "service_type_tmp",
+      "ordinalPosition": 33
+     },
+     {
+      "dataType": "UNKNOWN",
+      "description": "local",
+      "displayName": "refresh_time_tmp",
+      "name": "refresh_time_tmp",
+      "ordinalPosition": 34
+     },
+     {
+      "dataType": "UNKNOWN",
+      "description": "local",
+      "displayName": "bank_cbn_tmp",
+      "name": "bank_cbn_tmp",
+      "ordinalPosition": 35
+     },
+     {
+      "dataType": "UNKNOWN",
+      "description": "local",
+      "displayName": "mod_banks_obj_tmp",
+      "name": "mod_banks_obj_tmp",
+      "ordinalPosition": 36
+     },
+     {
+      "dataType": "UNKNOWN",
+      "description": "local",
+      "displayName": "bank_code_tmp",
+      "name": "bank_code_tmp",
+      "ordinalPosition": 37
+     },
+     {
+      "dataType": "UNKNOWN",
+      "description": "local",
+      "displayName": "bank_name_tmp",
+      "name": "bank_name_tmp",
+      "ordinalPosition": 38
+     },
+     {
+      "dataType": "UNKNOWN",
+      "description": "local",
+      "displayName": "network_type_tmp",
+      "name": "network_type_tmp",
+      "ordinalPosition": 39
+     },
+     {
+      "dataType": "UNKNOWN",
+      "description": "local",
+      "displayName": "event_type_upper_tmp",
+      "name": "event_type_upper_tmp",
+      "ordinalPosition": 40
+     }
+    ],
+    "databaseSchema": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage",
+    "description": "DI DSL entity\n- dslFqn: `com.mtn.ucl.vas.UsageClusterPackage.VasEntity`\n- defined in: `bsls/vas/ucl.vas.entity.dsl#L7`",
+    "displayName": "VasEntity",
+    "name": "VasEntity",
+    "sourceUrl": "bsls/vas/ucl.vas.entity.dsl#L7",
+    "tableType": "Regular"
+   },
+   "kind": "table",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity",
+   "path": "/v1/tables"
+  },
+  {
+   "body": {
+    "columns": [
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "service_class_id",
+      "name": "service_class_id",
+      "ordinalPosition": 1
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "product_id",
+      "name": "product_id",
+      "ordinalPosition": 2
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "event_type",
+      "name": "event_type",
+      "ordinalPosition": 3
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "vas_productname",
+      "name": "vas_productname",
+      "ordinalPosition": 4
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "service_name",
+      "name": "service_name",
+      "ordinalPosition": 5
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "partner_name",
+      "name": "partner_name",
+      "ordinalPosition": 6
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "partner_id",
+      "name": "partner_id",
+      "ordinalPosition": 7
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "service_id",
+      "name": "service_id",
+      "ordinalPosition": 8
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "ratinggroup",
+      "name": "ratinggroup",
+      "ordinalPosition": 9
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "da_id",
+      "name": "da_id",
+      "ordinalPosition": 10
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "wallet_type",
+      "name": "wallet_type",
+      "ordinalPosition": 11
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "channel",
+      "name": "channel",
+      "ordinalPosition": 12
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "cgi",
+      "name": "cgi",
+      "ordinalPosition": 13
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "subscriptionidlocation",
+      "name": "subscriptionidlocation",
+      "ordinalPosition": 14
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "product_type",
+      "name": "product_type",
+      "ordinalPosition": 15
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "hour_enrich",
+      "name": "hour_enrich",
+      "ordinalPosition": 16
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "date_dt",
+      "name": "date_dt",
+      "ordinalPosition": 17
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "dow",
+      "name": "dow",
+      "ordinalPosition": 18
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "month",
+      "name": "month",
+      "ordinalPosition": 19
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "offer_id",
+      "name": "offer_id",
+      "ordinalPosition": 20
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "providermsisdn",
+      "name": "providermsisdn",
+      "ordinalPosition": 21
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "servedimei",
+      "name": "servedimei",
+      "ordinalPosition": 22
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "accountgroupid",
+      "name": "accountgroupid",
+      "ordinalPosition": 23
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "service_type",
+      "name": "service_type",
+      "ordinalPosition": 24
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "refresh_time",
+      "name": "refresh_time",
+      "ordinalPosition": 25
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "date_key",
+      "name": "date_key",
+      "ordinalPosition": 26
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "network_type",
+      "name": "network_type",
+      "ordinalPosition": 27
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "event_type_out",
+      "name": "event_type_out",
+      "ordinalPosition": 28
+     },
+     {
+      "dataType": "UNKNOWN",
+      "description": "lazy",
+      "displayName": "vp_dim_package_ng_obj",
+      "name": "vp_dim_package_ng_obj",
+      "ordinalPosition": 29
+     },
+     {
+      "dataType": "UNKNOWN",
+      "description": "lazy",
+      "displayName": "subscriber_type",
+      "name": "subscriber_type",
+      "ordinalPosition": 30
+     },
+     {
+      "dataType": "UNKNOWN",
+      "description": "lazy",
+      "displayName": "dim_cellsite_obj",
+      "name": "dim_cellsite_obj",
+      "ordinalPosition": 31
+     },
+     {
+      "dataType": "UNKNOWN",
+      "description": "lazy",
+      "displayName": "state",
+      "name": "state",
+      "ordinalPosition": 32
+     },
+     {
+      "dataType": "UNKNOWN",
+      "description": "lazy",
+      "displayName": "region",
+      "name": "region",
+      "ordinalPosition": 33
+     },
+     {
+      "dataType": "UNKNOWN",
+      "description": "lazy",
+      "displayName": "roaming_obj",
+      "name": "roaming_obj",
+      "ordinalPosition": 34
+     },
+     {
+      "dataType": "UNKNOWN",
+      "description": "lazy",
+      "displayName": "roaming_country",
+      "name": "roaming_country",
+      "ordinalPosition": 35
+     },
+     {
+      "dataType": "UNKNOWN",
+      "description": "lazy",
+      "displayName": "operator",
+      "name": "operator",
+      "ordinalPosition": 36
+     },
+     {
+      "dataType": "UNKNOWN",
+      "description": "lazy",
+      "displayName": "country",
+      "name": "country",
+      "ordinalPosition": 37
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "event_count",
+      "name": "event_count",
+      "ordinalPosition": 38
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "duration",
+      "name": "duration",
+      "ordinalPosition": 39
+     },
+     {
+      "dataType": "UNKNOWN",
+      "displayName": "amount",
+      "name": "amount",
+      "ordinalPosition": 40
+     }
+    ],
+    "databaseSchema": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage",
+    "description": "DI DSL entityTable\n- dslFqn: `com.mtn.ucl.vas.UsageClusterPackage.VasEntity.VasAgg`\n- defined in: `bsls/vas/ucl.vas.entity.dsl#L70`",
+    "displayName": "VasEntity.VasAgg",
+    "name": "VasEntity_VasAgg",
+    "sourceUrl": "bsls/vas/ucl.vas.entity.dsl#L70",
+    "tableType": "Regular"
+   },
+   "kind": "table",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+   "path": "/v1/tables"
+  },
+  {
+   "body": {
+    "columns": [
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "da_id",
+      "name": "da_id",
+      "ordinalPosition": 1
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "wallet_type",
+      "name": "wallet_type",
+      "ordinalPosition": 2
+     }
+    ],
+    "databaseSchema": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage",
+    "description": "DI DSL schema (schema)\n- dslFqn: `com.mtn.ucl.vas.UsageClusterPackage.cs18_wallet_types_schema`\n- defined in: `bsls/vas/ucl.vas.populate.cahces.dsl#L22`",
+    "displayName": "cs18_wallet_types_schema",
+    "name": "cs18_wallet_types_schema",
+    "sourceUrl": "bsls/vas/ucl.vas.populate.cahces.dsl#L22",
+    "tableType": "External"
+   },
+   "kind": "table",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.cs18_wallet_types_schema",
+   "path": "/v1/tables"
+  },
+  {
+   "body": {
+    "columns": [
+     {
+      "dataType": "BIGINT",
+      "dataTypeDisplay": "Long",
+      "displayName": "msisdn_key",
+      "name": "msisdn_key",
+      "ordinalPosition": 1
+     },
+     {
+      "dataType": "INT",
+      "dataTypeDisplay": "Int",
+      "displayName": "date_key",
+      "name": "date_key",
+      "ordinalPosition": 2
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "hour_enrich",
+      "name": "hour_enrich",
+      "ordinalPosition": 3
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "service_class_id",
+      "name": "service_class_id",
+      "ordinalPosition": 4
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "product_id",
+      "name": "product_id",
+      "ordinalPosition": 5
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "vas_productname",
+      "name": "vas_productname",
+      "ordinalPosition": 6
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "service_name",
+      "name": "service_name",
+      "ordinalPosition": 7
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "partner_name",
+      "name": "partner_name",
+      "ordinalPosition": 8
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "partner_id",
+      "name": "partner_id",
+      "ordinalPosition": 9
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "service_id",
+      "name": "service_id",
+      "ordinalPosition": 10
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "ratinggroup",
+      "name": "ratinggroup",
+      "ordinalPosition": 11
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "subscriptionidlocation",
+      "name": "subscriptionidlocation",
+      "ordinalPosition": 12
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "hostname",
+      "name": "hostname",
+      "ordinalPosition": 13
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "channel",
+      "name": "channel",
+      "ordinalPosition": 14
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "cgi",
+      "name": "cgi",
+      "ordinalPosition": 15
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "transactionid",
+      "name": "transactionid",
+      "ordinalPosition": 16
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "event_type",
+      "name": "event_type",
+      "ordinalPosition": 17
+     },
+     {
+      "dataType": "DOUBLE",
+      "dataTypeDisplay": "Double",
+      "displayName": "ma_amount_used",
+      "name": "ma_amount_used",
+      "ordinalPosition": 18
+     }
+    ],
+    "databaseSchema": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage",
+    "description": "DI DSL schema (schema)\n- dslFqn: `com.mtn.ucl.vas.UsageClusterPackage.VasSchema`\n- defined in: `bsls/vas/ucl.vas.entity.upd.state1.dsl#L9`",
+    "displayName": "VasSchema",
+    "name": "VasSchema",
+    "sourceUrl": "bsls/vas/ucl.vas.entity.upd.state1.dsl#L9",
+    "tableType": "External"
+   },
+   "kind": "table",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema",
+   "path": "/v1/tables"
+  },
+  {
+   "body": {
+    "columns": [
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "cdr_cgi",
+      "name": "cdr_cgi",
+      "ordinalPosition": 1
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "state",
+      "name": "state",
+      "ordinalPosition": 2
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "region",
+      "name": "region",
+      "ordinalPosition": 3
+     }
+    ],
+    "databaseSchema": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage",
+    "description": "DI DSL schema (schema)\n- dslFqn: `com.mtn.ucl.vas.UsageClusterPackage.vp_dim_cellsite_schema`\n- defined in: `bsls/vas/ucl.vas.populate.cahces.dsl#L38`",
+    "displayName": "vp_dim_cellsite_schema",
+    "name": "vp_dim_cellsite_schema",
+    "sourceUrl": "bsls/vas/ucl.vas.populate.cahces.dsl#L38",
+    "tableType": "External"
+   },
+   "kind": "table",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_cellsite_schema",
+   "path": "/v1/tables"
+  },
+  {
+   "body": {
+    "columns": [
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "package_cd",
+      "name": "package_cd",
+      "ordinalPosition": 1
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "package_group",
+      "name": "package_group",
+      "ordinalPosition": 2
+     }
+    ],
+    "databaseSchema": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage",
+    "description": "DI DSL schema (schema)\n- dslFqn: `com.mtn.ucl.vas.UsageClusterPackage.vp_dim_package_ng_schema`\n- defined in: `bsls/vas/ucl.vas.populate.cahces.dsl#L6`",
+    "displayName": "vp_dim_package_ng_schema",
+    "name": "vp_dim_package_ng_schema",
+    "sourceUrl": "bsls/vas/ucl.vas.populate.cahces.dsl#L6",
+    "tableType": "External"
+   },
+   "kind": "table",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_package_ng_schema",
+   "path": "/v1/tables"
+  },
+  {
+   "body": {
+    "columns": [
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "cbn",
+      "name": "cbn",
+      "ordinalPosition": 1
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "bank_code",
+      "name": "bank_code",
+      "ordinalPosition": 2
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "bank_name",
+      "name": "bank_name",
+      "ordinalPosition": 3
+     }
+    ],
+    "databaseSchema": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage",
+    "description": "DI DSL schema (schema)\n- dslFqn: `com.mtn.ucl.vas.UsageClusterPackage.vp_mod_banks_schema`\n- defined in: `bsls/vas/ucl.vas.populate.cahces.dsl#L72`",
+    "displayName": "vp_mod_banks_schema",
+    "name": "vp_mod_banks_schema",
+    "sourceUrl": "bsls/vas/ucl.vas.populate.cahces.dsl#L72",
+    "tableType": "External"
+   },
+   "kind": "table",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_mod_banks_schema",
+   "path": "/v1/tables"
+  },
+  {
+   "body": {
+    "columns": [
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "mcc_mnc_mgt",
+      "name": "mcc_mnc_mgt",
+      "ordinalPosition": 1
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "country",
+      "name": "country",
+      "ordinalPosition": 2
+     },
+     {
+      "dataType": "STRING",
+      "dataTypeDisplay": "String",
+      "displayName": "operator",
+      "name": "operator",
+      "ordinalPosition": 3
+     }
+    ],
+    "databaseSchema": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage",
+    "description": "DI DSL schema (schema)\n- dslFqn: `com.mtn.ucl.vas.UsageClusterPackage.vp_roaming_lookup_schema`\n- defined in: `bsls/vas/ucl.vas.populate.cahces.dsl#L55`",
+    "displayName": "vp_roaming_lookup_schema",
+    "name": "vp_roaming_lookup_schema",
+    "sourceUrl": "bsls/vas/ucl.vas.populate.cahces.dsl#L55",
+    "tableType": "External"
+   },
+   "kind": "table",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_roaming_lookup_schema",
+   "path": "/v1/tables"
+  },
+  {
+   "body": {
+    "connection": {
+     "config": {
+      "type": "CustomStorage"
+     }
+    },
+    "description": "Created from DI DSL",
+    "name": "liga_lz",
+    "serviceType": "CustomStorage"
+   },
+   "kind": "storageService",
+   "method": "PUT",
+   "name": "liga_lz",
+   "path": "/v1/services/storageServices",
+   "skipIfExists": "/v1/services/storageServices/name/liga_lz"
+  },
+  {
+   "body": {
+    "dataModel": {
+     "columns": [
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "date_dt",
+       "name": "date_dt",
+       "ordinalPosition": 1
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "dow",
+       "name": "dow",
+       "ordinalPosition": 2
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "month",
+       "name": "month",
+       "ordinalPosition": 3
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "msisdn_key",
+       "name": "msisdn_key",
+       "ordinalPosition": 4
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "subscriber_type",
+       "name": "subscriber_type",
+       "ordinalPosition": 5
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "event_count",
+       "name": "event_count",
+       "ordinalPosition": 6
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "duration",
+       "name": "duration",
+       "ordinalPosition": 7
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "da_id",
+       "name": "da_id",
+       "ordinalPosition": 8
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "product_id",
+       "name": "product_id",
+       "ordinalPosition": 9
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "offer_id",
+       "name": "offer_id",
+       "ordinalPosition": 10
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "wallet_type",
+       "name": "wallet_type",
+       "ordinalPosition": 11
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "amount",
+       "name": "amount",
+       "ordinalPosition": 12
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "event_type_out",
+       "name": "event_type_out",
+       "ordinalPosition": 13
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "product_type",
+       "name": "product_type",
+       "ordinalPosition": 14
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "partner_name",
+       "name": "partner_name",
+       "ordinalPosition": 15
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "partner_id",
+       "name": "partner_id",
+       "ordinalPosition": 16
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "service_name",
+       "name": "service_name",
+       "ordinalPosition": 17
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "service_id",
+       "name": "service_id",
+       "ordinalPosition": 18
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "vas_productname",
+       "name": "vas_productname",
+       "ordinalPosition": 19
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "channel",
+       "name": "channel",
+       "ordinalPosition": 20
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "network_type",
+       "name": "network_type",
+       "ordinalPosition": 21
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "ratinggroup",
+       "name": "ratinggroup",
+       "ordinalPosition": 22
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "service_class_id",
+       "name": "service_class_id",
+       "ordinalPosition": 23
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "providermsisdn",
+       "name": "providermsisdn",
+       "ordinalPosition": 24
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "subscriptionidlocation",
+       "name": "subscriptionidlocation",
+       "ordinalPosition": 25
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "state",
+       "name": "state",
+       "ordinalPosition": 26
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "region",
+       "name": "region",
+       "ordinalPosition": 27
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "country",
+       "name": "country",
+       "ordinalPosition": 28
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "operator",
+       "name": "operator",
+       "ordinalPosition": 29
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "cgi",
+       "name": "cgi",
+       "ordinalPosition": 30
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "servedimei",
+       "name": "servedimei",
+       "ordinalPosition": 31
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "accountgroupid",
+       "name": "accountgroupid",
+       "ordinalPosition": 32
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "date_key",
+       "name": "date_key",
+       "ordinalPosition": 33
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "service_type",
+       "name": "service_type",
+       "ordinalPosition": 34
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "hour_enrich",
+       "name": "hour_enrich",
+       "ordinalPosition": 35
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "refresh_time",
+       "name": "refresh_time",
+       "ordinalPosition": 36
+      },
+      {
+       "dataType": "UNKNOWN",
+       "displayName": "snapshotDate",
+       "name": "snapshotDate",
+       "ordinalPosition": 37
+      }
+     ],
+     "isPartitioned": false
+    },
+    "description": "DI DSL destination (hdfs)\n- dslFqn: `com.mtn.ucl.vas.UsageClusterPackage.vas_ma`\n- saveDataFolder: `/user/hive/siq/stg_tmp_usage_cluster_by_msisdn_vas`\n- locationId: `2666291788274582877` (kind=`hdfs`, key=`hdfs::/user/hive/siq/stg_tmp_usage_cluster_by_msisdn_vas`)\n- defined in: `bsls/vas/ucl.vas.entity.upd.state1.dsl#L71`",
+    "displayName": "vas_ma",
+    "extension": {
+     "locationId": 2666291788274582877
+    },
+    "name": "vas_ma",
+    "prefix": "/user/hive/siq/stg_tmp_usage_cluster_by_msisdn_vas",
+    "service": "liga_lz",
+    "sourceUrl": "bsls/vas/ucl.vas.entity.upd.state1.dsl#L71"
+   },
+   "kind": "container",
+   "method": "PUT",
+   "name": "liga_lz.vas_ma",
+   "path": "/v1/containers"
+  },
+  {
+   "body": null,
+   "kind": "extensionFix",
+   "mergeLocation": {
+    "descriptionLine": "- locationId: `2666291788274582877` (kind=`hdfs`, key=`hdfs::/user/hive/siq/stg_tmp_usage_cluster_by_msisdn_vas`)",
+    "locationId": 2666291788274582877
+   },
+   "method": "PATCH",
+   "name": "liga_lz.vas_ma",
+   "path": "/v1/containers/name/liga_lz.vas_ma"
+  },
+  {
+   "body": {
+    "dataModel": {
+     "columns": [
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileName",
+       "name": "_fs_fileName",
+       "ordinalPosition": 1
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "description": "origin system attribute",
+       "displayName": "_fs_filePath",
+       "name": "_fs_filePath",
+       "ordinalPosition": 2
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileId",
+       "name": "_fs_fileId",
+       "ordinalPosition": 3
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileModDateTime",
+       "name": "_fs_fileModDateTime",
+       "ordinalPosition": 4
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_filePos",
+       "name": "_fs_filePos",
+       "ordinalPosition": 5
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileSize",
+       "name": "_fs_fileSize",
+       "ordinalPosition": 6
+      },
+      {
+       "dataType": "BOOLEAN",
+       "dataTypeDisplay": "Boolean",
+       "description": "origin system attribute",
+       "displayName": "_fs_isFileCompressed",
+       "name": "_fs_isFileCompressed",
+       "ordinalPosition": 7
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgRecordNum",
+       "name": "_rec_msgRecordNum",
+       "ordinalPosition": 8
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgSrcName",
+       "name": "_rec_msgSrcName",
+       "ordinalPosition": 9
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgSrcPos",
+       "name": "_rec_msgSrcPos",
+       "ordinalPosition": 10
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgSrcId",
+       "name": "_rec_msgSrcId",
+       "ordinalPosition": 11
+      },
+      {
+       "dataType": "INT",
+       "dataTypeDisplay": "Int",
+       "description": "origin system attribute",
+       "displayName": "_rec_srcDate",
+       "name": "_rec_srcDate",
+       "ordinalPosition": 12
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "da_id",
+       "name": "da_id",
+       "ordinalPosition": 13
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "wallet_type",
+       "name": "wallet_type",
+       "ordinalPosition": 14
+      }
+     ],
+     "isPartitioned": false
+    },
+    "description": "DI DSL origin (fs)\n- dslFqn: `com.mtn.ucl.vas.UsageClusterPackage.cs18_wallet_types_lz`\n- schemaName: `cs18_wallet_types_schema`\n- dataFolders: `/app/hive/warehouse/nigeria.db/cs18_wallet_types_parq`\n- locationId: `2699022906909563530` (kind=`fs`, key=`fs::/app/hive/warehouse/nigeria.db/cs18_wallet_types_parq`)\n- defined in: `bsls/vas/ucl.vas.populate.cahces.dsl#L27`",
+    "displayName": "cs18_wallet_types_lz",
+    "extension": {
+     "locationId": 2699022906909563530
+    },
+    "name": "cs18_wallet_types_lz",
+    "prefix": "/app/hive/warehouse/nigeria.db/cs18_wallet_types_parq",
+    "service": "liga_lz",
+    "sourceUrl": "bsls/vas/ucl.vas.populate.cahces.dsl#L27"
+   },
+   "kind": "container",
+   "method": "PUT",
+   "name": "liga_lz.cs18_wallet_types_lz",
+   "path": "/v1/containers"
+  },
+  {
+   "body": null,
+   "kind": "extensionFix",
+   "mergeLocation": {
+    "descriptionLine": "- locationId: `2699022906909563530` (kind=`fs`, key=`fs::/app/hive/warehouse/nigeria.db/cs18_wallet_types_parq`)",
+    "locationId": 2699022906909563530
+   },
+   "method": "PATCH",
+   "name": "liga_lz.cs18_wallet_types_lz",
+   "path": "/v1/containers/name/liga_lz.cs18_wallet_types_lz"
+  },
+  {
+   "body": {
+    "dataModel": {
+     "columns": [
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgRecordNum",
+       "name": "_rec_msgRecordNum",
+       "ordinalPosition": 1
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgSrcName",
+       "name": "_rec_msgSrcName",
+       "ordinalPosition": 2
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgSrcPos",
+       "name": "_rec_msgSrcPos",
+       "ordinalPosition": 3
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgSrcId",
+       "name": "_rec_msgSrcId",
+       "ordinalPosition": 4
+      },
+      {
+       "dataType": "INT",
+       "dataTypeDisplay": "Int",
+       "description": "origin system attribute",
+       "displayName": "_rec_srcDate",
+       "name": "_rec_srcDate",
+       "ordinalPosition": 5
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "displayName": "msisdn_key",
+       "name": "msisdn_key",
+       "ordinalPosition": 6
+      },
+      {
+       "dataType": "INT",
+       "dataTypeDisplay": "Int",
+       "displayName": "date_key",
+       "name": "date_key",
+       "ordinalPosition": 7
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "hour_enrich",
+       "name": "hour_enrich",
+       "ordinalPosition": 8
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "service_class_id",
+       "name": "service_class_id",
+       "ordinalPosition": 9
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "product_id",
+       "name": "product_id",
+       "ordinalPosition": 10
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "vas_productname",
+       "name": "vas_productname",
+       "ordinalPosition": 11
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "service_name",
+       "name": "service_name",
+       "ordinalPosition": 12
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "partner_name",
+       "name": "partner_name",
+       "ordinalPosition": 13
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "partner_id",
+       "name": "partner_id",
+       "ordinalPosition": 14
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "service_id",
+       "name": "service_id",
+       "ordinalPosition": 15
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "ratinggroup",
+       "name": "ratinggroup",
+       "ordinalPosition": 16
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "subscriptionidlocation",
+       "name": "subscriptionidlocation",
+       "ordinalPosition": 17
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "hostname",
+       "name": "hostname",
+       "ordinalPosition": 18
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "channel",
+       "name": "channel",
+       "ordinalPosition": 19
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "cgi",
+       "name": "cgi",
+       "ordinalPosition": 20
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "transactionid",
+       "name": "transactionid",
+       "ordinalPosition": 21
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "event_type",
+       "name": "event_type",
+       "ordinalPosition": 22
+      },
+      {
+       "dataType": "DOUBLE",
+       "dataTypeDisplay": "Double",
+       "displayName": "ma_amount_used",
+       "name": "ma_amount_used",
+       "ordinalPosition": 23
+      }
+     ],
+     "isPartitioned": false
+    },
+    "description": "DI DSL origin (hdfs)\n- dslFqn: `com.mtn.ucl.vas.UsageClusterPackage.VasData`\n- schemaName: `VasSchema`\n- dataFolders: `/FlareData/output_8/vas_subscription_summary/tbl_dt={{DATA_DATE}}/`\n- locationId: `9173008205423954606` (kind=`hdfs`, key=`hdfs::/FlareData/output_8/vas_subscription_summary/tbl_dt={{DATA_DATE}}`)\n- defined in: `bsls/vas/ucl.vas.entity.upd.state1.dsl#L30`",
+    "displayName": "VasData",
+    "extension": {
+     "locationId": 9173008205423954606
+    },
+    "name": "VasData",
+    "prefix": "/FlareData/output_8/vas_subscription_summary/tbl_dt={{DATA_DATE}}/",
+    "service": "liga_lz",
+    "sourceUrl": "bsls/vas/ucl.vas.entity.upd.state1.dsl#L30"
+   },
+   "kind": "container",
+   "method": "PUT",
+   "name": "liga_lz.VasData",
+   "path": "/v1/containers"
+  },
+  {
+   "body": null,
+   "kind": "extensionFix",
+   "mergeLocation": {
+    "descriptionLine": "- locationId: `9173008205423954606` (kind=`hdfs`, key=`hdfs::/FlareData/output_8/vas_subscription_summary/tbl_dt={{DATA_DATE}}`)",
+    "locationId": 9173008205423954606
+   },
+   "method": "PATCH",
+   "name": "liga_lz.VasData",
+   "path": "/v1/containers/name/liga_lz.VasData"
+  },
+  {
+   "body": {
+    "dataModel": {
+     "columns": [
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileName",
+       "name": "_fs_fileName",
+       "ordinalPosition": 1
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "description": "origin system attribute",
+       "displayName": "_fs_filePath",
+       "name": "_fs_filePath",
+       "ordinalPosition": 2
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileId",
+       "name": "_fs_fileId",
+       "ordinalPosition": 3
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileModDateTime",
+       "name": "_fs_fileModDateTime",
+       "ordinalPosition": 4
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_filePos",
+       "name": "_fs_filePos",
+       "ordinalPosition": 5
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileSize",
+       "name": "_fs_fileSize",
+       "ordinalPosition": 6
+      },
+      {
+       "dataType": "BOOLEAN",
+       "dataTypeDisplay": "Boolean",
+       "description": "origin system attribute",
+       "displayName": "_fs_isFileCompressed",
+       "name": "_fs_isFileCompressed",
+       "ordinalPosition": 7
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgRecordNum",
+       "name": "_rec_msgRecordNum",
+       "ordinalPosition": 8
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgSrcName",
+       "name": "_rec_msgSrcName",
+       "ordinalPosition": 9
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgSrcPos",
+       "name": "_rec_msgSrcPos",
+       "ordinalPosition": 10
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgSrcId",
+       "name": "_rec_msgSrcId",
+       "ordinalPosition": 11
+      },
+      {
+       "dataType": "INT",
+       "dataTypeDisplay": "Int",
+       "description": "origin system attribute",
+       "displayName": "_rec_srcDate",
+       "name": "_rec_srcDate",
+       "ordinalPosition": 12
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "cdr_cgi",
+       "name": "cdr_cgi",
+       "ordinalPosition": 13
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "state",
+       "name": "state",
+       "ordinalPosition": 14
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "region",
+       "name": "region",
+       "ordinalPosition": 15
+      }
+     ],
+     "isPartitioned": false
+    },
+    "description": "DI DSL origin (fs)\n- dslFqn: `com.mtn.ucl.vas.UsageClusterPackage.vp_dim_cellsite_lz`\n- schemaName: `vp_dim_cellsite_schema`\n- dataFolders: `/app/hive/warehouse/nigeria.db/vp_dim_cellsite_parq`\n- locationId: `3237147578599955022` (kind=`fs`, key=`fs::/app/hive/warehouse/nigeria.db/vp_dim_cellsite_parq`)\n- defined in: `bsls/vas/ucl.vas.populate.cahces.dsl#L44`",
+    "displayName": "vp_dim_cellsite_lz",
+    "extension": {
+     "locationId": 3237147578599955022
+    },
+    "name": "vp_dim_cellsite_lz",
+    "prefix": "/app/hive/warehouse/nigeria.db/vp_dim_cellsite_parq",
+    "service": "liga_lz",
+    "sourceUrl": "bsls/vas/ucl.vas.populate.cahces.dsl#L44"
+   },
+   "kind": "container",
+   "method": "PUT",
+   "name": "liga_lz.vp_dim_cellsite_lz",
+   "path": "/v1/containers"
+  },
+  {
+   "body": null,
+   "kind": "extensionFix",
+   "mergeLocation": {
+    "descriptionLine": "- locationId: `3237147578599955022` (kind=`fs`, key=`fs::/app/hive/warehouse/nigeria.db/vp_dim_cellsite_parq`)",
+    "locationId": 3237147578599955022
+   },
+   "method": "PATCH",
+   "name": "liga_lz.vp_dim_cellsite_lz",
+   "path": "/v1/containers/name/liga_lz.vp_dim_cellsite_lz"
+  },
+  {
+   "body": {
+    "dataModel": {
+     "columns": [
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileName",
+       "name": "_fs_fileName",
+       "ordinalPosition": 1
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "description": "origin system attribute",
+       "displayName": "_fs_filePath",
+       "name": "_fs_filePath",
+       "ordinalPosition": 2
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileId",
+       "name": "_fs_fileId",
+       "ordinalPosition": 3
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileModDateTime",
+       "name": "_fs_fileModDateTime",
+       "ordinalPosition": 4
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_filePos",
+       "name": "_fs_filePos",
+       "ordinalPosition": 5
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileSize",
+       "name": "_fs_fileSize",
+       "ordinalPosition": 6
+      },
+      {
+       "dataType": "BOOLEAN",
+       "dataTypeDisplay": "Boolean",
+       "description": "origin system attribute",
+       "displayName": "_fs_isFileCompressed",
+       "name": "_fs_isFileCompressed",
+       "ordinalPosition": 7
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgRecordNum",
+       "name": "_rec_msgRecordNum",
+       "ordinalPosition": 8
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgSrcName",
+       "name": "_rec_msgSrcName",
+       "ordinalPosition": 9
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgSrcPos",
+       "name": "_rec_msgSrcPos",
+       "ordinalPosition": 10
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgSrcId",
+       "name": "_rec_msgSrcId",
+       "ordinalPosition": 11
+      },
+      {
+       "dataType": "INT",
+       "dataTypeDisplay": "Int",
+       "description": "origin system attribute",
+       "displayName": "_rec_srcDate",
+       "name": "_rec_srcDate",
+       "ordinalPosition": 12
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "package_cd",
+       "name": "package_cd",
+       "ordinalPosition": 13
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "package_group",
+       "name": "package_group",
+       "ordinalPosition": 14
+      }
+     ],
+     "isPartitioned": false
+    },
+    "description": "DI DSL origin (fs)\n- dslFqn: `com.mtn.ucl.vas.UsageClusterPackage.vp_dim_package_ng_lz`\n- schemaName: `vp_dim_package_ng_schema`\n- dataFolders: `/app/hive/warehouse/nigeria.db/vp_dim_package_ng_parq`\n- locationId: `4601589330483656969` (kind=`fs`, key=`fs::/app/hive/warehouse/nigeria.db/vp_dim_package_ng_parq`)\n- defined in: `bsls/vas/ucl.vas.populate.cahces.dsl#L11`",
+    "displayName": "vp_dim_package_ng_lz",
+    "extension": {
+     "locationId": 4601589330483656969
+    },
+    "name": "vp_dim_package_ng_lz",
+    "prefix": "/app/hive/warehouse/nigeria.db/vp_dim_package_ng_parq",
+    "service": "liga_lz",
+    "sourceUrl": "bsls/vas/ucl.vas.populate.cahces.dsl#L11"
+   },
+   "kind": "container",
+   "method": "PUT",
+   "name": "liga_lz.vp_dim_package_ng_lz",
+   "path": "/v1/containers"
+  },
+  {
+   "body": null,
+   "kind": "extensionFix",
+   "mergeLocation": {
+    "descriptionLine": "- locationId: `4601589330483656969` (kind=`fs`, key=`fs::/app/hive/warehouse/nigeria.db/vp_dim_package_ng_parq`)",
+    "locationId": 4601589330483656969
+   },
+   "method": "PATCH",
+   "name": "liga_lz.vp_dim_package_ng_lz",
+   "path": "/v1/containers/name/liga_lz.vp_dim_package_ng_lz"
+  },
+  {
+   "body": {
+    "dataModel": {
+     "columns": [
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileName",
+       "name": "_fs_fileName",
+       "ordinalPosition": 1
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "description": "origin system attribute",
+       "displayName": "_fs_filePath",
+       "name": "_fs_filePath",
+       "ordinalPosition": 2
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileId",
+       "name": "_fs_fileId",
+       "ordinalPosition": 3
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileModDateTime",
+       "name": "_fs_fileModDateTime",
+       "ordinalPosition": 4
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_filePos",
+       "name": "_fs_filePos",
+       "ordinalPosition": 5
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileSize",
+       "name": "_fs_fileSize",
+       "ordinalPosition": 6
+      },
+      {
+       "dataType": "BOOLEAN",
+       "dataTypeDisplay": "Boolean",
+       "description": "origin system attribute",
+       "displayName": "_fs_isFileCompressed",
+       "name": "_fs_isFileCompressed",
+       "ordinalPosition": 7
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgRecordNum",
+       "name": "_rec_msgRecordNum",
+       "ordinalPosition": 8
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgSrcName",
+       "name": "_rec_msgSrcName",
+       "ordinalPosition": 9
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgSrcPos",
+       "name": "_rec_msgSrcPos",
+       "ordinalPosition": 10
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgSrcId",
+       "name": "_rec_msgSrcId",
+       "ordinalPosition": 11
+      },
+      {
+       "dataType": "INT",
+       "dataTypeDisplay": "Int",
+       "description": "origin system attribute",
+       "displayName": "_rec_srcDate",
+       "name": "_rec_srcDate",
+       "ordinalPosition": 12
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "cbn",
+       "name": "cbn",
+       "ordinalPosition": 13
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "bank_code",
+       "name": "bank_code",
+       "ordinalPosition": 14
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "bank_name",
+       "name": "bank_name",
+       "ordinalPosition": 15
+      }
+     ],
+     "isPartitioned": false
+    },
+    "description": "DI DSL origin (fs)\n- dslFqn: `com.mtn.ucl.vas.UsageClusterPackage.vp_mod_banks_lz`\n- schemaName: `vp_mod_banks_schema`\n- dataFolders: `/app/hive/warehouse/nigeria.db/mod_banks_parq`\n- locationId: `2952170583109439287` (kind=`fs`, key=`fs::/app/hive/warehouse/nigeria.db/mod_banks_parq`)\n- defined in: `bsls/vas/ucl.vas.populate.cahces.dsl#L78`",
+    "displayName": "vp_mod_banks_lz",
+    "extension": {
+     "locationId": 2952170583109439287
+    },
+    "name": "vp_mod_banks_lz",
+    "prefix": "/app/hive/warehouse/nigeria.db/mod_banks_parq",
+    "service": "liga_lz",
+    "sourceUrl": "bsls/vas/ucl.vas.populate.cahces.dsl#L78"
+   },
+   "kind": "container",
+   "method": "PUT",
+   "name": "liga_lz.vp_mod_banks_lz",
+   "path": "/v1/containers"
+  },
+  {
+   "body": null,
+   "kind": "extensionFix",
+   "mergeLocation": {
+    "descriptionLine": "- locationId: `2952170583109439287` (kind=`fs`, key=`fs::/app/hive/warehouse/nigeria.db/mod_banks_parq`)",
+    "locationId": 2952170583109439287
+   },
+   "method": "PATCH",
+   "name": "liga_lz.vp_mod_banks_lz",
+   "path": "/v1/containers/name/liga_lz.vp_mod_banks_lz"
+  },
+  {
+   "body": {
+    "dataModel": {
+     "columns": [
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileName",
+       "name": "_fs_fileName",
+       "ordinalPosition": 1
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "description": "origin system attribute",
+       "displayName": "_fs_filePath",
+       "name": "_fs_filePath",
+       "ordinalPosition": 2
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileId",
+       "name": "_fs_fileId",
+       "ordinalPosition": 3
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileModDateTime",
+       "name": "_fs_fileModDateTime",
+       "ordinalPosition": 4
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_filePos",
+       "name": "_fs_filePos",
+       "ordinalPosition": 5
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_fs_fileSize",
+       "name": "_fs_fileSize",
+       "ordinalPosition": 6
+      },
+      {
+       "dataType": "BOOLEAN",
+       "dataTypeDisplay": "Boolean",
+       "description": "origin system attribute",
+       "displayName": "_fs_isFileCompressed",
+       "name": "_fs_isFileCompressed",
+       "ordinalPosition": 7
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgRecordNum",
+       "name": "_rec_msgRecordNum",
+       "ordinalPosition": 8
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgSrcName",
+       "name": "_rec_msgSrcName",
+       "ordinalPosition": 9
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgSrcPos",
+       "name": "_rec_msgSrcPos",
+       "ordinalPosition": 10
+      },
+      {
+       "dataType": "BIGINT",
+       "dataTypeDisplay": "Long",
+       "description": "origin system attribute",
+       "displayName": "_rec_msgSrcId",
+       "name": "_rec_msgSrcId",
+       "ordinalPosition": 11
+      },
+      {
+       "dataType": "INT",
+       "dataTypeDisplay": "Int",
+       "description": "origin system attribute",
+       "displayName": "_rec_srcDate",
+       "name": "_rec_srcDate",
+       "ordinalPosition": 12
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "mcc_mnc_mgt",
+       "name": "mcc_mnc_mgt",
+       "ordinalPosition": 13
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "country",
+       "name": "country",
+       "ordinalPosition": 14
+      },
+      {
+       "dataType": "STRING",
+       "dataTypeDisplay": "String",
+       "displayName": "operator",
+       "name": "operator",
+       "ordinalPosition": 15
+      }
+     ],
+     "isPartitioned": false
+    },
+    "description": "DI DSL origin (fs)\n- dslFqn: `com.mtn.ucl.vas.UsageClusterPackage.vp_roaming_lookup_lz`\n- schemaName: `vp_roaming_lookup_schema`\n- dataFolders: `/app/hive/warehouse/nigeria.db/roaming_lookup_parq`\n- locationId: `7499915534064123905` (kind=`fs`, key=`fs::/app/hive/warehouse/nigeria.db/roaming_lookup_parq`)\n- defined in: `bsls/vas/ucl.vas.populate.cahces.dsl#L61`",
+    "displayName": "vp_roaming_lookup_lz",
+    "extension": {
+     "locationId": 7499915534064123905
+    },
+    "name": "vp_roaming_lookup_lz",
+    "prefix": "/app/hive/warehouse/nigeria.db/roaming_lookup_parq",
+    "service": "liga_lz",
+    "sourceUrl": "bsls/vas/ucl.vas.populate.cahces.dsl#L61"
+   },
+   "kind": "container",
+   "method": "PUT",
+   "name": "liga_lz.vp_roaming_lookup_lz",
+   "path": "/v1/containers"
+  },
+  {
+   "body": null,
+   "kind": "extensionFix",
+   "mergeLocation": {
+    "descriptionLine": "- locationId: `7499915534064123905` (kind=`fs`, key=`fs::/app/hive/warehouse/nigeria.db/roaming_lookup_parq`)",
+    "locationId": 7499915534064123905
+   },
+   "method": "PATCH",
+   "name": "liga_lz.vp_roaming_lookup_lz",
+   "path": "/v1/containers/name/liga_lz.vp_roaming_lookup_lz"
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_cellsite",
+      "type": "table"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_cellsite.region"
+        ],
+        "toColumn": "liga_lz.vas_ma.region"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_cellsite.state"
+        ],
+        "toColumn": "liga_lz.vas_ma.state"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_lz.vas_ma",
+      "type": "container"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_cellsite -> liga_lz.vas_ma",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_cellsite",
+     "type": "table"
+    },
+    "toEntity": {
+     "fqn": "liga_lz.vas_ma",
+     "type": "container"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_cellsite",
+      "type": "table"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_cellsite.region"
+        ],
+        "function": "region = dim_cellsite_obj.region",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.region"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_cellsite.state"
+        ],
+        "function": "state = dim_cellsite_obj.state",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.state"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+      "type": "table"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_cellsite -> liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_cellsite",
+     "type": "table"
+    },
+    "toEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+     "type": "table"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_package_ng",
+      "type": "table"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_package_ng.package_group"
+        ],
+        "toColumn": "liga_lz.vas_ma.subscriber_type"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_lz.vas_ma",
+      "type": "container"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_package_ng -> liga_lz.vas_ma",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_package_ng",
+     "type": "table"
+    },
+    "toEntity": {
+     "fqn": "liga_lz.vas_ma",
+     "type": "container"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_package_ng",
+      "type": "table"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_package_ng.package_group"
+        ],
+        "function": "subscriber_type = vp_dim_package_ng_obj.package_group",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.subscriber_type"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+      "type": "table"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_package_ng -> liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_package_ng",
+     "type": "table"
+    },
+    "toEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+     "type": "table"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_mod_banks",
+      "type": "table"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_mod_banks.bank_code",
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_mod_banks.bank_name"
+        ],
+        "toColumn": "liga_lz.vas_ma.network_type"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_lz.vas_ma",
+      "type": "container"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_mod_banks -> liga_lz.vas_ma",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_mod_banks",
+     "type": "table"
+    },
+    "toEntity": {
+     "fqn": "liga_lz.vas_ma",
+     "type": "container"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_mod_banks",
+      "type": "table"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_mod_banks.bank_code"
+        ],
+        "function": "mod_banks_obj_tmp.bank_code",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.bank_code_tmp"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_mod_banks.bank_name"
+        ],
+        "function": "mod_banks_obj_tmp.bank_name",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.bank_name_tmp"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_mod_banks.bank_code",
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_mod_banks.bank_name"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.network_type_tmp"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity",
+      "type": "table"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_mod_banks -> liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_mod_banks",
+     "type": "table"
+    },
+    "toEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity",
+     "type": "table"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_mod_banks",
+      "type": "table"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_mod_banks.bank_code",
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_mod_banks.bank_name"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.network_type"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+      "type": "table"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_mod_banks -> liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_mod_banks",
+     "type": "table"
+    },
+    "toEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+     "type": "table"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_roaming_lookup",
+      "type": "table"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_roaming_lookup.country"
+        ],
+        "toColumn": "liga_lz.vas_ma.country"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_roaming_lookup.operator"
+        ],
+        "toColumn": "liga_lz.vas_ma.operator"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_lz.vas_ma",
+      "type": "container"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_roaming_lookup -> liga_lz.vas_ma",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_roaming_lookup",
+     "type": "table"
+    },
+    "toEntity": {
+     "fqn": "liga_lz.vas_ma",
+     "type": "container"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_roaming_lookup",
+      "type": "table"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_roaming_lookup.country"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.country"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_roaming_lookup.operator"
+        ],
+        "function": "operator = roaming_obj.operator",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.operator"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_roaming_lookup.country"
+        ],
+        "function": "roaming_country = roaming_obj.country",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.roaming_country"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+      "type": "table"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_roaming_lookup -> liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_roaming_lookup",
+     "type": "table"
+    },
+    "toEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+     "type": "table"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity",
+      "type": "table"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.accountgroupid_tmp"
+        ],
+        "toColumn": "liga_lz.vas_ma.accountgroupid"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.amount"
+        ],
+        "toColumn": "liga_lz.vas_ma.amount"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.cgi"
+        ],
+        "toColumn": "liga_lz.vas_ma.cgi"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.channel"
+        ],
+        "toColumn": "liga_lz.vas_ma.channel"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.subscriptionidlocation"
+        ],
+        "toColumn": "liga_lz.vas_ma.country"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.da_id"
+        ],
+        "toColumn": "liga_lz.vas_ma.da_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.date_dt_tmp",
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.date_key"
+        ],
+        "toColumn": "liga_lz.vas_ma.date_dt"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.date_key"
+        ],
+        "toColumn": "liga_lz.vas_ma.date_key"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.date_key",
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.dow_int",
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.dow_tmp"
+        ],
+        "toColumn": "liga_lz.vas_ma.dow"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.duration"
+        ],
+        "toColumn": "liga_lz.vas_ma.duration"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.event_count"
+        ],
+        "toColumn": "liga_lz.vas_ma.event_count"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.event_type",
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.event_type_upper_tmp"
+        ],
+        "toColumn": "liga_lz.vas_ma.event_type_out"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.hour_enrich"
+        ],
+        "toColumn": "liga_lz.vas_ma.hour_enrich"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.date_key",
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.month_tmp"
+        ],
+        "toColumn": "liga_lz.vas_ma.month"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.msisdn_key"
+        ],
+        "function": "msisdn_key",
+        "toColumn": "liga_lz.vas_ma.msisdn_key"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.bank_code_tmp",
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.bank_name_tmp",
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.network_type_tmp"
+        ],
+        "toColumn": "liga_lz.vas_ma.network_type"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.offer_id_tmp"
+        ],
+        "toColumn": "liga_lz.vas_ma.offer_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.partner_id"
+        ],
+        "toColumn": "liga_lz.vas_ma.partner_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.partner_name"
+        ],
+        "toColumn": "liga_lz.vas_ma.partner_name"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.product_id"
+        ],
+        "toColumn": "liga_lz.vas_ma.product_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.product_type"
+        ],
+        "toColumn": "liga_lz.vas_ma.product_type"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.providermsisdn_tmp"
+        ],
+        "toColumn": "liga_lz.vas_ma.providermsisdn"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.ratinggroup"
+        ],
+        "toColumn": "liga_lz.vas_ma.ratinggroup"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.refresh_time_tmp"
+        ],
+        "toColumn": "liga_lz.vas_ma.refresh_time"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.servedimei_tmp"
+        ],
+        "toColumn": "liga_lz.vas_ma.servedimei"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.service_class_id"
+        ],
+        "toColumn": "liga_lz.vas_ma.service_class_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.service_id"
+        ],
+        "toColumn": "liga_lz.vas_ma.service_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.service_name"
+        ],
+        "toColumn": "liga_lz.vas_ma.service_name"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.service_type_tmp"
+        ],
+        "toColumn": "liga_lz.vas_ma.service_type"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.snapshotDate"
+        ],
+        "function": "snapshotDate",
+        "toColumn": "liga_lz.vas_ma.snapshotDate"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.subscriptionidlocation"
+        ],
+        "toColumn": "liga_lz.vas_ma.subscriptionidlocation"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.vas_productname"
+        ],
+        "toColumn": "liga_lz.vas_ma.vas_productname"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.wallet_type"
+        ],
+        "toColumn": "liga_lz.vas_ma.wallet_type"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_lz.vas_ma",
+      "type": "container"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity -> liga_lz.vas_ma",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity",
+     "type": "table"
+    },
+    "toEntity": {
+     "fqn": "liga_lz.vas_ma",
+     "type": "container"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity",
+      "type": "table"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.accountgroupid_tmp"
+        ],
+        "function": "accountgroupid = max(accountgroupid_tmp)",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.accountgroupid"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.amount"
+        ],
+        "function": "amount = sum(amount)",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.amount"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.cgi"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.cgi"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.channel"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.channel"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.subscriptionidlocation"
+        ],
+        "function": "country = case when length(roaming_country) == 0 then subscriptionidlocation else concat(subscriptionidlocation, \" - \", roaming_country) end",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.country"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.da_id"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.da_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.date_dt_tmp",
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.date_key"
+        ],
+        "function": "date_dt = max(date_dt_tmp)",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.date_dt"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.date_key"
+        ],
+        "function": "date_key = max(date_key)",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.date_key"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.cgi"
+        ],
+        "function": "dim_cellsite_obj = select cache object from com.mtn.ucl.vas.UsageClusterPackage.vp_dim_cellsite where cdr_cgi == cgi",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.dim_cellsite_obj"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.date_key",
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.dow_int",
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.dow_tmp"
+        ],
+        "function": "dow = max(dow_tmp)",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.dow"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.duration"
+        ],
+        "function": "duration = sum(duration)",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.duration"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.event_count"
+        ],
+        "function": "event_count = sum(event_count)",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.event_count"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.event_type"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.event_type"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.event_type",
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.event_type_upper_tmp"
+        ],
+        "function": "event_type_out = max(event_type_upper_tmp)",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.event_type_out"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.hour_enrich"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.hour_enrich"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.date_key",
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.month_tmp"
+        ],
+        "function": "month = max(month_tmp)",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.month"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.bank_code_tmp",
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.bank_name_tmp",
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.network_type_tmp"
+        ],
+        "function": "network_type = max(network_type_tmp)",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.network_type"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.offer_id_tmp"
+        ],
+        "function": "offer_id = max(offer_id_tmp)",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.offer_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.partner_id"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.partner_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.partner_name"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.partner_name"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.product_id"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.product_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.product_type"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.product_type"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.providermsisdn_tmp"
+        ],
+        "function": "providermsisdn = max(providermsisdn_tmp)",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.providermsisdn"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.ratinggroup"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.ratinggroup"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.refresh_time_tmp"
+        ],
+        "function": "refresh_time = max(refresh_time_tmp)",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.refresh_time"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.subscriptionidlocation"
+        ],
+        "function": "roaming_obj = select cache object from com.mtn.ucl.vas.UsageClusterPackage.vp_roaming_lookup where mcc_mnc_mgt == subscriptionidlocation",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.roaming_obj"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.servedimei_tmp"
+        ],
+        "function": "servedimei = max(servedimei_tmp)",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.servedimei"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.service_class_id"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.service_class_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.service_id"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.service_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.service_name"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.service_name"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.service_type_tmp"
+        ],
+        "function": "service_type = max(service_type_tmp)",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.service_type"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.subscriptionidlocation"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.subscriptionidlocation"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.vas_productname"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.vas_productname"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.service_class_id"
+        ],
+        "function": "vp_dim_package_ng_obj = select cache object from com.mtn.ucl.vas.UsageClusterPackage.vp_dim_package_ng where package_cd == service_class_id",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.vp_dim_package_ng_obj"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.wallet_type"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.wallet_type"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+      "type": "table"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity -> liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity",
+     "type": "table"
+    },
+    "toEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+     "type": "table"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+      "type": "table"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.accountgroupid"
+        ],
+        "function": "accountgroupid",
+        "toColumn": "liga_lz.vas_ma.accountgroupid"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.amount"
+        ],
+        "function": "amount",
+        "toColumn": "liga_lz.vas_ma.amount"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.cgi"
+        ],
+        "function": "cgi",
+        "toColumn": "liga_lz.vas_ma.cgi"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.channel"
+        ],
+        "function": "channel",
+        "toColumn": "liga_lz.vas_ma.channel"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.country",
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.roaming_country"
+        ],
+        "function": "country",
+        "toColumn": "liga_lz.vas_ma.country"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.da_id"
+        ],
+        "function": "da_id",
+        "toColumn": "liga_lz.vas_ma.da_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.date_dt"
+        ],
+        "function": "date_dt",
+        "toColumn": "liga_lz.vas_ma.date_dt"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.date_key"
+        ],
+        "function": "date_key",
+        "toColumn": "liga_lz.vas_ma.date_key"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.dow"
+        ],
+        "function": "dow",
+        "toColumn": "liga_lz.vas_ma.dow"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.duration"
+        ],
+        "function": "duration",
+        "toColumn": "liga_lz.vas_ma.duration"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.event_count"
+        ],
+        "function": "event_count",
+        "toColumn": "liga_lz.vas_ma.event_count"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.event_type_out"
+        ],
+        "function": "event_type_out",
+        "toColumn": "liga_lz.vas_ma.event_type_out"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.hour_enrich"
+        ],
+        "function": "hour_enrich",
+        "toColumn": "liga_lz.vas_ma.hour_enrich"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.month"
+        ],
+        "function": "month",
+        "toColumn": "liga_lz.vas_ma.month"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.network_type"
+        ],
+        "function": "network_type",
+        "toColumn": "liga_lz.vas_ma.network_type"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.offer_id"
+        ],
+        "function": "offer_id",
+        "toColumn": "liga_lz.vas_ma.offer_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.operator"
+        ],
+        "function": "operator",
+        "toColumn": "liga_lz.vas_ma.operator"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.partner_id"
+        ],
+        "function": "partner_id",
+        "toColumn": "liga_lz.vas_ma.partner_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.partner_name"
+        ],
+        "function": "partner_name",
+        "toColumn": "liga_lz.vas_ma.partner_name"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.product_id"
+        ],
+        "function": "product_id",
+        "toColumn": "liga_lz.vas_ma.product_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.product_type"
+        ],
+        "function": "product_type",
+        "toColumn": "liga_lz.vas_ma.product_type"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.providermsisdn"
+        ],
+        "function": "providermsisdn",
+        "toColumn": "liga_lz.vas_ma.providermsisdn"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.ratinggroup"
+        ],
+        "function": "ratinggroup",
+        "toColumn": "liga_lz.vas_ma.ratinggroup"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.refresh_time"
+        ],
+        "function": "refresh_time",
+        "toColumn": "liga_lz.vas_ma.refresh_time"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.region"
+        ],
+        "function": "region",
+        "toColumn": "liga_lz.vas_ma.region"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.servedimei"
+        ],
+        "function": "servedimei",
+        "toColumn": "liga_lz.vas_ma.servedimei"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.service_class_id"
+        ],
+        "function": "service_class_id",
+        "toColumn": "liga_lz.vas_ma.service_class_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.service_id"
+        ],
+        "function": "service_id",
+        "toColumn": "liga_lz.vas_ma.service_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.service_name"
+        ],
+        "function": "service_name",
+        "toColumn": "liga_lz.vas_ma.service_name"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.service_type"
+        ],
+        "function": "service_type",
+        "toColumn": "liga_lz.vas_ma.service_type"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.state"
+        ],
+        "function": "state",
+        "toColumn": "liga_lz.vas_ma.state"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.subscriber_type"
+        ],
+        "function": "subscriber_type",
+        "toColumn": "liga_lz.vas_ma.subscriber_type"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.subscriptionidlocation"
+        ],
+        "function": "subscriptionidlocation",
+        "toColumn": "liga_lz.vas_ma.subscriptionidlocation"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.vas_productname"
+        ],
+        "function": "vas_productname",
+        "toColumn": "liga_lz.vas_ma.vas_productname"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.wallet_type"
+        ],
+        "function": "wallet_type",
+        "toColumn": "liga_lz.vas_ma.wallet_type"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_lz.vas_ma",
+      "type": "container"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg -> liga_lz.vas_ma",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+     "type": "table"
+    },
+    "toEntity": {
+     "fqn": "liga_lz.vas_ma",
+     "type": "container"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_lz.cs18_wallet_types_lz",
+      "type": "container"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_lz.cs18_wallet_types_lz.da_id"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.cs18_wallet_types.da_id"
+       },
+       {
+        "fromColumns": [
+         "liga_lz.cs18_wallet_types_lz.wallet_type"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.cs18_wallet_types.wallet_type"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.cs18_wallet_types",
+      "type": "table"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_lz.cs18_wallet_types_lz -> liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.cs18_wallet_types",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_lz.cs18_wallet_types_lz",
+     "type": "container"
+    },
+    "toEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.cs18_wallet_types",
+     "type": "table"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_lz.vp_dim_cellsite_lz",
+      "type": "container"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_lz.vp_dim_cellsite_lz.cdr_cgi"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_cellsite.cdr_cgi"
+       },
+       {
+        "fromColumns": [
+         "liga_lz.vp_dim_cellsite_lz.region"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_cellsite.region"
+       },
+       {
+        "fromColumns": [
+         "liga_lz.vp_dim_cellsite_lz.state"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_cellsite.state"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_cellsite",
+      "type": "table"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_lz.vp_dim_cellsite_lz -> liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_cellsite",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_lz.vp_dim_cellsite_lz",
+     "type": "container"
+    },
+    "toEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_cellsite",
+     "type": "table"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_lz.vp_dim_cellsite_lz",
+      "type": "container"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_lz.vp_dim_cellsite_lz.region"
+        ],
+        "toColumn": "liga_lz.vas_ma.region"
+       },
+       {
+        "fromColumns": [
+         "liga_lz.vp_dim_cellsite_lz.state"
+        ],
+        "toColumn": "liga_lz.vas_ma.state"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_lz.vas_ma",
+      "type": "container"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_lz.vp_dim_cellsite_lz -> liga_lz.vas_ma",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_lz.vp_dim_cellsite_lz",
+     "type": "container"
+    },
+    "toEntity": {
+     "fqn": "liga_lz.vas_ma",
+     "type": "container"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_lz.vp_dim_cellsite_lz",
+      "type": "container"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_lz.vp_dim_cellsite_lz.region"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.region"
+       },
+       {
+        "fromColumns": [
+         "liga_lz.vp_dim_cellsite_lz.state"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.state"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+      "type": "table"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_lz.vp_dim_cellsite_lz -> liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_lz.vp_dim_cellsite_lz",
+     "type": "container"
+    },
+    "toEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+     "type": "table"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_lz.vp_dim_package_ng_lz",
+      "type": "container"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_lz.vp_dim_package_ng_lz.package_cd"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_package_ng.package_cd"
+       },
+       {
+        "fromColumns": [
+         "liga_lz.vp_dim_package_ng_lz.package_group"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_package_ng.package_group"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_package_ng",
+      "type": "table"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_lz.vp_dim_package_ng_lz -> liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_package_ng",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_lz.vp_dim_package_ng_lz",
+     "type": "container"
+    },
+    "toEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_dim_package_ng",
+     "type": "table"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_lz.vp_dim_package_ng_lz",
+      "type": "container"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_lz.vp_dim_package_ng_lz.package_group"
+        ],
+        "toColumn": "liga_lz.vas_ma.subscriber_type"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_lz.vas_ma",
+      "type": "container"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_lz.vp_dim_package_ng_lz -> liga_lz.vas_ma",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_lz.vp_dim_package_ng_lz",
+     "type": "container"
+    },
+    "toEntity": {
+     "fqn": "liga_lz.vas_ma",
+     "type": "container"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_lz.vp_dim_package_ng_lz",
+      "type": "container"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_lz.vp_dim_package_ng_lz.package_group"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.subscriber_type"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+      "type": "table"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_lz.vp_dim_package_ng_lz -> liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_lz.vp_dim_package_ng_lz",
+     "type": "container"
+    },
+    "toEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+     "type": "table"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_lz.vp_mod_banks_lz",
+      "type": "container"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_lz.vp_mod_banks_lz.bank_code"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_mod_banks.bank_code"
+       },
+       {
+        "fromColumns": [
+         "liga_lz.vp_mod_banks_lz.bank_name"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_mod_banks.bank_name"
+       },
+       {
+        "fromColumns": [
+         "liga_lz.vp_mod_banks_lz.cbn"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_mod_banks.cbn"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_mod_banks",
+      "type": "table"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_lz.vp_mod_banks_lz -> liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_mod_banks",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_lz.vp_mod_banks_lz",
+     "type": "container"
+    },
+    "toEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_mod_banks",
+     "type": "table"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_lz.vp_mod_banks_lz",
+      "type": "container"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_lz.vp_mod_banks_lz.bank_code",
+         "liga_lz.vp_mod_banks_lz.bank_name"
+        ],
+        "toColumn": "liga_lz.vas_ma.network_type"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_lz.vas_ma",
+      "type": "container"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_lz.vp_mod_banks_lz -> liga_lz.vas_ma",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_lz.vp_mod_banks_lz",
+     "type": "container"
+    },
+    "toEntity": {
+     "fqn": "liga_lz.vas_ma",
+     "type": "container"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_lz.vp_mod_banks_lz",
+      "type": "container"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_lz.vp_mod_banks_lz.bank_code"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.bank_code_tmp"
+       },
+       {
+        "fromColumns": [
+         "liga_lz.vp_mod_banks_lz.bank_name"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.bank_name_tmp"
+       },
+       {
+        "fromColumns": [
+         "liga_lz.vp_mod_banks_lz.bank_code",
+         "liga_lz.vp_mod_banks_lz.bank_name"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.network_type_tmp"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity",
+      "type": "table"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_lz.vp_mod_banks_lz -> liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_lz.vp_mod_banks_lz",
+     "type": "container"
+    },
+    "toEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity",
+     "type": "table"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_lz.vp_mod_banks_lz",
+      "type": "container"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_lz.vp_mod_banks_lz.bank_code",
+         "liga_lz.vp_mod_banks_lz.bank_name"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.network_type"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+      "type": "table"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_lz.vp_mod_banks_lz -> liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_lz.vp_mod_banks_lz",
+     "type": "container"
+    },
+    "toEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+     "type": "table"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_lz.vp_roaming_lookup_lz",
+      "type": "container"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_lz.vp_roaming_lookup_lz.country"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_roaming_lookup.country"
+       },
+       {
+        "fromColumns": [
+         "liga_lz.vp_roaming_lookup_lz.mcc_mnc_mgt"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_roaming_lookup.mcc_mnc_mgt"
+       },
+       {
+        "fromColumns": [
+         "liga_lz.vp_roaming_lookup_lz.operator"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_roaming_lookup.operator"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_roaming_lookup",
+      "type": "table"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_lz.vp_roaming_lookup_lz -> liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_roaming_lookup",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_lz.vp_roaming_lookup_lz",
+     "type": "container"
+    },
+    "toEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.vp_roaming_lookup",
+     "type": "table"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_lz.vp_roaming_lookup_lz",
+      "type": "container"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_lz.vp_roaming_lookup_lz.country"
+        ],
+        "toColumn": "liga_lz.vas_ma.country"
+       },
+       {
+        "fromColumns": [
+         "liga_lz.vp_roaming_lookup_lz.operator"
+        ],
+        "toColumn": "liga_lz.vas_ma.operator"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_lz.vas_ma",
+      "type": "container"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_lz.vp_roaming_lookup_lz -> liga_lz.vas_ma",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_lz.vp_roaming_lookup_lz",
+     "type": "container"
+    },
+    "toEntity": {
+     "fqn": "liga_lz.vas_ma",
+     "type": "container"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_lz.vp_roaming_lookup_lz",
+      "type": "container"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_lz.vp_roaming_lookup_lz.country"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.country"
+       },
+       {
+        "fromColumns": [
+         "liga_lz.vp_roaming_lookup_lz.operator"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.operator"
+       },
+       {
+        "fromColumns": [
+         "liga_lz.vp_roaming_lookup_lz.country"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.roaming_country"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+      "type": "table"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_lz.vp_roaming_lookup_lz -> liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_lz.vp_roaming_lookup_lz",
+     "type": "container"
+    },
+    "toEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+     "type": "table"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema",
+      "type": "table"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.ma_amount_used"
+        ],
+        "toColumn": "liga_lz.vas_ma.amount"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.cgi"
+        ],
+        "toColumn": "liga_lz.vas_ma.cgi"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.channel"
+        ],
+        "toColumn": "liga_lz.vas_ma.channel"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.subscriptionidlocation"
+        ],
+        "toColumn": "liga_lz.vas_ma.country"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.date_key"
+        ],
+        "toColumn": "liga_lz.vas_ma.date_dt"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.date_key"
+        ],
+        "toColumn": "liga_lz.vas_ma.date_key"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.date_key"
+        ],
+        "toColumn": "liga_lz.vas_ma.dow"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.event_type"
+        ],
+        "toColumn": "liga_lz.vas_ma.event_type_out"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.hour_enrich"
+        ],
+        "toColumn": "liga_lz.vas_ma.hour_enrich"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.date_key"
+        ],
+        "toColumn": "liga_lz.vas_ma.month"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.msisdn_key"
+        ],
+        "toColumn": "liga_lz.vas_ma.msisdn_key"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.partner_id"
+        ],
+        "toColumn": "liga_lz.vas_ma.partner_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.partner_name"
+        ],
+        "toColumn": "liga_lz.vas_ma.partner_name"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.product_id"
+        ],
+        "toColumn": "liga_lz.vas_ma.product_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.hostname"
+        ],
+        "toColumn": "liga_lz.vas_ma.product_type"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.ratinggroup"
+        ],
+        "toColumn": "liga_lz.vas_ma.ratinggroup"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.service_class_id"
+        ],
+        "toColumn": "liga_lz.vas_ma.service_class_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.service_id"
+        ],
+        "toColumn": "liga_lz.vas_ma.service_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.service_name"
+        ],
+        "toColumn": "liga_lz.vas_ma.service_name"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.date_key"
+        ],
+        "toColumn": "liga_lz.vas_ma.snapshotDate"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.subscriptionidlocation"
+        ],
+        "toColumn": "liga_lz.vas_ma.subscriptionidlocation"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.vas_productname"
+        ],
+        "toColumn": "liga_lz.vas_ma.vas_productname"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_lz.vas_ma",
+      "type": "container"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema -> liga_lz.vas_ma",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema",
+     "type": "table"
+    },
+    "toEntity": {
+     "fqn": "liga_lz.vas_ma",
+     "type": "container"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema",
+      "type": "table"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.ma_amount_used"
+        ],
+        "function": "abs(toDouble(ma_amount_used, 0.0))",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.amount"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.transactionid"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.bank_cbn_tmp"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.cgi"
+        ],
+        "function": "cgi",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.cgi"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.channel"
+        ],
+        "function": "channel",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.channel"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.date_key"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.date_dt_tmp"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.date_key"
+        ],
+        "function": "date_key",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.date_key"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.date_key"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.dow_int"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.date_key"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.dow_tmp"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.event_type"
+        ],
+        "function": "event_type",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.event_type"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.event_type"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.event_type_upper_tmp"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.hour_enrich"
+        ],
+        "function": "hour_enrich",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.hour_enrich"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.ma_amount_used"
+        ],
+        "function": "abs(toDouble(ma_amount_used, 0.0))",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.ma_amount_used"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.transactionid"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.mod_banks_obj_tmp"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.date_key"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.month_tmp"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.msisdn_key"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.msisdn_key"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.partner_id"
+        ],
+        "function": "partner_id",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.partner_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.partner_name"
+        ],
+        "function": "partner_name",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.partner_name"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.product_id"
+        ],
+        "function": "product_id",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.product_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.hostname"
+        ],
+        "function": "hostname",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.product_type"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.ratinggroup"
+        ],
+        "function": "ratinggroup",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.ratinggroup"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.service_class_id"
+        ],
+        "function": "service_class_id",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.service_class_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.service_id"
+        ],
+        "function": "service_id",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.service_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.service_name"
+        ],
+        "function": "service_name",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.service_name"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.date_key"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.snapshotDate"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.subscriptionidlocation"
+        ],
+        "function": "subscriptionidlocation",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.subscriptionidlocation"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.transactionid"
+        ],
+        "function": "transactionid",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.transactionid"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.vas_productname"
+        ],
+        "function": "vas_productname",
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity.vas_productname"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity",
+      "type": "table"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema -> liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema",
+     "type": "table"
+    },
+    "toEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity",
+     "type": "table"
+    }
+   }
+  },
+  {
+   "body": {
+    "edge": {
+     "fromEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema",
+      "type": "table"
+     },
+     "lineageDetails": {
+      "columnsLineage": [
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.ma_amount_used"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.amount"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.cgi"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.cgi"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.channel"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.channel"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.subscriptionidlocation"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.country"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.date_key"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.date_dt"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.date_key"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.date_key"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.cgi"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.dim_cellsite_obj"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.date_key"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.dow"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.event_type"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.event_type"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.event_type"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.event_type_out"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.hour_enrich"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.hour_enrich"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.date_key"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.month"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.partner_id"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.partner_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.partner_name"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.partner_name"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.product_id"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.product_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.hostname"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.product_type"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.ratinggroup"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.ratinggroup"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.subscriptionidlocation"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.roaming_obj"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.service_class_id"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.service_class_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.service_id"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.service_id"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.service_name"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.service_name"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.subscriptionidlocation"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.subscriptionidlocation"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.vas_productname"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.vas_productname"
+       },
+       {
+        "fromColumns": [
+         "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema.service_class_id"
+        ],
+        "toColumn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg.vp_dim_package_ng_obj"
+       }
+      ]
+     },
+     "toEntity": {
+      "fullyQualifiedName": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+      "type": "table"
+     }
+    }
+   },
+   "kind": "lineage",
+   "method": "PUT",
+   "name": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema -> liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+   "path": "/v1/lineage",
+   "resolve": {
+    "fromEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasSchema",
+     "type": "table"
+    },
+    "toEntity": {
+     "fqn": "liga_db.dsl.com_mtn_ucl_vas_UsageClusterPackage.VasEntity_VasAgg",
+     "type": "table"
+    }
+   }
+  }
+ ]
+}

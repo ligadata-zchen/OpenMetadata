@@ -64,6 +64,8 @@ export enum FormattedPipelineServiceType {
   MicrosoftFabricPipeline = 'Microsoft Fabric Pipeline',
   Data360Pipeline = 'Salesforce Data 360 Pipeline',
   TableauPipeline = 'Tableau Pipeline',
+  LigaDI = 'Liga-DI',
+  LigaBSL = 'Liga-BSL',
 }
 export enum FormattedSearchServiceType {
   CustomSearch = 'Custom Search',

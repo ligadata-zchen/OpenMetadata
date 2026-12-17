@@ -1,0 +1,40 @@
+source:
+  type: ligadi
+  serviceName: liga_di_prod
+  serviceConnection:
+    config:
+      type: LigaDI
+      dslSource:
+        sourceType: Flare
+        portalUrl: http://flare-host:8686/dataflare
+        diBaseUrl: http://flare-host:8686
+        username: flare_user
+        password: flare_password
+        environment: prod
+        # pipelines: [CCN_CDR, DPI_CDR]   # empty: every deployed pipeline
+      # A mounted volume instead of Flare (same path on every ingestion runner):
+      # dslSource:
+      #   sourceType: Volume
+      #   rootPath: /opt/liga/dsl
+      #   selections: [dsls]
+      #   envVarsFile: envVars
+      publish:
+        databaseServiceName: ldprod_hadoop_hdfs
+        storageServiceName: Flare4_LZ
+        databaseName: dsl
+        defaultSchemaName: dsl
+  sourceConfig:
+    config:
+      type: PipelineMetadata
+      markDeletedPipelines: true
+      includeLineage: true
+sink:
+  type: metadata-rest
+  config: { }
+workflowConfig:
+#  loggerLevel: INFO # DEBUG, INFO, WARN or ERROR
+  openMetadataServerConfig:
+    hostPort: http://localhost:8585/api
+    authProvider: openmetadata
+    securityConfig:
+      jwtToken: "<ingestion-bot JWT>"

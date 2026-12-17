@@ -24,6 +24,9 @@ ROOT = Path(__file__).resolve().parents[1]
 GENERATED_ROOT = ROOT / "ingestion/src/metadata/generated"
 ANTLR_GRAMMAR = ROOT / "openmetadata-spec/src/main/antlr4/org/openmetadata/schema"
 JS_GENERATED_ROOT = ROOT / "openmetadata-ui/src/main/resources/ui/src/generated/antlr"
+# Both Liga grammars are named DIDSL (BSL forked the DI DSL), so each gets its own package.
+LIGA_GRAMMAR_ROOT = ROOT / "openmetadata-spec/src/main/antlr4/com/ligadata"
+LIGA_GRAMMARS = ("didsl", "bsl")
 
 
 def run(command: list[str]) -> None:
@@ -75,6 +78,25 @@ def main() -> None:
             *[str(Path(path).relative_to(ROOT)) for path in grammar_files],
         ]
     )
+    for grammar in LIGA_GRAMMARS:
+        output = GENERATED_ROOT / "antlr" / "liga" / grammar
+        grammar_dir = (LIGA_GRAMMAR_ROOT / grammar).relative_to(ROOT)
+        # DIDSL.g4 imports the DIDSLLex lexer grammar from the same directory
+        run(
+            [
+                antlr,
+                "-Dlanguage=Python3",
+                "-visitor",
+                "-no-listener",
+                "-Xexact-output-dir",
+                "-o",
+                str(output),
+                "-lib",
+                str(grammar_dir),
+                str(grammar_dir / "DIDSL.g4"),
+            ]
+        )
+        (output / "__init__.py").touch()
     if not args.python_only:
         run(
             [

@@ -1,0 +1,106 @@
+/*
+ *  Copyright 2026 Collate.
+ *  Licensed under the Apache License, Version 2.0 (the "License");
+ *  you may not use this file except in compliance with the License.
+ *  You may obtain a copy of the License at
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *  Unless required by applicable law or agreed to in writing, software
+ *  distributed under the License is distributed on an "AS IS" BASIS,
+ *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *  See the License for the specific language governing permissions and
+ *  limitations under the License.
+ */
+import cryptoRandomString from 'crypto-random-string-with-promisify-polyfill';
+import { LIGA_BROWSE_TIMEOUT_MS } from '../constants/LigaSource.constants';
+import {
+  FETCH_INTERVAL,
+  WORKFLOW_COMPLETE_STATUS,
+} from '../constants/ServiceType.constant';
+import {
+  CreateWorkflow,
+  WorkflowType,
+} from '../generated/api/automations/createWorkflow';
+import { BrowseAction } from '../generated/entity/automations/ligaSourceBrowseRequest';
+import { LigaSourceBrowseResponse } from '../generated/entity/automations/response/ligaSourceBrowseResponse';
+import {
+  Workflow,
+  WorkflowStatus,
+} from '../generated/entity/automations/workflow';
+import {
+  addWorkflow,
+  deleteWorkflowById,
+  getWorkflowById,
+  triggerWorkflowById,
+} from './workflowAPI';
+
+export interface LigaBrowseParams {
+  action: BrowseAction;
+  connectionType: string;
+  config: Record<string, unknown>;
+  path?: string;
+  serviceName?: string;
+  ingestionRunner?: string;
+}
+
+const sleep = (milliseconds: number) =>
+  new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+const waitForCompletion = async (
+  workflowId: string,
+  signal: AbortSignal,
+  deadline: number
+): Promise<Workflow> => {
+  const workflow = await getWorkflowById(workflowId, signal);
+  const isComplete = WORKFLOW_COMPLETE_STATUS.includes(
+    workflow.status as WorkflowStatus
+  );
+  if (isComplete) {
+    return workflow;
+  }
+  if (Date.now() > deadline) {
+    throw new Error('The ingestion runner did not answer in time');
+  }
+  await sleep(FETCH_INTERVAL);
+
+  return waitForCompletion(workflowId, signal, deadline);
+};
+
+const browseWorkflow = (params: LigaBrowseParams): CreateWorkflow => ({
+  name: `liga-browse-${cryptoRandomString({
+    length: 8,
+    type: 'alphanumeric',
+  })}`,
+  workflowType: WorkflowType.LigaSourceBrowse,
+  request: {
+    action: params.action,
+    connectionType: params.connectionType,
+    connection: { config: params.config },
+    path: params.path ?? '',
+    ...(params.serviceName && { serviceName: params.serviceName }),
+    ...(params.ingestionRunner && { ingestionRunner: params.ingestionRunner }),
+  } as CreateWorkflow['request'],
+});
+
+/**
+ * Lists what a Liga source offers. The listing runs on the ingestion runner (the
+ * only place that reaches Flare and the mounted volume) as an automation workflow,
+ * which is always deleted afterwards.
+ */
+export const browseLigaSource = async (
+  params: LigaBrowseParams,
+  signal: AbortSignal
+): Promise<LigaSourceBrowseResponse> => {
+  const workflow = await addWorkflow(browseWorkflow(params), signal);
+  try {
+    await triggerWorkflowById(workflow.id, signal);
+    const completed = await waitForCompletion(
+      workflow.id,
+      signal,
+      Date.now() + LIGA_BROWSE_TIMEOUT_MS
+    );
+
+    return (completed.response ?? { items: [] }) as LigaSourceBrowseResponse;
+  } finally {
+    await deleteWorkflowById(workflow.id, true);
+  }
+};

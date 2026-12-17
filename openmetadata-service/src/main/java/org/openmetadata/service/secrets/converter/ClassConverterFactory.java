@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import lombok.Getter;
 import org.openmetadata.schema.auth.SSOAuthMechanism;
+import org.openmetadata.schema.entity.automations.LigaSourceBrowseRequest;
 import org.openmetadata.schema.entity.automations.TestServiceConnectionRequest;
 import org.openmetadata.schema.entity.automations.TestSparkEngineConnectionRequest;
 import org.openmetadata.schema.entity.automations.Workflow;
@@ -110,6 +111,8 @@ import org.openmetadata.schema.services.connections.pipeline.AirflowRestApiConne
 import org.openmetadata.schema.services.connections.pipeline.DatabricksPipelineConnection;
 import org.openmetadata.schema.services.connections.pipeline.FivetranConnection;
 import org.openmetadata.schema.services.connections.pipeline.FlinkConnection;
+import org.openmetadata.schema.services.connections.pipeline.LigaBSLConnection;
+import org.openmetadata.schema.services.connections.pipeline.LigaDIConnection;
 import org.openmetadata.schema.services.connections.pipeline.MatillionConnection;
 import org.openmetadata.schema.services.connections.pipeline.MulesoftConnection;
 import org.openmetadata.schema.services.connections.pipeline.NifiConnection;
@@ -118,6 +121,9 @@ import org.openmetadata.schema.services.connections.pipeline.PrefectConnection;
 import org.openmetadata.schema.services.connections.pipeline.SSISConnection;
 import org.openmetadata.schema.services.connections.pipeline.TableauPipelineConnection;
 import org.openmetadata.schema.services.connections.pipeline.WherescapeConnection;
+import org.openmetadata.schema.services.connections.pipeline.liga.BslApiSource;
+import org.openmetadata.schema.services.connections.pipeline.liga.FlareSource;
+import org.openmetadata.schema.services.connections.pipeline.liga.VolumeSource;
 import org.openmetadata.schema.services.connections.pipeline.matillion.MatillionETLAuth;
 import org.openmetadata.schema.services.connections.pipeline.openlineage.KafkaBrokerConfig;
 import org.openmetadata.schema.services.connections.search.ElasticSearchConnection;
@@ -273,6 +279,16 @@ public final class ClassConverterFactory {
                               .class,
                           S3Config.class)))),
           Map.entry(
+              LigaBSLConnection.class,
+              new NestedConfigClassConverter(
+                  LigaBSLConnection.class,
+                  Map.of("dslSource", List.of(VolumeSource.class, BslApiSource.class)))),
+          Map.entry(
+              LigaDIConnection.class,
+              new NestedConfigClassConverter(
+                  LigaDIConnection.class,
+                  Map.of("dslSource", List.of(FlareSource.class, VolumeSource.class)))),
+          Map.entry(
               QlikCertificateValues.class,
               new NestedConfigClassConverter(
                   QlikCertificateValues.class,
@@ -385,6 +401,8 @@ public final class ClassConverterFactory {
                 Map.entry(ThoughtSpotConnection.class, new ThoughtSpotConnectionClassConverter()),
                 Map.entry(MulesoftConnection.class, new MulesoftConnectionClassConverter()),
                 Map.entry(SalesforceConnection.class, new SalesforceConnectorClassConverter()),
+                Map.entry(
+                    LigaSourceBrowseRequest.class, new LigaSourceBrowseRequestClassConverter()),
                 Map.entry(
                     TestServiceConnectionRequest.class,
                     new TestServiceConnectionRequestClassConverter()),

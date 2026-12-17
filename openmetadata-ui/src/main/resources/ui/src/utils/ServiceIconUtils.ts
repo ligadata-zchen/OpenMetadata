@@ -93,6 +93,8 @@ import dagster from '../assets/img/service-icon-dagster.webp';
 import dbt from '../assets/img/service-icon-dbt.webp';
 import fivetran from '../assets/img/service-icon-fivetran.webp';
 import flink from '../assets/img/service-icon-flink.webp';
+import ligaBsl from '../assets/img/service-icon-liga-bsl.svg';
+import ligaDi from '../assets/img/service-icon-liga-di.svg';
 import nifi from '../assets/img/service-icon-nifi.webp';
 import openlineage from '../assets/img/service-icon-openlineage.svg';
 import prefect from '../assets/img/service-icon-prefect.svg';
@@ -241,6 +243,8 @@ const SERVICE_ICON_LOADERS: Record<string, string> = {
   gluepipeline: glue,
   custompipeline: pipelinedefault,
   tableaupipeline: tableau,
+  ligadi: ligaDi,
+  ligabsl: ligaBsl,
 
   // ML Model services
   mlflow: mlflow,

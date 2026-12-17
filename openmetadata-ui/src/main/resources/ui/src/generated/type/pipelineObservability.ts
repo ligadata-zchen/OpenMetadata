@@ -131,6 +131,8 @@ export enum PipelineServiceType {
     GluePipeline = "GluePipeline",
     KafkaConnect = "KafkaConnect",
     KinesisFirehose = "KinesisFirehose",
+    LigaBSL = "LigaBSL",
+    LigaDI = "LigaDI",
     Matillion = "Matillion",
     MicrosoftFabricPipeline = "MicrosoftFabricPipeline",
     Mulesoft = "Mulesoft",

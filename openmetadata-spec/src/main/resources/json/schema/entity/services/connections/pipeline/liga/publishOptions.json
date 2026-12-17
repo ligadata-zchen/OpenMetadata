@@ -1,0 +1,66 @@
+{
+  "$id": "https://open-metadata.org/schema/entity/services/connections/pipeline/liga/publishOptions.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Publish Options",
+  "description": "Where and how the objects found in the DSL are published.",
+  "javaType": "org.openmetadata.schema.services.connections.pipeline.liga.PublishOptions",
+  "type": "object",
+  "properties": {
+    "databaseServiceName": {
+      "title": "Database Service",
+      "description": "Database service for Hive destinations and jdbc / kafka origins. Created as CustomDatabase when it does not exist.",
+      "type": "string"
+    },
+    "storageServiceName": {
+      "title": "Storage Service",
+      "description": "Storage service for landing-zone origins and file destinations. Created as CustomStorage when it does not exist.",
+      "type": "string"
+    },
+    "databaseName": {
+      "title": "Database Name",
+      "description": "Database the DSL tables are published in.",
+      "type": "string",
+      "default": "dsl"
+    },
+    "defaultSchemaName": {
+      "title": "Default Schema Name",
+      "description": "Schema used when a destination does not name a <schema>.<table>.",
+      "type": "string",
+      "default": "dsl"
+    },
+    "updateExistingColumns": {
+      "title": "Update Columns Of Entities Not Created By Liga",
+      "description": "Off: tables and containers owned by another connector only get the locationId and lineage.",
+      "type": "boolean",
+      "default": false
+    },
+    "locationIdOverwrite": {
+      "title": "Overwrite locationId",
+      "description": "Off: an existing, different locationId is kept and reported.",
+      "type": "boolean",
+      "default": false
+    },
+    "includeStages": {
+      "title": "Include Stages",
+      "description": "Publish the per-stage tables and hops as well.",
+      "type": "boolean",
+      "default": false
+    },
+    "columnLineage": {
+      "title": "Column Lineage",
+      "description": "Publish column level lineage. Off publishes table level lineage only.",
+      "type": "boolean",
+      "default": true
+    },
+    "envVarOverrides": {
+      "title": "Environment Variable Overrides",
+      "description": "${VAR} values that take precedence over Flare masterEnv and the env vars file.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "required": ["databaseServiceName", "storageServiceName"],
+  "additionalProperties": false
+}

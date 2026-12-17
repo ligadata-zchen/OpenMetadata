@@ -1,0 +1,51 @@
+{
+  "$id": "https://open-metadata.org/schema/entity/services/connections/pipeline/liga/volumeSource.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mounted Volume",
+  "description": "Read DSL files from a volume mounted at the same path on every ingestion runner.",
+  "javaType": "org.openmetadata.schema.services.connections.pipeline.liga.VolumeSource",
+  "type": "object",
+  "definitions": {
+    "volumeSourceType": {
+      "description": "Mounted volume source type.",
+      "type": "string",
+      "enum": ["Volume"],
+      "default": "Volume"
+    }
+  },
+  "properties": {
+    "sourceType": {
+      "title": "Source Type",
+      "$ref": "#/definitions/volumeSourceType",
+      "default": "Volume"
+    },
+    "rootPath": {
+      "title": "Root Path",
+      "description": "Directory of the mounted volume on the ingestion runner. Browsing and reading never leave it.",
+      "type": "string"
+    },
+    "selections": {
+      "title": "Selected Files / Folders",
+      "description": "Paths relative to Root Path. Liga-DI: DSL files or folders; Liga-BSL: module subfolders. Empty selects everything under Root Path.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "filePattern": {
+      "title": "File Pattern",
+      "description": "Glob of the DSL files to read.",
+      "type": "string",
+      "default": "*.dsl"
+    },
+    "envVarsFile": {
+      "title": "Env Vars File",
+      "description": "envVars.json (EnvKV) with the ${VAR} values, relative to Root Path or absolute. A directory merges every JSON file in it.",
+      "type": "string",
+      "default": "envVars"
+    }
+  },
+  "required": ["sourceType", "rootPath"],
+  "additionalProperties": false
+}

@@ -1,0 +1,33 @@
+source:
+  type: ligabsl
+  serviceName: liga_bsl_prod
+  serviceConnection:
+    config:
+      type: LigaBSL
+      dslSource:
+        sourceType: Volume
+        # mounted read-only at the same path on every ingestion runner
+        rootPath: /opt/liga/bsl
+        selections: [voice, sms]   # module subfolders; empty: every module
+        envVarsFile: envVars
+      moduleMode: perModule
+      includeDslObjects: true
+      publish:
+        databaseServiceName: ldprod_hadoop_hdfs
+        storageServiceName: Flare4_LZ
+        databaseName: bsl
+  sourceConfig:
+    config:
+      type: PipelineMetadata
+      markDeletedPipelines: true
+      includeLineage: true
+sink:
+  type: metadata-rest
+  config: { }
+workflowConfig:
+#  loggerLevel: INFO # DEBUG, INFO, WARN or ERROR
+  openMetadataServerConfig:
+    hostPort: http://localhost:8585/api
+    authProvider: openmetadata
+    securityConfig:
+      jwtToken: "<ingestion-bot JWT>"

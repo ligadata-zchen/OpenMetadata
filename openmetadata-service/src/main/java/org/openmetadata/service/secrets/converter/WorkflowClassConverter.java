@@ -15,6 +15,7 @@ package org.openmetadata.service.secrets.converter;
 
 import java.util.List;
 import java.util.Optional;
+import org.openmetadata.schema.entity.automations.LigaSourceBrowseRequest;
 import org.openmetadata.schema.entity.automations.QueryRunnerRequest;
 import org.openmetadata.schema.entity.automations.TestServiceConnectionRequest;
 import org.openmetadata.schema.entity.automations.TestSparkEngineConnectionRequest;
@@ -32,7 +33,8 @@ public class WorkflowClassConverter extends ClassConverter {
           TestServiceConnectionRequest.class,
           ReverseIngestionPipeline.class,
           QueryRunnerRequest.class,
-          TestSparkEngineConnectionRequest.class);
+          TestSparkEngineConnectionRequest.class,
+          LigaSourceBrowseRequest.class);
 
   public WorkflowClassConverter() {
     super(Workflow.class);
@@ -76,6 +78,7 @@ public class WorkflowClassConverter extends ClassConverter {
                   case REVERSE_INGESTION -> ReverseIngestionPipeline.class;
                   case QUERY_RUNNER -> QueryRunnerRequest.class;
                   case TEST_SPARK_ENGINE_CONNECTION -> TestSparkEngineConnectionRequest.class;
+                  case LIGA_SOURCE_BROWSE -> LigaSourceBrowseRequest.class;
                 });
   }
 }

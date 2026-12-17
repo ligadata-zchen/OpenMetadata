@@ -17,7 +17,8 @@
         "TEST_CONNECTION",
         "REVERSE_INGESTION",
         "QUERY_RUNNER",
-        "TEST_SPARK_ENGINE_CONNECTION"
+        "TEST_SPARK_ENGINE_CONNECTION",
+        "LIGA_SOURCE_BROWSE"
       ]
     },
     "workflowStatus": {
@@ -76,6 +77,9 @@
         },
         {
           "$ref": "testSparkEngineConnection.json"
+        },
+        {
+          "$ref": "ligaSourceBrowseRequest.json"
         }
       ]
     },
@@ -90,6 +94,9 @@
         },
         {
           "$ref": "response/queryRunnerResponse.json"
+        },
+        {
+          "$ref": "response/ligaSourceBrowseResponse.json"
         }
       ]
     },
