@@ -186,6 +186,12 @@ RUN wget -q https://repo1.maven.org/maven2/org/antlr/antlr4/4.9.2/antlr4-4.9.2-c
     -o /home/airflow/ingestion/src/metadata/generated/antlr \
     /home/airflow/openmetadata-spec/src/main/antlr4/org/openmetadata/schema/*.g4 \
   && touch /home/airflow/ingestion/src/metadata/generated/antlr/__init__.py \
+  && for grammar in didsl bsl; do \
+       liga=/home/airflow/openmetadata-spec/src/main/antlr4/com/ligadata/$grammar \
+       && java -jar /tmp/antlr.jar -Dlanguage=Python3 -visitor -no-listener -Xexact-output-dir \
+         -o /home/airflow/ingestion/src/metadata/generated/antlr/liga/$grammar -lib $liga $liga/DIDSL.g4 \
+       && touch /home/airflow/ingestion/src/metadata/generated/antlr/liga/$grammar/__init__.py; \
+     done \
   && rm -f /tmp/antlr.jar
 
 # Argument to provide for Ingestion Dependencies to install. Defaults to all
