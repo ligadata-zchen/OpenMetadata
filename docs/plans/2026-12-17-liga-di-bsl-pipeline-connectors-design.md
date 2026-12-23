@@ -33,7 +33,7 @@ ingestion sink. Entities that already exist are updated in place and versioned b
 | D10 | Copied POC Python files carry the **Collate Community License** header used throughout `ingestion/` (§10.3). |
 | D11 | Tables/containers that disappear from the DSL are **not** soft-deleted in this iteration (§9.7). |
 | D12 | DevOps / deployment mounts the DSL/BSL volume on every Airflow and K8s runner **at the same path** (§9.9). |
-| D13 | Flare `getMasterEnv` is the source of **names and values** of the `${VAR}` environment variables wherever the response carries them (§9.2). |
+| D13 | Flare `getMasterEnv` is the source of **names and values** of the `${VAR}` environment variables wherever the response carries them (§9.2). *As built (2026-12-23): on the Flare 4 build in use, `getMasterEnv` lists names only; values come from the portal environment's `parameters` (`/environments/getEnvironment/{id}`) — see §17.* |
 
 ## 3. Goals / non-goals
 
@@ -662,6 +662,7 @@ Where the build differs from the plan above, the code wins:
 | Separate class converters per Liga type | `NestedConfigClassConverter` entries for `dslSource`, plus `LigaSourceBrowseRequestClassConverter` | the registry already types `oneOf` properties |
 | Three RJSF widgets | one RJSF *field* `LigaSourcePicker` (`ui:field`, action in `ui:options`) that keeps the default input / chips and adds Browse | string arrays render through `CoreArrayField`, which ignores `ui:widget` |
 | Browse lifecycle in a hook | `rest/ligaSourceAPI.ts` (`browseLigaSource`): create → trigger → poll → always delete | layer rules: `*.utils.ts` stays pure, `utils/` may not import `components/` |
+| D13: env-var values from `getMasterEnv` | values from the portal environment's `parameters` (`/environments/getEnvironment/{id}`); masterEnv supplies the names, and its values win where present | this Flare build's `getMasterEnv` returns `envVariables` as bare names with no values (PR #3) |
 
 Behaviour worth knowing:
 
