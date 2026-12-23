@@ -5128,6 +5128,7 @@
     "drag-to-adjust-position": "גרור למעלה או למטה כדי להתאים את המיקום",
     "drop-csv-or-browse": "Drop your CSV here, or <0>{{text}}</0>",
     "dry-run-side-effects-warning": "לחלק מהשינויים יהיו השפעות לוואי. סקור את ההשפעה למטה לפני שתמשיך.",
+    "dsl-preview-truncated": "מוצגים רק {{count}} התווים הראשונים של ה-DSL.",
     "duration-in-iso-format": "משך זמן בפורמט ISO 8601 'PnYnMnDTnHnMnS'",
     "duration-left": "~נותרו {{duration}}",
     "duration-total": "{{duration}} בסך הכול",

@@ -65,7 +65,12 @@ describe('browseLigaSource', () => {
         request: {
           action: BrowseAction.ListFolder,
           connectionType: 'LigaBSL',
-          connection: { config: { type: 'LigaBSL' } },
+          connection: {
+            config: {
+              type: 'LigaBSL',
+              publish: { databaseServiceName: '', storageServiceName: '' },
+            },
+          },
           path: 'bsls',
           serviceName: 'bsl_prod',
         },
@@ -73,6 +78,48 @@ describe('browseLigaSource', () => {
       expect.any(AbortSignal)
     );
     expect(deleteWorkflowById).toHaveBeenCalledWith('wf-1', true);
+  });
+
+  it('sends a half-filled Flare form so environments can be listed before one is picked', async () => {
+    (getWorkflowById as jest.Mock).mockResolvedValue({
+      status: WorkflowStatus.Successful,
+      response: RESPONSE,
+    });
+
+    await browseLigaSource(
+      {
+        action: BrowseAction.ListEnvironments,
+        connectionType: 'LigaDI',
+        config: {
+          type: 'LigaDI',
+          dslSource: { sourceType: 'Flare', portalUrl: 'http://flare' },
+          publish: { databaseServiceName: 'liga_db' },
+        },
+      },
+      new AbortController().signal
+    );
+
+    expect(addWorkflow).toHaveBeenCalledWith(
+      expect.objectContaining({
+        request: expect.objectContaining({
+          connection: {
+            config: {
+              type: 'LigaDI',
+              dslSource: {
+                sourceType: 'Flare',
+                portalUrl: 'http://flare',
+                environment: '',
+              },
+              publish: {
+                databaseServiceName: 'liga_db',
+                storageServiceName: '',
+              },
+            },
+          },
+        }),
+      }),
+      expect.any(AbortSignal)
+    );
   });
 
   it('polls until the runner completes the workflow', async () => {

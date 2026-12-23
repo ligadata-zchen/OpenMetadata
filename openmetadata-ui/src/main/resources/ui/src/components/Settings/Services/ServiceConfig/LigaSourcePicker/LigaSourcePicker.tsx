@@ -30,11 +30,13 @@ import {
 } from '../../../../../generated/entity/automations/response/ligaSourceBrowseResponse';
 import { browseLigaSource } from '../../../../../rest/ligaSourceAPI';
 import { showErrorToast } from '../../../../../utils/ToastUtils';
+import LigaDslPreviewDialog from './LigaDslPreviewDialog';
 import {
   LigaSourceContext,
   LigaSourcePickerOptions,
 } from './LigaSourcePicker.types';
 import {
+  isPreviewable,
   parentPath,
   selectedValues,
   withSelection,
@@ -45,6 +47,7 @@ interface LigaSourceItemProps {
   isSelected: boolean;
   isDisabled: boolean;
   onOpen: (path: string) => void;
+  onPreview: (item: BrowseItem) => void;
   onSelect: (item: BrowseItem) => void;
 }
 
@@ -53,6 +56,7 @@ const LigaSourceItem = ({
   isSelected,
   isDisabled,
   onOpen,
+  onPreview,
   onSelect,
 }: LigaSourceItemProps) => {
   const { t } = useTranslation();
@@ -83,6 +87,16 @@ const LigaSourceItem = ({
               {t('label.open')}
             </Button>
           )}
+          {isPreviewable(item) && (
+            <Button
+              color="tertiary"
+              data-testid={`liga-source-preview-${item.id}`}
+              isDisabled={isDisabled}
+              size="sm"
+              onPress={() => onPreview(item)}>
+              {t('label.preview')}
+            </Button>
+          )}
           <Button
             color="secondary"
             data-testid={`liga-source-select-${item.id}`}
@@ -102,6 +116,7 @@ interface LigaSourceResultsProps {
   selected: Set<string>;
   isDisabled: boolean;
   onOpen: (path: string) => void;
+  onPreview: (item: BrowseItem) => void;
   onSelect: (item: BrowseItem) => void;
 }
 
@@ -110,6 +125,7 @@ const LigaSourceResults = ({
   selected,
   isDisabled,
   onOpen,
+  onPreview,
   onSelect,
 }: LigaSourceResultsProps) => {
   const { t } = useTranslation();
@@ -133,6 +149,7 @@ const LigaSourceResults = ({
             item={item}
             key={item.id}
             onOpen={onOpen}
+            onPreview={onPreview}
             onSelect={onSelect}
           />
         ))
@@ -191,7 +208,8 @@ const LigaSourceToolbar = ({
 /**
  * RJSF field for the Liga-DI / Liga-BSL source: the usual input (or chips, for a
  * list) plus a Browse action listing what the ingestion runner sees - Flare
- * environments, deployed pipelines, or the folders of the mounted volume.
+ * environments, deployed pipelines, or the folders of the mounted volume - and a
+ * Preview of one DSL file or deployed pipeline.
  */
 const LigaSourcePicker = (props: FieldProps) => {
   const { disabled, formData, onChange, readonly, registry, schema, uiSchema } =
@@ -205,9 +223,18 @@ const LigaSourcePicker = (props: FieldProps) => {
   const [path, setPath] = useState('');
   const [listing, setListing] = useState<LigaSourceBrowseResponse>();
   const [isLoading, setIsLoading] = useState(false);
+  const [previewItem, setPreviewItem] = useState<BrowseItem>();
+  const [preview, setPreview] = useState<LigaSourceBrowseResponse>();
   const abortRef = useRef<AbortController>();
+  const previewAbortRef = useRef<AbortController>();
 
-  useEffect(() => () => abortRef.current?.abort(), []);
+  useEffect(
+    () => () => {
+      abortRef.current?.abort();
+      previewAbortRef.current?.abort();
+    },
+    []
+  );
 
   const selected = useMemo(
     () => selectedValues(formData, isMultiple),
@@ -239,6 +266,41 @@ const LigaSourcePicker = (props: FieldProps) => {
     [action, context]
   );
 
+  const handlePreview = useCallback(
+    async (item: BrowseItem) => {
+      if (!context) {
+        return;
+      }
+      previewAbortRef.current?.abort();
+      const controller = new AbortController();
+      previewAbortRef.current = controller;
+      setPreviewItem(item);
+      setPreview(undefined);
+      try {
+        setPreview(
+          await browseLigaSource(
+            {
+              ...context,
+              action: BrowseAction.Preview,
+              path: item.path ?? item.id,
+            },
+            controller.signal
+          )
+        );
+      } catch (error) {
+        showErrorToast(error as AxiosError);
+        setPreviewItem(undefined);
+      }
+    },
+    [context]
+  );
+
+  const closePreview = useCallback(() => {
+    previewAbortRef.current?.abort();
+    setPreviewItem(undefined);
+    setPreview(undefined);
+  }, []);
+
   const handleSelect = useCallback(
     (item: BrowseItem) =>
       onChange(withSelection(formData, isMultiple, item.id)),
@@ -268,7 +330,15 @@ const LigaSourcePicker = (props: FieldProps) => {
           listing={listing}
           selected={selected}
           onOpen={load}
+          onPreview={handlePreview}
           onSelect={handleSelect}
+        />
+      )}
+      {previewItem && (
+        <LigaDslPreviewDialog
+          name={previewItem.name}
+          preview={preview}
+          onClose={closePreview}
         />
       )}
     </Box>

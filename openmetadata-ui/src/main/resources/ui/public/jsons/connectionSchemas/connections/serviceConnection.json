@@ -35005,6 +35005,588 @@
                     "hostPort",
                     "authType"
                   ]
+                },
+                {
+                  "title": "LigaDIConnection",
+                  "description": "Liga-DI connection: DI DSL pipelines deployed on Flare 4.",
+                  "type": "object",
+                  "javaType": "org.openmetadata.schema.services.connections.pipeline.LigaDIConnection",
+                  "definitions": {
+                    "ligaDIType": {
+                      "description": "Service type.",
+                      "type": "string",
+                      "enum": [
+                        "LigaDI"
+                      ],
+                      "default": "LigaDI"
+                    }
+                  },
+                  "properties": {
+                    "type": {
+                      "title": "Service Type",
+                      "description": "Service Type",
+                      "default": "LigaDI",
+                      "type": "string",
+                      "enum": [
+                        "LigaDI"
+                      ]
+                    },
+                    "dslSource": {
+                      "title": "DSL Source",
+                      "description": "Where the DI DSL is read from: the Flare 4 API (default) or a mounted volume.",
+                      "oneOf": [
+                        {
+                          "title": "Flare 4 API",
+                          "description": "Read the deployed DI DSL pipelines of one Flare 4 environment through the Flare portal and DIEnvService APIs.",
+                          "javaType": "org.openmetadata.schema.services.connections.pipeline.liga.FlareSource",
+                          "type": "object",
+                          "definitions": {
+                            "flareSourceType": {
+                              "description": "Flare 4 API source type.",
+                              "type": "string",
+                              "enum": [
+                                "Flare"
+                              ],
+                              "default": "Flare"
+                            }
+                          },
+                          "properties": {
+                            "sourceType": {
+                              "title": "Source Type",
+                              "default": "Flare",
+                              "description": "Flare 4 API source type.",
+                              "type": "string",
+                              "enum": [
+                                "Flare"
+                              ]
+                            },
+                            "portalUrl": {
+                              "title": "Flare Portal URL",
+                              "description": "Flare UI portal base URL used for login, environments and getDeployedDSL, e.g. http://host:8686/dataflare.",
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            "diBaseUrl": {
+                              "title": "DI Base URL",
+                              "description": "DIEnvService base URL. The service of an environment is <DI Base URL>/env-<x>/DIEnvService for namespace flare4-<x>.",
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            "diUrlMap": {
+                              "title": "DI URL Overrides",
+                              "description": "DIEnvService URL per environment name or id, used before the derived URL.",
+                              "type": "object",
+                              "additionalProperties": {
+                                "type": "string"
+                              }
+                            },
+                            "username": {
+                              "title": "Username",
+                              "description": "Flare portal user.",
+                              "type": "string"
+                            },
+                            "password": {
+                              "title": "Password",
+                              "description": "Flare portal password.",
+                              "type": "string",
+                              "format": "password"
+                            },
+                            "token": {
+                              "title": "Portal Token",
+                              "description": "Flare portal token used instead of logging in. When username and password are also set, a rejected token triggers a login.",
+                              "type": "string",
+                              "format": "password"
+                            },
+                            "diAuthHeader": {
+                              "title": "DI Authorization Header",
+                              "description": "Authorization header for DIEnvService, e.g. 'Basic ...'. Empty reuses the portal bearer token.",
+                              "type": "string",
+                              "format": "password"
+                            },
+                            "environment": {
+                              "title": "Environment",
+                              "description": "Id of the Flare environment (stage, prod, ...) to ingest.",
+                              "type": "string"
+                            },
+                            "environmentName": {
+                              "title": "Environment Name",
+                              "description": "Name of the selected Flare environment.",
+                              "type": "string"
+                            },
+                            "pipelines": {
+                              "title": "Pipelines",
+                              "description": "Deployed pipeline names to ingest. Empty ingests every deployed pipeline of the environment.",
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "uniqueItems": true
+                            },
+                            "timeout": {
+                              "title": "Timeout",
+                              "description": "HTTP timeout in seconds.",
+                              "type": "integer",
+                              "default": 60
+                            },
+                            "verifySSL": {
+                              "title": "Verify SSL",
+                              "description": "Verify the TLS certificates of the Flare endpoints.",
+                              "type": "boolean",
+                              "default": true
+                            }
+                          },
+                          "required": [
+                            "sourceType",
+                            "portalUrl",
+                            "environment"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "title": "Mounted Volume",
+                          "description": "Read DSL files from a volume mounted at the same path on every ingestion runner.",
+                          "javaType": "org.openmetadata.schema.services.connections.pipeline.liga.VolumeSource",
+                          "type": "object",
+                          "definitions": {
+                            "volumeSourceType": {
+                              "description": "Mounted volume source type.",
+                              "type": "string",
+                              "enum": [
+                                "Volume"
+                              ],
+                              "default": "Volume"
+                            }
+                          },
+                          "properties": {
+                            "sourceType": {
+                              "title": "Source Type",
+                              "default": "Volume",
+                              "description": "Mounted volume source type.",
+                              "type": "string",
+                              "enum": [
+                                "Volume"
+                              ]
+                            },
+                            "rootPath": {
+                              "title": "Root Path",
+                              "description": "Directory of the mounted volume on the ingestion runner. Browsing and reading never leave it.",
+                              "type": "string"
+                            },
+                            "selections": {
+                              "title": "Selected Files / Folders",
+                              "description": "Paths relative to Root Path. Liga-DI: DSL files or folders; Liga-BSL: module subfolders. Empty selects everything under Root Path.",
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "uniqueItems": true
+                            },
+                            "filePattern": {
+                              "title": "File Pattern",
+                              "description": "Glob of the DSL files to read.",
+                              "type": "string",
+                              "default": "*.dsl"
+                            },
+                            "envVarsFile": {
+                              "title": "Env Vars File",
+                              "description": "envVars.json (EnvKV) with the ${VAR} values, relative to Root Path or absolute. A directory merges every JSON file in it.",
+                              "type": "string",
+                              "default": "envVars"
+                            }
+                          },
+                          "required": [
+                            "sourceType",
+                            "rootPath"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "publish": {
+                      "title": "Publish Options",
+                      "description": "Where and how the objects found in the DSL are published.",
+                      "javaType": "org.openmetadata.schema.services.connections.pipeline.liga.PublishOptions",
+                      "type": "object",
+                      "properties": {
+                        "databaseServiceName": {
+                          "title": "Database Service",
+                          "description": "Database service for Hive destinations and jdbc / kafka origins. Created as CustomDatabase when it does not exist.",
+                          "type": "string"
+                        },
+                        "storageServiceName": {
+                          "title": "Storage Service",
+                          "description": "Storage service for landing-zone origins and file destinations. Created as CustomStorage when it does not exist.",
+                          "type": "string"
+                        },
+                        "databaseName": {
+                          "title": "Database Name",
+                          "description": "Database the DSL tables are published in.",
+                          "type": "string",
+                          "default": "dsl"
+                        },
+                        "defaultSchemaName": {
+                          "title": "Default Schema Name",
+                          "description": "Schema used when a destination does not name a <schema>.<table>.",
+                          "type": "string",
+                          "default": "dsl"
+                        },
+                        "updateExistingColumns": {
+                          "title": "Update Columns Of Entities Not Created By Liga",
+                          "description": "Off: tables and containers owned by another connector only get the locationId and lineage.",
+                          "type": "boolean",
+                          "default": false
+                        },
+                        "locationIdOverwrite": {
+                          "title": "Overwrite locationId",
+                          "description": "Off: an existing, different locationId is kept and reported.",
+                          "type": "boolean",
+                          "default": false
+                        },
+                        "includeStages": {
+                          "title": "Include Stages",
+                          "description": "Publish the per-stage tables and hops as well.",
+                          "type": "boolean",
+                          "default": false
+                        },
+                        "columnLineage": {
+                          "title": "Column Lineage",
+                          "description": "Publish column level lineage. Off publishes table level lineage only.",
+                          "type": "boolean",
+                          "default": true
+                        },
+                        "envVarOverrides": {
+                          "title": "Environment Variable Overrides",
+                          "description": "${VAR} values that take precedence over Flare masterEnv and the env vars file.",
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "databaseServiceName",
+                        "storageServiceName"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "includeDslObjects": {
+                      "title": "Include DSL Objects",
+                      "description": "Publish DSL schemas, caches, entities and segments as tables as well.",
+                      "type": "boolean",
+                      "default": false
+                    },
+                    "pipelineFilterPattern": {
+                      "description": "Regex to only include/exclude pipelines that matches the pattern.",
+                      "title": "Default Pipeline Filter Pattern",
+                      "type": "object",
+                      "javaType": "org.openmetadata.schema.metadataIngestion.FilterPattern",
+                      "properties": {
+                        "includes": {
+                          "description": "List of strings/regex patterns to match and include only database entities that match.",
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "excludes": {
+                          "description": "List of strings/regex patterns to match and exclude only database entities that match.",
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "supportsMetadataExtraction": {
+                      "description": "Supports Metadata Extraction.",
+                      "type": "boolean",
+                      "default": true,
+                      "title": "Supports Metadata Extraction"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "dslSource",
+                    "publish"
+                  ]
+                },
+                {
+                  "title": "LigaBSLConnection",
+                  "description": "Liga-BSL connection: BSL modules, one subfolder of DSL files per module.",
+                  "type": "object",
+                  "javaType": "org.openmetadata.schema.services.connections.pipeline.LigaBSLConnection",
+                  "definitions": {
+                    "ligaBSLType": {
+                      "description": "Service type.",
+                      "type": "string",
+                      "enum": [
+                        "LigaBSL"
+                      ],
+                      "default": "LigaBSL"
+                    },
+                    "moduleMode": {
+                      "description": "How the selected BSL folders are analysed.",
+                      "type": "string",
+                      "enum": [
+                        "perModule",
+                        "singleUnit"
+                      ],
+                      "default": "perModule"
+                    }
+                  },
+                  "properties": {
+                    "type": {
+                      "title": "Service Type",
+                      "description": "Service Type",
+                      "default": "LigaBSL",
+                      "type": "string",
+                      "enum": [
+                        "LigaBSL"
+                      ]
+                    },
+                    "dslSource": {
+                      "title": "BSL Source",
+                      "description": "Where the BSL is read from: a mounted volume (default) or the BSL API once it is available.",
+                      "oneOf": [
+                        {
+                          "title": "Mounted Volume",
+                          "description": "Read DSL files from a volume mounted at the same path on every ingestion runner.",
+                          "javaType": "org.openmetadata.schema.services.connections.pipeline.liga.VolumeSource",
+                          "type": "object",
+                          "definitions": {
+                            "volumeSourceType": {
+                              "description": "Mounted volume source type.",
+                              "type": "string",
+                              "enum": [
+                                "Volume"
+                              ],
+                              "default": "Volume"
+                            }
+                          },
+                          "properties": {
+                            "sourceType": {
+                              "title": "Source Type",
+                              "default": "Volume",
+                              "description": "Mounted volume source type.",
+                              "type": "string",
+                              "enum": [
+                                "Volume"
+                              ]
+                            },
+                            "rootPath": {
+                              "title": "Root Path",
+                              "description": "Directory of the mounted volume on the ingestion runner. Browsing and reading never leave it.",
+                              "type": "string"
+                            },
+                            "selections": {
+                              "title": "Selected Files / Folders",
+                              "description": "Paths relative to Root Path. Liga-DI: DSL files or folders; Liga-BSL: module subfolders. Empty selects everything under Root Path.",
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "uniqueItems": true
+                            },
+                            "filePattern": {
+                              "title": "File Pattern",
+                              "description": "Glob of the DSL files to read.",
+                              "type": "string",
+                              "default": "*.dsl"
+                            },
+                            "envVarsFile": {
+                              "title": "Env Vars File",
+                              "description": "envVars.json (EnvKV) with the ${VAR} values, relative to Root Path or absolute. A directory merges every JSON file in it.",
+                              "type": "string",
+                              "default": "envVars"
+                            }
+                          },
+                          "required": [
+                            "sourceType",
+                            "rootPath"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "title": "BSL API",
+                          "description": "Read BSL modules from the BSL online API. Reserved: the API is not available yet.",
+                          "javaType": "org.openmetadata.schema.services.connections.pipeline.liga.BslApiSource",
+                          "type": "object",
+                          "definitions": {
+                            "bslApiSourceType": {
+                              "description": "BSL API source type.",
+                              "type": "string",
+                              "enum": [
+                                "BslApi"
+                              ],
+                              "default": "BslApi"
+                            }
+                          },
+                          "properties": {
+                            "sourceType": {
+                              "title": "Source Type",
+                              "default": "BslApi",
+                              "description": "BSL API source type.",
+                              "type": "string",
+                              "enum": [
+                                "BslApi"
+                              ]
+                            },
+                            "hostPort": {
+                              "title": "Host and Port",
+                              "description": "BSL API base URL.",
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            "token": {
+                              "title": "Token",
+                              "description": "BSL API token.",
+                              "type": "string",
+                              "format": "password"
+                            },
+                            "environment": {
+                              "title": "Environment",
+                              "description": "BSL environment to ingest.",
+                              "type": "string"
+                            },
+                            "modules": {
+                              "title": "Modules",
+                              "description": "BSL modules to ingest. Empty ingests every module.",
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "uniqueItems": true
+                            }
+                          },
+                          "required": [
+                            "sourceType",
+                            "hostPort"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "publish": {
+                      "title": "Publish Options",
+                      "description": "Where and how the objects found in the DSL are published.",
+                      "javaType": "org.openmetadata.schema.services.connections.pipeline.liga.PublishOptions",
+                      "type": "object",
+                      "properties": {
+                        "databaseServiceName": {
+                          "title": "Database Service",
+                          "description": "Database service for Hive destinations and jdbc / kafka origins. Created as CustomDatabase when it does not exist.",
+                          "type": "string"
+                        },
+                        "storageServiceName": {
+                          "title": "Storage Service",
+                          "description": "Storage service for landing-zone origins and file destinations. Created as CustomStorage when it does not exist.",
+                          "type": "string"
+                        },
+                        "databaseName": {
+                          "title": "Database Name",
+                          "description": "Database the DSL tables are published in.",
+                          "type": "string",
+                          "default": "dsl"
+                        },
+                        "defaultSchemaName": {
+                          "title": "Default Schema Name",
+                          "description": "Schema used when a destination does not name a <schema>.<table>.",
+                          "type": "string",
+                          "default": "dsl"
+                        },
+                        "updateExistingColumns": {
+                          "title": "Update Columns Of Entities Not Created By Liga",
+                          "description": "Off: tables and containers owned by another connector only get the locationId and lineage.",
+                          "type": "boolean",
+                          "default": false
+                        },
+                        "locationIdOverwrite": {
+                          "title": "Overwrite locationId",
+                          "description": "Off: an existing, different locationId is kept and reported.",
+                          "type": "boolean",
+                          "default": false
+                        },
+                        "includeStages": {
+                          "title": "Include Stages",
+                          "description": "Publish the per-stage tables and hops as well.",
+                          "type": "boolean",
+                          "default": false
+                        },
+                        "columnLineage": {
+                          "title": "Column Lineage",
+                          "description": "Publish column level lineage. Off publishes table level lineage only.",
+                          "type": "boolean",
+                          "default": true
+                        },
+                        "envVarOverrides": {
+                          "title": "Environment Variable Overrides",
+                          "description": "${VAR} values that take precedence over Flare masterEnv and the env vars file.",
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "databaseServiceName",
+                        "storageServiceName"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "moduleMode": {
+                      "title": "Module Mode",
+                      "description": "perModule analyses every folder that holds DSL files on its own; singleUnit analyses all selected files together.",
+                      "default": "perModule",
+                      "type": "string",
+                      "enum": [
+                        "perModule",
+                        "singleUnit"
+                      ]
+                    },
+                    "includeDslObjects": {
+                      "title": "Include DSL Objects",
+                      "description": "Publish BSL schemas, caches, entities and segments as tables. BSL modules carry their lineage through these objects.",
+                      "type": "boolean",
+                      "default": true
+                    },
+                    "pipelineFilterPattern": {
+                      "description": "Regex to only include/exclude modules that matches the pattern.",
+                      "title": "Default Pipeline Filter Pattern",
+                      "type": "object",
+                      "javaType": "org.openmetadata.schema.metadataIngestion.FilterPattern",
+                      "properties": {
+                        "includes": {
+                          "description": "List of strings/regex patterns to match and include only database entities that match.",
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "excludes": {
+                          "description": "List of strings/regex patterns to match and exclude only database entities that match.",
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "supportsMetadataExtraction": {
+                      "description": "Supports Metadata Extraction.",
+                      "type": "boolean",
+                      "default": true,
+                      "title": "Supports Metadata Extraction"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "dslSource",
+                    "publish"
+                  ]
                 }
               ]
             }
@@ -73656,6 +74238,588 @@
                   "required": [
                     "hostPort",
                     "authType"
+                  ]
+                },
+                {
+                  "title": "LigaDIConnection",
+                  "description": "Liga-DI connection: DI DSL pipelines deployed on Flare 4.",
+                  "type": "object",
+                  "javaType": "org.openmetadata.schema.services.connections.pipeline.LigaDIConnection",
+                  "definitions": {
+                    "ligaDIType": {
+                      "description": "Service type.",
+                      "type": "string",
+                      "enum": [
+                        "LigaDI"
+                      ],
+                      "default": "LigaDI"
+                    }
+                  },
+                  "properties": {
+                    "type": {
+                      "title": "Service Type",
+                      "description": "Service Type",
+                      "default": "LigaDI",
+                      "type": "string",
+                      "enum": [
+                        "LigaDI"
+                      ]
+                    },
+                    "dslSource": {
+                      "title": "DSL Source",
+                      "description": "Where the DI DSL is read from: the Flare 4 API (default) or a mounted volume.",
+                      "oneOf": [
+                        {
+                          "title": "Flare 4 API",
+                          "description": "Read the deployed DI DSL pipelines of one Flare 4 environment through the Flare portal and DIEnvService APIs.",
+                          "javaType": "org.openmetadata.schema.services.connections.pipeline.liga.FlareSource",
+                          "type": "object",
+                          "definitions": {
+                            "flareSourceType": {
+                              "description": "Flare 4 API source type.",
+                              "type": "string",
+                              "enum": [
+                                "Flare"
+                              ],
+                              "default": "Flare"
+                            }
+                          },
+                          "properties": {
+                            "sourceType": {
+                              "title": "Source Type",
+                              "default": "Flare",
+                              "description": "Flare 4 API source type.",
+                              "type": "string",
+                              "enum": [
+                                "Flare"
+                              ]
+                            },
+                            "portalUrl": {
+                              "title": "Flare Portal URL",
+                              "description": "Flare UI portal base URL used for login, environments and getDeployedDSL, e.g. http://host:8686/dataflare.",
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            "diBaseUrl": {
+                              "title": "DI Base URL",
+                              "description": "DIEnvService base URL. The service of an environment is <DI Base URL>/env-<x>/DIEnvService for namespace flare4-<x>.",
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            "diUrlMap": {
+                              "title": "DI URL Overrides",
+                              "description": "DIEnvService URL per environment name or id, used before the derived URL.",
+                              "type": "object",
+                              "additionalProperties": {
+                                "type": "string"
+                              }
+                            },
+                            "username": {
+                              "title": "Username",
+                              "description": "Flare portal user.",
+                              "type": "string"
+                            },
+                            "password": {
+                              "title": "Password",
+                              "description": "Flare portal password.",
+                              "type": "string",
+                              "format": "password"
+                            },
+                            "token": {
+                              "title": "Portal Token",
+                              "description": "Flare portal token used instead of logging in. When username and password are also set, a rejected token triggers a login.",
+                              "type": "string",
+                              "format": "password"
+                            },
+                            "diAuthHeader": {
+                              "title": "DI Authorization Header",
+                              "description": "Authorization header for DIEnvService, e.g. 'Basic ...'. Empty reuses the portal bearer token.",
+                              "type": "string",
+                              "format": "password"
+                            },
+                            "environment": {
+                              "title": "Environment",
+                              "description": "Id of the Flare environment (stage, prod, ...) to ingest.",
+                              "type": "string"
+                            },
+                            "environmentName": {
+                              "title": "Environment Name",
+                              "description": "Name of the selected Flare environment.",
+                              "type": "string"
+                            },
+                            "pipelines": {
+                              "title": "Pipelines",
+                              "description": "Deployed pipeline names to ingest. Empty ingests every deployed pipeline of the environment.",
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "uniqueItems": true
+                            },
+                            "timeout": {
+                              "title": "Timeout",
+                              "description": "HTTP timeout in seconds.",
+                              "type": "integer",
+                              "default": 60
+                            },
+                            "verifySSL": {
+                              "title": "Verify SSL",
+                              "description": "Verify the TLS certificates of the Flare endpoints.",
+                              "type": "boolean",
+                              "default": true
+                            }
+                          },
+                          "required": [
+                            "sourceType",
+                            "portalUrl",
+                            "environment"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "title": "Mounted Volume",
+                          "description": "Read DSL files from a volume mounted at the same path on every ingestion runner.",
+                          "javaType": "org.openmetadata.schema.services.connections.pipeline.liga.VolumeSource",
+                          "type": "object",
+                          "definitions": {
+                            "volumeSourceType": {
+                              "description": "Mounted volume source type.",
+                              "type": "string",
+                              "enum": [
+                                "Volume"
+                              ],
+                              "default": "Volume"
+                            }
+                          },
+                          "properties": {
+                            "sourceType": {
+                              "title": "Source Type",
+                              "default": "Volume",
+                              "description": "Mounted volume source type.",
+                              "type": "string",
+                              "enum": [
+                                "Volume"
+                              ]
+                            },
+                            "rootPath": {
+                              "title": "Root Path",
+                              "description": "Directory of the mounted volume on the ingestion runner. Browsing and reading never leave it.",
+                              "type": "string"
+                            },
+                            "selections": {
+                              "title": "Selected Files / Folders",
+                              "description": "Paths relative to Root Path. Liga-DI: DSL files or folders; Liga-BSL: module subfolders. Empty selects everything under Root Path.",
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "uniqueItems": true
+                            },
+                            "filePattern": {
+                              "title": "File Pattern",
+                              "description": "Glob of the DSL files to read.",
+                              "type": "string",
+                              "default": "*.dsl"
+                            },
+                            "envVarsFile": {
+                              "title": "Env Vars File",
+                              "description": "envVars.json (EnvKV) with the ${VAR} values, relative to Root Path or absolute. A directory merges every JSON file in it.",
+                              "type": "string",
+                              "default": "envVars"
+                            }
+                          },
+                          "required": [
+                            "sourceType",
+                            "rootPath"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "publish": {
+                      "title": "Publish Options",
+                      "description": "Where and how the objects found in the DSL are published.",
+                      "javaType": "org.openmetadata.schema.services.connections.pipeline.liga.PublishOptions",
+                      "type": "object",
+                      "properties": {
+                        "databaseServiceName": {
+                          "title": "Database Service",
+                          "description": "Database service for Hive destinations and jdbc / kafka origins. Created as CustomDatabase when it does not exist.",
+                          "type": "string"
+                        },
+                        "storageServiceName": {
+                          "title": "Storage Service",
+                          "description": "Storage service for landing-zone origins and file destinations. Created as CustomStorage when it does not exist.",
+                          "type": "string"
+                        },
+                        "databaseName": {
+                          "title": "Database Name",
+                          "description": "Database the DSL tables are published in.",
+                          "type": "string",
+                          "default": "dsl"
+                        },
+                        "defaultSchemaName": {
+                          "title": "Default Schema Name",
+                          "description": "Schema used when a destination does not name a <schema>.<table>.",
+                          "type": "string",
+                          "default": "dsl"
+                        },
+                        "updateExistingColumns": {
+                          "title": "Update Columns Of Entities Not Created By Liga",
+                          "description": "Off: tables and containers owned by another connector only get the locationId and lineage.",
+                          "type": "boolean",
+                          "default": false
+                        },
+                        "locationIdOverwrite": {
+                          "title": "Overwrite locationId",
+                          "description": "Off: an existing, different locationId is kept and reported.",
+                          "type": "boolean",
+                          "default": false
+                        },
+                        "includeStages": {
+                          "title": "Include Stages",
+                          "description": "Publish the per-stage tables and hops as well.",
+                          "type": "boolean",
+                          "default": false
+                        },
+                        "columnLineage": {
+                          "title": "Column Lineage",
+                          "description": "Publish column level lineage. Off publishes table level lineage only.",
+                          "type": "boolean",
+                          "default": true
+                        },
+                        "envVarOverrides": {
+                          "title": "Environment Variable Overrides",
+                          "description": "${VAR} values that take precedence over Flare masterEnv and the env vars file.",
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "databaseServiceName",
+                        "storageServiceName"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "includeDslObjects": {
+                      "title": "Include DSL Objects",
+                      "description": "Publish DSL schemas, caches, entities and segments as tables as well.",
+                      "type": "boolean",
+                      "default": false
+                    },
+                    "pipelineFilterPattern": {
+                      "description": "Regex to only include/exclude pipelines that matches the pattern.",
+                      "title": "Default Pipeline Filter Pattern",
+                      "type": "object",
+                      "javaType": "org.openmetadata.schema.metadataIngestion.FilterPattern",
+                      "properties": {
+                        "includes": {
+                          "description": "List of strings/regex patterns to match and include only database entities that match.",
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "excludes": {
+                          "description": "List of strings/regex patterns to match and exclude only database entities that match.",
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "supportsMetadataExtraction": {
+                      "description": "Supports Metadata Extraction.",
+                      "type": "boolean",
+                      "default": true,
+                      "title": "Supports Metadata Extraction"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "dslSource",
+                    "publish"
+                  ]
+                },
+                {
+                  "title": "LigaBSLConnection",
+                  "description": "Liga-BSL connection: BSL modules, one subfolder of DSL files per module.",
+                  "type": "object",
+                  "javaType": "org.openmetadata.schema.services.connections.pipeline.LigaBSLConnection",
+                  "definitions": {
+                    "ligaBSLType": {
+                      "description": "Service type.",
+                      "type": "string",
+                      "enum": [
+                        "LigaBSL"
+                      ],
+                      "default": "LigaBSL"
+                    },
+                    "moduleMode": {
+                      "description": "How the selected BSL folders are analysed.",
+                      "type": "string",
+                      "enum": [
+                        "perModule",
+                        "singleUnit"
+                      ],
+                      "default": "perModule"
+                    }
+                  },
+                  "properties": {
+                    "type": {
+                      "title": "Service Type",
+                      "description": "Service Type",
+                      "default": "LigaBSL",
+                      "type": "string",
+                      "enum": [
+                        "LigaBSL"
+                      ]
+                    },
+                    "dslSource": {
+                      "title": "BSL Source",
+                      "description": "Where the BSL is read from: a mounted volume (default) or the BSL API once it is available.",
+                      "oneOf": [
+                        {
+                          "title": "Mounted Volume",
+                          "description": "Read DSL files from a volume mounted at the same path on every ingestion runner.",
+                          "javaType": "org.openmetadata.schema.services.connections.pipeline.liga.VolumeSource",
+                          "type": "object",
+                          "definitions": {
+                            "volumeSourceType": {
+                              "description": "Mounted volume source type.",
+                              "type": "string",
+                              "enum": [
+                                "Volume"
+                              ],
+                              "default": "Volume"
+                            }
+                          },
+                          "properties": {
+                            "sourceType": {
+                              "title": "Source Type",
+                              "default": "Volume",
+                              "description": "Mounted volume source type.",
+                              "type": "string",
+                              "enum": [
+                                "Volume"
+                              ]
+                            },
+                            "rootPath": {
+                              "title": "Root Path",
+                              "description": "Directory of the mounted volume on the ingestion runner. Browsing and reading never leave it.",
+                              "type": "string"
+                            },
+                            "selections": {
+                              "title": "Selected Files / Folders",
+                              "description": "Paths relative to Root Path. Liga-DI: DSL files or folders; Liga-BSL: module subfolders. Empty selects everything under Root Path.",
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "uniqueItems": true
+                            },
+                            "filePattern": {
+                              "title": "File Pattern",
+                              "description": "Glob of the DSL files to read.",
+                              "type": "string",
+                              "default": "*.dsl"
+                            },
+                            "envVarsFile": {
+                              "title": "Env Vars File",
+                              "description": "envVars.json (EnvKV) with the ${VAR} values, relative to Root Path or absolute. A directory merges every JSON file in it.",
+                              "type": "string",
+                              "default": "envVars"
+                            }
+                          },
+                          "required": [
+                            "sourceType",
+                            "rootPath"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "title": "BSL API",
+                          "description": "Read BSL modules from the BSL online API. Reserved: the API is not available yet.",
+                          "javaType": "org.openmetadata.schema.services.connections.pipeline.liga.BslApiSource",
+                          "type": "object",
+                          "definitions": {
+                            "bslApiSourceType": {
+                              "description": "BSL API source type.",
+                              "type": "string",
+                              "enum": [
+                                "BslApi"
+                              ],
+                              "default": "BslApi"
+                            }
+                          },
+                          "properties": {
+                            "sourceType": {
+                              "title": "Source Type",
+                              "default": "BslApi",
+                              "description": "BSL API source type.",
+                              "type": "string",
+                              "enum": [
+                                "BslApi"
+                              ]
+                            },
+                            "hostPort": {
+                              "title": "Host and Port",
+                              "description": "BSL API base URL.",
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            "token": {
+                              "title": "Token",
+                              "description": "BSL API token.",
+                              "type": "string",
+                              "format": "password"
+                            },
+                            "environment": {
+                              "title": "Environment",
+                              "description": "BSL environment to ingest.",
+                              "type": "string"
+                            },
+                            "modules": {
+                              "title": "Modules",
+                              "description": "BSL modules to ingest. Empty ingests every module.",
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "uniqueItems": true
+                            }
+                          },
+                          "required": [
+                            "sourceType",
+                            "hostPort"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "publish": {
+                      "title": "Publish Options",
+                      "description": "Where and how the objects found in the DSL are published.",
+                      "javaType": "org.openmetadata.schema.services.connections.pipeline.liga.PublishOptions",
+                      "type": "object",
+                      "properties": {
+                        "databaseServiceName": {
+                          "title": "Database Service",
+                          "description": "Database service for Hive destinations and jdbc / kafka origins. Created as CustomDatabase when it does not exist.",
+                          "type": "string"
+                        },
+                        "storageServiceName": {
+                          "title": "Storage Service",
+                          "description": "Storage service for landing-zone origins and file destinations. Created as CustomStorage when it does not exist.",
+                          "type": "string"
+                        },
+                        "databaseName": {
+                          "title": "Database Name",
+                          "description": "Database the DSL tables are published in.",
+                          "type": "string",
+                          "default": "dsl"
+                        },
+                        "defaultSchemaName": {
+                          "title": "Default Schema Name",
+                          "description": "Schema used when a destination does not name a <schema>.<table>.",
+                          "type": "string",
+                          "default": "dsl"
+                        },
+                        "updateExistingColumns": {
+                          "title": "Update Columns Of Entities Not Created By Liga",
+                          "description": "Off: tables and containers owned by another connector only get the locationId and lineage.",
+                          "type": "boolean",
+                          "default": false
+                        },
+                        "locationIdOverwrite": {
+                          "title": "Overwrite locationId",
+                          "description": "Off: an existing, different locationId is kept and reported.",
+                          "type": "boolean",
+                          "default": false
+                        },
+                        "includeStages": {
+                          "title": "Include Stages",
+                          "description": "Publish the per-stage tables and hops as well.",
+                          "type": "boolean",
+                          "default": false
+                        },
+                        "columnLineage": {
+                          "title": "Column Lineage",
+                          "description": "Publish column level lineage. Off publishes table level lineage only.",
+                          "type": "boolean",
+                          "default": true
+                        },
+                        "envVarOverrides": {
+                          "title": "Environment Variable Overrides",
+                          "description": "${VAR} values that take precedence over Flare masterEnv and the env vars file.",
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "databaseServiceName",
+                        "storageServiceName"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "moduleMode": {
+                      "title": "Module Mode",
+                      "description": "perModule analyses every folder that holds DSL files on its own; singleUnit analyses all selected files together.",
+                      "default": "perModule",
+                      "type": "string",
+                      "enum": [
+                        "perModule",
+                        "singleUnit"
+                      ]
+                    },
+                    "includeDslObjects": {
+                      "title": "Include DSL Objects",
+                      "description": "Publish BSL schemas, caches, entities and segments as tables. BSL modules carry their lineage through these objects.",
+                      "type": "boolean",
+                      "default": true
+                    },
+                    "pipelineFilterPattern": {
+                      "description": "Regex to only include/exclude modules that matches the pattern.",
+                      "title": "Default Pipeline Filter Pattern",
+                      "type": "object",
+                      "javaType": "org.openmetadata.schema.metadataIngestion.FilterPattern",
+                      "properties": {
+                        "includes": {
+                          "description": "List of strings/regex patterns to match and include only database entities that match.",
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "excludes": {
+                          "description": "List of strings/regex patterns to match and exclude only database entities that match.",
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "supportsMetadataExtraction": {
+                      "description": "Supports Metadata Extraction.",
+                      "type": "boolean",
+                      "default": true,
+                      "title": "Supports Metadata Extraction"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "dslSource",
+                    "publish"
                   ]
                 }
               ]

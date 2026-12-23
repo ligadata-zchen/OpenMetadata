@@ -1,0 +1,126 @@
+# Liga-DI / Liga-BSL local debug stack from the prebuilt images; nothing is built here.
+# Start it through scripts/liga/dev-stack.sh, which exports the variables below from .env.local.
+#
+#   up    OpenSearch + ingestion runner + migrate + OpenMetadata server (profile "server")
+#   deps  OpenSearch + ingestion runner only, for a server run from VS Code on the host
+#
+# Postgres is not part of the stack: both databases live on the host's Postgres
+# (OPENMETADATA_POSTGRESQL_URL), reached as host.docker.internal.
+name: liga-dev
+
+x-om-server-env: &om-server-env
+  DB_DRIVER_CLASS: org.postgresql.Driver
+  DB_SCHEME: postgresql
+  DB_HOST: ${OM_CONTAINER_DB_HOST:?run through scripts/liga/dev-stack.sh}
+  DB_PORT: ${DB_PORT:-5432}
+  OM_DATABASE: ${OM_DATABASE:?run through scripts/liga/dev-stack.sh}
+  DB_USER: ${DB_USER:?run through scripts/liga/dev-stack.sh}
+  DB_USER_PASSWORD: ${DB_USER_PASSWORD:?run through scripts/liga/dev-stack.sh}
+  DB_PARAMS: allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+  SEARCH_TYPE: opensearch
+  ELASTICSEARCH_HOST: opensearch
+  ELASTICSEARCH_PORT: "9200"
+  ELASTICSEARCH_SCHEME: http
+  PIPELINE_SERVICE_CLIENT_ENDPOINT: http://ingestion:8080
+  # the URL the runner uses to call back into the server
+  SERVER_HOST_API_URL: http://openmetadata-server:8585/api
+  AIRFLOW_USERNAME: admin
+  AIRFLOW_PASSWORD: admin
+  MIGRATION_LIMIT_PARAM: "1200"
+
+volumes:
+  liga-os-data:
+  liga-dag-configs:
+  liga-dags:
+
+services:
+  opensearch:
+    image: opensearchproject/opensearch:3.4.0
+    container_name: liga_dev_opensearch
+    environment:
+      - discovery.type=single-node
+      - ES_JAVA_OPTS=-Xms1024m -Xmx1024m
+      - plugins.security.disabled=true
+      # from .env.local; unused while plugins.security is disabled, but the image requires it
+      - OPENSEARCH_INITIAL_ADMIN_PASSWORD=${OPENSEARCH_ADMIN_PASSWORD:?run through scripts/liga/dev-stack.sh}
+      - indices.query.bool.max_clause_count=4096
+    ports:
+      - "9200:9200"
+    healthcheck:
+      test: "curl -s http://localhost:9200/_cluster/health | grep -qE '\"status\":\"(green|yellow)\"' || exit 1"
+      interval: 15s
+      timeout: 10s
+      retries: 10
+    volumes:
+      - liga-os-data:/usr/share/opensearch/data
+
+  ingestion:
+    image: ${OM_INGESTION_IMAGE:-ligadatainc/openmetadata-ingestion:2.1.2-liga.1}
+    pull_policy: missing
+    container_name: liga_dev_ingestion
+    environment:
+      AIRFLOW__API__AUTH_BACKENDS: "airflow.api.auth.backend.basic_auth,airflow.api.auth.backend.session"
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__OPENMETADATA_AIRFLOW_APIS__DAG_GENERATED_CONFIGS: "/opt/airflow/dag_generated_configs"
+      DB_HOST: ${AIRFLOW_DB_HOST:?run through scripts/liga/dev-stack.sh}
+      DB_PORT: ${AIRFLOW_DB_PORT:-5432}
+      AIRFLOW_DB: ${AIRFLOW_DB:-airflow_dev}
+      DB_USER: ${AIRFLOW_DB_USER:?run through scripts/liga/dev-stack.sh}
+      DB_PASSWORD: ${AIRFLOW_DB_PASSWORD:?run through scripts/liga/dev-stack.sh}
+      DB_SCHEME: postgresql+psycopg2
+    entrypoint: /bin/bash
+    command:
+      - "/opt/airflow/ingestion_dependency.sh"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      opensearch:
+        condition: service_started
+    ports:
+      - "8080:8080"
+    volumes:
+      - liga-dag-configs:/opt/airflow/dag_generated_configs
+      - liga-dags:/opt/airflow/dags
+      # Liga mounted-volume sources: use these paths as Root Path in the service form
+      - ${LIGA_DSL_DIR:?run through scripts/liga/dev-stack.sh}:/opt/liga/dsl:ro
+      - ${LIGA_BSL_DIR:?run through scripts/liga/dev-stack.sh}:/opt/liga/bsl:ro
+
+  migrate:
+    profiles: [server]
+    image: ${OM_SERVER_IMAGE:-ligadatainc/openmetadata-server:2.1.2-liga.1}
+    pull_policy: missing
+    container_name: liga_dev_migrate
+    entrypoint: /bin/bash
+    command: ["-c", "./bootstrap/openmetadata-ops.sh migrate"]
+    environment: *om-server-env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      opensearch:
+        condition: service_healthy
+
+  openmetadata-server:
+    profiles: [server]
+    image: ${OM_SERVER_IMAGE:-ligadatainc/openmetadata-server:2.1.2-liga.1}
+    pull_policy: missing
+    container_name: liga_dev_server
+    environment:
+      <<: *om-server-env
+      # attach a debugger with VS Code "Attach OM server :5005"
+      JAVA_TOOL_OPTIONS: "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      ingestion:
+        condition: service_started
+    ports:
+      - "8585:8585"
+      - "8586:8586"
+      - "5005:5005"
+    healthcheck:
+      test: "curl -sf http://localhost:8586/healthcheck || exit 1"
+      interval: 15s
+      timeout: 10s
+      retries: 20

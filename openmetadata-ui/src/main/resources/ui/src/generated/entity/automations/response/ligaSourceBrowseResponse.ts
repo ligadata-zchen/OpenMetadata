@@ -11,9 +11,14 @@
  *  limitations under the License.
  */
 /**
- * Items a Liga source offers. Never carries secrets or environment variable values.
+ * Items a Liga source offers, or the text of one DSL. Never carries secrets or environment
+ * variable values.
  */
 export interface LigaSourceBrowseResponse {
+    /**
+     * PREVIEW: the DSL text as stored, with ${VAR} placeholders unresolved.
+     */
+    content?: string;
     /**
      * Why the listing failed, when it did.
      */
@@ -23,7 +28,7 @@ export interface LigaSourceBrowseResponse {
      */
     items?: BrowseItem[];
     /**
-     * The listing was cut at the item limit.
+     * The listing was cut at the item limit, or the PREVIEW content at the size limit.
      */
     truncated?: boolean;
 }

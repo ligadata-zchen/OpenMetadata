@@ -172,6 +172,96 @@ describe('LigaSourcePicker', () => {
     ).toBeInTheDocument();
   });
 
+  it('previews a DSL file of the volume without selecting it', async () => {
+    (browseLigaSource as jest.Mock)
+      .mockResolvedValueOnce({
+        items: [
+          {
+            id: 'bsls/vas/ucl.vas.entity.dsl',
+            name: 'ucl.vas.entity.dsl',
+            kind: Kind.File,
+            path: 'bsls/vas/ucl.vas.entity.dsl',
+          },
+          { id: 'bsls/sms', name: 'sms', kind: Kind.Folder, path: 'bsls/sms' },
+        ],
+      })
+      .mockResolvedValueOnce({ items: [], content: 'entity vas { }' });
+    const { onChange } = renderPicker(BrowseAction.ListFolder, {
+      schema: { type: 'array', items: { type: 'string' } },
+    } as Partial<FieldProps>);
+
+    fireEvent.click(
+      screen.getByTestId(`liga-source-browse-${BrowseAction.ListFolder}`)
+    );
+    fireEvent.click(
+      await screen.findByTestId(
+        'liga-source-preview-bsls/vas/ucl.vas.entity.dsl'
+      )
+    );
+
+    expect(await screen.findByText('entity vas { }')).toBeInTheDocument();
+    expect(browseLigaSource).toHaveBeenLastCalledWith(
+      {
+        ...LIGA_CONTEXT,
+        action: BrowseAction.Preview,
+        path: 'bsls/vas/ucl.vas.entity.dsl',
+      },
+      expect.any(AbortSignal)
+    );
+    expect(
+      screen.queryByTestId('liga-source-preview-bsls/sms')
+    ).not.toBeInTheDocument();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('previews a deployed Flare pipeline and says when the text was cut', async () => {
+    (browseLigaSource as jest.Mock)
+      .mockResolvedValueOnce({
+        items: [{ id: 'CCN_CDR', name: 'CCN_CDR', kind: Kind.Pipeline }],
+      })
+      .mockResolvedValueOnce({
+        items: [],
+        content: 'pipeline CCN_CDR',
+        truncated: true,
+      });
+    renderPicker(BrowseAction.ListPipelines, {
+      schema: { type: 'array', items: { type: 'string' } },
+    } as Partial<FieldProps>);
+
+    fireEvent.click(
+      screen.getByTestId(`liga-source-browse-${BrowseAction.ListPipelines}`)
+    );
+    fireEvent.click(await screen.findByTestId('liga-source-preview-CCN_CDR'));
+
+    expect(await screen.findByText('pipeline CCN_CDR')).toBeInTheDocument();
+    expect(
+      screen.getByText('message.dsl-preview-truncated')
+    ).toBeInTheDocument();
+  });
+
+  it('shows why a preview failed', async () => {
+    (browseLigaSource as jest.Mock)
+      .mockResolvedValueOnce({
+        items: [{ id: 'CCN_CDR', name: 'CCN_CDR', kind: Kind.Pipeline }],
+      })
+      .mockResolvedValueOnce({
+        items: [],
+        error: 'Pick an environment first',
+      });
+    renderPicker(BrowseAction.ListPipelines, {
+      schema: { type: 'array', items: { type: 'string' } },
+    } as Partial<FieldProps>);
+
+    fireEvent.click(
+      screen.getByTestId(`liga-source-browse-${BrowseAction.ListPipelines}`)
+    );
+    fireEvent.click(await screen.findByTestId('liga-source-preview-CCN_CDR'));
+
+    expect(
+      await screen.findByText('Pick an environment first')
+    ).toBeInTheDocument();
+  });
+
   it('cannot browse outside a Liga service form', () => {
     renderPicker(BrowseAction.ListEnvironments, {
       registry: {

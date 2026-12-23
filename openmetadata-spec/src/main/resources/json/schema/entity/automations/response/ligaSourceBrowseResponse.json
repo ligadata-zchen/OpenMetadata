@@ -3,7 +3,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "LigaSourceBrowseResponse",
   "javaType": "org.openmetadata.schema.entity.automations.LigaSourceBrowseResponse",
-  "description": "Items a Liga source offers. Never carries secrets or environment variable values.",
+  "description": "Items a Liga source offers, or the text of one DSL. Never carries secrets or environment variable values.",
   "type": "object",
   "definitions": {
     "browseItem": {
@@ -57,8 +57,12 @@
         "$ref": "#/definitions/browseItem"
       }
     },
+    "content": {
+      "description": "PREVIEW: the DSL text as stored, with ${VAR} placeholders unresolved.",
+      "type": "string"
+    },
     "truncated": {
-      "description": "The listing was cut at the item limit.",
+      "description": "The listing was cut at the item limit, or the PREVIEW content at the size limit.",
       "type": "boolean",
       "default": false
     },

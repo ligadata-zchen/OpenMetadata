@@ -26,6 +26,7 @@ buildNumber.properties
 .claude/*
 .claude
 .maestro
+.env.local
 catalog-services/catalog-services.iml
 
 # local docker volume
