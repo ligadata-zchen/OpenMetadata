@@ -6,21 +6,24 @@ volume, run Test Connection and run the Metadata agent. Nothing is built locally
 
 | | |
 |---|---|
-| Images | `ligadatainc/openmetadata-server:2.1.2-liga.1`, `ligadatainc/openmetadata-ingestion:2.1.2-liga.1` |
+| Images | `ligadatainc/openmetadata-server:2.1.2-liga.4`, `ligadatainc/openmetadata-ingestion:2.1.2-liga.4` (set `OM_SERVER_IMAGE` / `OM_INGESTION_IMAGE`; the compose default is still `liga.1`) |
 | Compose | [`docker/development/docker-compose-liga-dev.yml`](../docker/development/docker-compose-liga-dev.yml) (+ optional [`docker-compose-liga-dev.code.yml`](../docker/development/docker-compose-liga-dev.code.yml)) |
 | Script | [`scripts/liga/dev-stack.sh`](../scripts/liga/dev-stack.sh) |
 | Settings | `.env.local` at the repo root (git-ignored) |
-| Related | [design](plans/2026-12-17-liga-di-bsl-pipeline-connectors-design.md) · [Kubernetes deployment](liga-pipelines-deployment.md) · [commit notes](commit-notes/README.md) · [session 2026-12-22](session-history/2026-12-22-liga-local-debug.md) |
+| Related | [design](plans/2026-12-17-liga-di-bsl-pipeline-connectors-design.md) · [Kubernetes deployment](liga-pipelines-deployment.md) · [commit notes](commit-notes/README.md) · sessions [2026-12-22](session-history/2026-12-22-liga-local-debug.md), [2026-12-23](session-history/2026-12-23-liga-flare-fixes.md) |
 
-### Which build has which fix (as of 2026-12-22)
+### Which build has which fix (as of 2026-12-23)
 
-| Fix | In `2.1.2-liga.1` images | Where it is |
-|---|---|---|
-| Liga connection schemas bundled in the UI (form renders) | No — the :8585 UI shows an empty Connect step | Branch `feature/liga-preview-dev-stack` ([PR #1](https://github.com/ligadata-zchen/OpenMetadata/pull/1)); live on the :3000 dev UI |
-| Browse works on a half-filled form | No — **Load environments** fails with a 400 | Same branch; live on the :3000 dev UI |
-| DSL **Preview** | No | Same branch; needs new server **and** ingestion images (`2.1.2-liga.2`) |
+| Fix | PR | `liga.1` | `liga.4` |
+|---|---|---|---|
+| Liga connection schemas bundled in the UI (form renders) | [#1](https://github.com/ligadata-zchen/OpenMetadata/pull/1) | No — empty Connect step | Yes |
+| Browse works on a half-filled form | #1 | No — **Load environments** fails with a 400 | Yes |
+| DSL **Preview** | #1 | No | Yes |
+| Containers looked up with container fields (no "Invalid field name columns") | [#2](https://github.com/ligadata-zchen/OpenMetadata/pull/2) | No | Yes |
+| Flare environment stored by name | #2 | No | Yes |
+| `${VAR}` values from the Flare portal environment | [#3](https://github.com/ligadata-zchen/OpenMetadata/pull/3) | No | Yes |
 
-Until `2.1.2-liga.2` is built, **test the forms on http://localhost:3000**, not :8585.
+Use `2.1.2-liga.4` (or later). With older images, test the forms on the :3000 dev UI.
 
 ## 1. Layout
 
