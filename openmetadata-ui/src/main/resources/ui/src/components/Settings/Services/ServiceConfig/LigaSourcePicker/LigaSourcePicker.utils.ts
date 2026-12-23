@@ -37,3 +37,15 @@ export const withSelection = (
 /** Volume DSL files and deployed Flare pipelines have DSL text to preview. */
 export const isPreviewable = (item: BrowseItem) =>
   item.kind === Kind.File || item.kind === Kind.Pipeline;
+
+/**
+ * What picking `item` stores. A Flare environment is stored by name, so the connection reads
+ * "prod" rather than a UUID; the runner resolves an environment by name or id, and pipelines
+ * are stored by name too.
+ */
+export const selectionValue = (item: BrowseItem) =>
+  item.kind === Kind.Environment ? item.name : item.id;
+
+/** Whether `item` is already picked; an environment saved by id before it was stored by name still counts. */
+export const isItemSelected = (selected: Set<string>, item: BrowseItem) =>
+  selected.has(selectionValue(item)) || selected.has(item.id);
