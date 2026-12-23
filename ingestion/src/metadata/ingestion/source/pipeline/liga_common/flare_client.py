@@ -29,13 +29,18 @@ from urllib.parse import quote
 
 import requests
 
+from metadata.utils.logger import ingestion_logger
+
 if TYPE_CHECKING:
     from metadata.generated.schema.entity.services.connections.pipeline.liga.flareSource import (
         Flare4Api,
     )
 
+logger = ingestion_logger()
+
 LOGIN_PATH = "/authentication/login"
 ENVS_PATH = "/environments/getEnvironments"
+ENV_PATH = "/environments/getEnvironment/{id}"
 LIST_PATH = "/pipeline/getDeployedPipelines"
 MASTER_ENV_PATH = "/masterEnv/getMasterEnv"
 DSL_PATH = "/pipeline/getDeployedDSL/{id}/{envId}/{version}"
@@ -130,7 +135,8 @@ def env_segment(env: FlareEnvironment) -> str:
 def parse_env_variables(master_env: Any) -> tuple[dict[str, str], list[str]]:
     """`${NAME}` -> value from a getMasterEnv payload, plus the names that carry no value.
 
-    `envVariables` is a list of records, or a plain mapping, depending on the Flare build.
+    `envVariables` is a list of records, a plain mapping, or a list of bare names
+    (`"${RFS_FS_Live}"`, no value) depending on the Flare build.
     """
     raw = master_env.get("envVariables") if isinstance(master_env, dict) else None
     entries: list[tuple[str, Any]] = []
@@ -139,8 +145,10 @@ def parse_env_variables(master_env: Any) -> tuple[dict[str, str], list[str]]:
     elif isinstance(raw, list):
         entries = [
             (str(_first(item, *ENV_VAR_NAME_KEYS) or ""), _first(item, *ENV_VAR_VALUE_KEYS))
-            for item in raw
             if isinstance(item, dict)
+            else (item, None)
+            for item in raw
+            if isinstance(item, (dict, str))
         ]
     values: dict[str, str] = {}
     missing: list[str] = []
@@ -327,8 +335,25 @@ class FlareClient:
         return sorted(pipelines, key=lambda pipeline: pipeline.name.lower())
 
     def env_variables(self, env: FlareEnvironment) -> tuple[dict[str, str], list[str]]:
-        """`${NAME}` -> value from the environment's masterEnv, and the names Flare gave no value."""
-        return parse_env_variables(self._di_get(env, MASTER_ENV_PATH))
+        """`${NAME}` -> value, and the names Flare gave no value.
+
+        masterEnv names the environment's variables; some Flare builds list names only and
+        keep the values as the portal environment's `parameters`, so those fill the gaps.
+        """
+        values, missing = parse_env_variables(self._di_get(env, MASTER_ENV_PATH))
+        try:
+            parameters = self._environment_parameters(env)
+        except FlareError as exc:
+            logger.warning(f"Flare environment [{env.name}] parameters unavailable, using masterEnv only: {exc}")
+            parameters = {}
+        values = {**parameters, **values}
+        return values, [name for name in missing if name not in values]
+
+    def _environment_parameters(self, env: FlareEnvironment) -> dict[str, str]:
+        record = _unwrap(self._get(self.portal_url, ENV_PATH.format(id=quote(env.id, safe="")), self.auth_header()))
+        parameters = record.get("parameters") if isinstance(record, dict) else None
+        values, _ = parse_env_variables({"envVariables": parameters if isinstance(parameters, list) else []})
+        return values
 
     def dsl(self, pipeline: FlarePipeline, env: FlareEnvironment) -> str:
         if pipeline.version.strip() in (NO_DEPLOYED_VERSION, ""):
