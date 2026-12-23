@@ -3,19 +3,19 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "LigaSourceBrowseRequest",
   "javaType": "org.openmetadata.schema.entity.automations.LigaSourceBrowseRequest",
-  "description": "List what a Liga-DI / Liga-BSL source offers (Flare environments, deployed pipelines, folders of the mounted volume), run on the ingestion runner.",
+  "description": "List what a Liga-DI / Liga-BSL source offers (Flare environments, deployed pipelines, folders of the mounted volume) or preview one DSL, run on the ingestion runner.",
   "type": "object",
   "definitions": {
     "browseAction": {
       "javaType": "org.openmetadata.schema.entity.automations.LigaSourceBrowseAction",
-      "description": "What to list.",
+      "description": "What to list, or PREVIEW to read one DSL.",
       "type": "string",
-      "enum": ["LIST_ENVIRONMENTS", "LIST_PIPELINES", "LIST_FOLDER"]
+      "enum": ["LIST_ENVIRONMENTS", "LIST_PIPELINES", "LIST_FOLDER", "PREVIEW"]
     }
   },
   "properties": {
     "action": {
-      "description": "What to list.",
+      "description": "What to list, or PREVIEW to read one DSL.",
       "$ref": "#/definitions/browseAction"
     },
     "connectionType": {
@@ -32,7 +32,7 @@
       "default": null
     },
     "path": {
-      "description": "LIST_FOLDER: folder relative to the volume root path; empty lists the root.",
+      "description": "LIST_FOLDER: folder relative to the volume root path; empty lists the root. PREVIEW: DSL file relative to the volume root path, or the deployed pipeline name for a Flare source.",
       "type": "string",
       "default": ""
     },

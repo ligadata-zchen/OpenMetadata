@@ -11,6 +11,10 @@
  *  limitations under the License.
  */
 import { uniq } from 'lodash';
+import {
+  BrowseItem,
+  Kind,
+} from '../../../../../generated/entity/automations/response/ligaSourceBrowseResponse';
 
 /** The parent of a volume path; the root's parent is the root. */
 export const parentPath = (path: string) =>
@@ -29,3 +33,7 @@ export const withSelection = (
   isMultiple: boolean,
   id: string
 ) => (isMultiple ? uniq([...((value as string[] | undefined) ?? []), id]) : id);
+
+/** Volume DSL files and deployed Flare pipelines have DSL text to preview. */
+export const isPreviewable = (item: BrowseItem) =>
+  item.kind === Kind.File || item.kind === Kind.Pipeline;

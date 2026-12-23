@@ -5128,6 +5128,7 @@
     "drag-to-adjust-position": "स्थिती समायोजित करण्यासाठी वर किंवा खाली ड्रॅग करा",
     "drop-csv-or-browse": "Drop your CSV here, or <0>{{text}}</0>",
     "dry-run-side-effects-warning": "काही बदलांचे दुष्परिणाम असतील. पुढे जाण्यापूर्वी खालील परिणाम पहा.",
+    "dsl-preview-truncated": "DSL चे फक्त पहिले {{count}} वर्ण दाखवले आहेत.",
     "duration-in-iso-format": "ISO 8601 स्वरूपात कालावधी 'PnYnMnDTnHnMnS'",
     "duration-left": "~{{duration}} शिल्लक",
     "duration-total": "एकूण {{duration}}",

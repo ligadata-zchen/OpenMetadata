@@ -13,6 +13,8 @@
 import uuid
 from pathlib import Path
 
+from tests.unit.topology.pipeline.liga.test_liga_sources import PIPELINE_DSL, FakeFlare, flare_config, flare_routes
+
 from metadata.automations.execute_runner import run_workflow
 from metadata.generated.schema.entity.automations.ligaSourceBrowseRequest import (
     LigaSourceBrowseRequest,
@@ -21,6 +23,7 @@ from metadata.generated.schema.entity.automations.workflow import (
     Workflow as AutomationWorkflow,
 )
 from metadata.generated.schema.entity.automations.workflow import WorkflowStatus, WorkflowType
+from metadata.ingestion.source.pipeline.liga_common import browse as browse_module
 from metadata.ingestion.source.pipeline.liga_common.browse import browse
 
 RESOURCES = Path(__file__).resolve().parents[3] / "resources" / "liga"
@@ -73,6 +76,57 @@ def test_the_bsl_api_is_not_available_yet():
     response = browse(request("LIST_FOLDER", {"sourceType": "BslApi", "hostPort": "http://bsl"}))
 
     assert "not available yet" in response.error
+
+
+def test_a_dsl_file_is_previewed_as_stored():
+    path = "bsls/wbs/ngusagecluster.wbs.dim_currency_rate.dsl"
+
+    response = browse(request("PREVIEW", VOLUME, path))
+
+    assert response.error is None
+    assert response.content == (RESOURCES / "bsllineage" / path).read_text()
+    assert response.truncated is False
+
+
+def test_a_preview_outside_the_root_is_refused():
+    response = browse(request("PREVIEW", VOLUME, "../../test_liga_browse.py"))
+
+    assert response.content is None
+    assert "outside the Root Path" in response.error
+
+
+def test_only_dsl_files_can_be_previewed():
+    # envVars.json sits under the root and holds environment variable values
+    response = browse(request("PREVIEW", VOLUME, "envVars/envVars.json"))
+
+    assert response.content is None
+    assert "not a DSL file" in response.error
+
+
+def test_a_large_dsl_is_cut_at_the_preview_limit(tmp_path, monkeypatch):
+    monkeypatch.setattr(browse_module, "PREVIEW_LIMIT", 10)
+    (tmp_path / "big.dsl").write_text("x" * 25)
+
+    response = browse(request("PREVIEW", {"sourceType": "Volume", "rootPath": str(tmp_path)}, "big.dsl"))
+
+    assert (response.content, response.truncated) == ("x" * 10, True)
+
+
+def test_a_deployed_flare_pipeline_is_previewed():
+    flare = flare_config().model_dump(mode="json", exclude_none=True)
+
+    response = browse(request("PREVIEW", flare, "CCN_CDR", connection_type="LigaDI"), FakeFlare(flare_routes([])))
+
+    assert response.error is None
+    assert response.content == PIPELINE_DSL
+
+
+def test_a_flare_preview_needs_an_environment():
+    flare = flare_config(environment="").model_dump(mode="json", exclude_none=True)
+
+    response = browse(request("PREVIEW", flare, "CCN_CDR", connection_type="LigaDI"), FakeFlare(flare_routes([])))
+
+    assert "Pick an environment first" in response.error
 
 
 class RecordingOpenMetadata:

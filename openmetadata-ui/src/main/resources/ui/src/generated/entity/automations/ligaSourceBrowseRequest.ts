@@ -12,11 +12,11 @@
  */
 /**
  * List what a Liga-DI / Liga-BSL source offers (Flare environments, deployed pipelines,
- * folders of the mounted volume), run on the ingestion runner.
+ * folders of the mounted volume) or preview one DSL, run on the ingestion runner.
  */
 export interface LigaSourceBrowseRequest {
     /**
-     * What to list.
+     * What to list, or PREVIEW to read one DSL.
      */
     action: BrowseAction;
     /**
@@ -32,7 +32,8 @@ export interface LigaSourceBrowseRequest {
      */
     ingestionRunner?: string;
     /**
-     * LIST_FOLDER: folder relative to the volume root path; empty lists the root.
+     * LIST_FOLDER: folder relative to the volume root path; empty lists the root. PREVIEW: DSL
+     * file relative to the volume root path, or the deployed pipeline name for a Flare source.
      */
     path?: string;
     /**
@@ -46,12 +47,13 @@ export interface LigaSourceBrowseRequest {
 }
 
 /**
- * What to list.
+ * What to list, or PREVIEW to read one DSL.
  */
 export enum BrowseAction {
     ListEnvironments = "LIST_ENVIRONMENTS",
     ListFolder = "LIST_FOLDER",
     ListPipelines = "LIST_PIPELINES",
+    Preview = "PREVIEW",
 }
 
 /**

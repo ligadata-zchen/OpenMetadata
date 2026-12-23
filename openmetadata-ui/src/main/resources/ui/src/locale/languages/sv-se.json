@@ -5128,6 +5128,7 @@
     "drag-to-adjust-position": "Dra uppåt eller nedåt för att justera positionen",
     "drop-csv-or-browse": "Drop your CSV here, or <0>{{text}}</0>",
     "dry-run-side-effects-warning": "Vissa ändringar får sidoeffekter. Granska påverkan nedan innan du fortsätter.",
+    "dsl-preview-truncated": "Endast de första {{count}} tecknen i DSL:en visas.",
     "duration-in-iso-format": "Varaktighet i ISO 8601-format 'PnYnMnDTnHnMnS'",
     "duration-left": "~{{duration}} kvar",
     "duration-total": "{{duration}} totalt",

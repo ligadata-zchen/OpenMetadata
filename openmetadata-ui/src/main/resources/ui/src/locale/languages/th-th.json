@@ -5128,6 +5128,7 @@
     "drag-to-adjust-position": "ลากขึ้นหรือลงเพื่อปรับตำแหน่ง",
     "drop-csv-or-browse": "Drop your CSV here, or <0>{{text}}</0>",
     "dry-run-side-effects-warning": "การเปลี่ยนแปลงบางอย่างจะมีผลกระทบข้างเคียง โปรดตรวจสอบผลกระทบด้านล่างก่อนดำเนินการต่อ",
+    "dsl-preview-truncated": "แสดงเฉพาะ {{count}} อักขระแรกของ DSL เท่านั้น",
     "duration-in-iso-format": "ระยะเวลาในรูปแบบ ISO 8601 'PnYnMnDTnHnMnS'",
     "duration-left": "เหลืออีกประมาณ {{duration}}",
     "duration-total": "รวม {{duration}}",
