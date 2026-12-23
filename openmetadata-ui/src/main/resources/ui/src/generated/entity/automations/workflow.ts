@@ -638,7 +638,7 @@ export enum VerifySSL {
  * Test Spark Engine Connection to test user provided configuration is valid or not.
  *
  * List what a Liga-DI / Liga-BSL source offers (Flare environments, deployed pipelines,
- * folders of the mounted volume), run on the ingestion runner.
+ * folders of the mounted volume) or preview one DSL, run on the ingestion runner.
  */
 export interface TestServiceConnectionRequest {
     /**
@@ -793,22 +793,24 @@ export interface TestServiceConnectionRequest {
      */
     sparkEngine?: SparkEngineConfiguration;
     /**
-     * What to list.
+     * What to list, or PREVIEW to read one DSL.
      */
     action?: BrowseAction;
     /**
-     * LIST_FOLDER: folder relative to the volume root path; empty lists the root.
+     * LIST_FOLDER: folder relative to the volume root path; empty lists the root. PREVIEW: DSL
+     * file relative to the volume root path, or the deployed pipeline name for a Flare source.
      */
     path?: string;
 }
 
 /**
- * What to list.
+ * What to list, or PREVIEW to read one DSL.
  */
 export enum BrowseAction {
     ListEnvironments = "LIST_ENVIRONMENTS",
     ListFolder = "LIST_FOLDER",
     ListPipelines = "LIST_PIPELINES",
+    Preview = "PREVIEW",
 }
 
 /**
@@ -5273,7 +5275,8 @@ export interface SlSource {
      */
     diUrlMap?: { [key: string]: string };
     /**
-     * Id of the Flare environment (stage, prod, ...) to ingest.
+     * Name of the Flare environment (stage, prod, ...) to ingest, as picked from the list; an
+     * environment id also works.
      *
      * BSL environment to ingest.
      */
@@ -6804,7 +6807,8 @@ export enum ReverseIngestionType {
  *
  * Query Runner Response
  *
- * Items a Liga source offers. Never carries secrets or environment variable values.
+ * Items a Liga source offers, or the text of one DSL. Never carries secrets or environment
+ * variable values.
  */
 export interface TestConnectionResult {
     /**
@@ -6864,6 +6868,10 @@ export interface TestConnectionResult {
      */
     resultPath?: string;
     /**
+     * PREVIEW: the DSL text as stored, with ${VAR} placeholders unresolved.
+     */
+    content?: string;
+    /**
      * Why the listing failed, when it did.
      */
     error?: string;
@@ -6872,7 +6880,7 @@ export interface TestConnectionResult {
      */
     items?: BrowseItem[];
     /**
-     * The listing was cut at the item limit.
+     * The listing was cut at the item limit, or the PREVIEW content at the size limit.
      */
     truncated?: boolean;
 }

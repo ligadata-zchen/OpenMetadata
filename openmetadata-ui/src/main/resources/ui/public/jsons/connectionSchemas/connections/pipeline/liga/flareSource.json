@@ -68,7 +68,7 @@
     },
     "environment": {
       "title": "Environment",
-      "description": "Id of the Flare environment (stage, prod, ...) to ingest.",
+      "description": "Name of the Flare environment (stage, prod, ...) to ingest, as picked from the list; an environment id also works.",
       "type": "string"
     },
     "environmentName": {

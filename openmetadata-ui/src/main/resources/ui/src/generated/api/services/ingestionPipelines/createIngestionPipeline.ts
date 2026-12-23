@@ -7681,7 +7681,8 @@ export interface SlSource {
      */
     diUrlMap?: { [key: string]: string };
     /**
-     * Id of the Flare environment (stage, prod, ...) to ingest.
+     * Name of the Flare environment (stage, prod, ...) to ingest, as picked from the list; an
+     * environment id also works.
      *
      * BSL environment to ingest.
      */

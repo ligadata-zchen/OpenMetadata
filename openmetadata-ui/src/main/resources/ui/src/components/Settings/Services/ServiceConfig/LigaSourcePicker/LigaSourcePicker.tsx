@@ -36,9 +36,11 @@ import {
   LigaSourcePickerOptions,
 } from './LigaSourcePicker.types';
 import {
+  isItemSelected,
   isPreviewable,
   parentPath,
   selectedValues,
+  selectionValue,
   withSelection,
 } from './LigaSourcePicker.utils';
 
@@ -145,7 +147,7 @@ const LigaSourceResults = ({
         items.map((item) => (
           <LigaSourceItem
             isDisabled={isDisabled}
-            isSelected={selected.has(item.id)}
+            isSelected={isItemSelected(selected, item)}
             item={item}
             key={item.id}
             onOpen={onOpen}
@@ -303,7 +305,7 @@ const LigaSourcePicker = (props: FieldProps) => {
 
   const handleSelect = useCallback(
     (item: BrowseItem) =>
-      onChange(withSelection(formData, isMultiple, item.id)),
+      onChange(withSelection(formData, isMultiple, selectionValue(item))),
     [formData, isMultiple, onChange]
   );
 

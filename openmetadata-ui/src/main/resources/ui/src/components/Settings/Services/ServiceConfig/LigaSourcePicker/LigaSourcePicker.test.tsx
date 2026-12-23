@@ -70,7 +70,7 @@ describe('LigaSourcePicker', () => {
     expect(screen.getByTestId('default-field')).toBeInTheDocument();
   });
 
-  it('lists the Flare environments and stores the selected id', async () => {
+  it('lists the Flare environments and stores the selected name', async () => {
     (browseLigaSource as jest.Mock).mockResolvedValue({
       items: [
         { id: 'e1', name: 'prod', kind: Kind.Environment },
@@ -88,7 +88,26 @@ describe('LigaSourcePicker', () => {
       { ...LIGA_CONTEXT, action: BrowseAction.ListEnvironments, path: '' },
       expect.any(AbortSignal)
     );
-    expect(onChange).toHaveBeenCalledWith('e2');
+    expect(onChange).toHaveBeenCalledWith('stage');
+  });
+
+  it('marks the stored environment as selected whether it holds the name or the id', async () => {
+    (browseLigaSource as jest.Mock).mockResolvedValue({
+      items: [
+        { id: 'e1', name: 'prod', kind: Kind.Environment },
+        { id: 'e2', name: 'stage', kind: Kind.Environment },
+      ],
+    });
+    renderPicker(BrowseAction.ListEnvironments, {
+      formData: 'e1',
+    } as Partial<FieldProps>);
+
+    fireEvent.click(
+      screen.getByTestId(`liga-source-browse-${BrowseAction.ListEnvironments}`)
+    );
+
+    expect(await screen.findByTestId('liga-source-select-e1')).toBeDisabled();
+    expect(screen.getByTestId('liga-source-select-e2')).toBeEnabled();
   });
 
   it('adds a selected module folder to the list without duplicates', async () => {

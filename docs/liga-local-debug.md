@@ -10,7 +10,17 @@ volume, run Test Connection and run the Metadata agent. Nothing is built locally
 | Compose | [`docker/development/docker-compose-liga-dev.yml`](../docker/development/docker-compose-liga-dev.yml) (+ optional [`docker-compose-liga-dev.code.yml`](../docker/development/docker-compose-liga-dev.code.yml)) |
 | Script | [`scripts/liga/dev-stack.sh`](../scripts/liga/dev-stack.sh) |
 | Settings | `.env.local` at the repo root (git-ignored) |
-| Related | [design](plans/2026-12-17-liga-di-bsl-pipeline-connectors-design.md) · [Kubernetes deployment](liga-pipelines-deployment.md) · [commit notes](commit-notes/README.md) |
+| Related | [design](plans/2026-12-17-liga-di-bsl-pipeline-connectors-design.md) · [Kubernetes deployment](liga-pipelines-deployment.md) · [commit notes](commit-notes/README.md) · [session 2026-12-22](session-history/2026-12-22-liga-local-debug.md) |
+
+### Which build has which fix (as of 2026-12-22)
+
+| Fix | In `2.1.2-liga.1` images | Where it is |
+|---|---|---|
+| Liga connection schemas bundled in the UI (form renders) | No — the :8585 UI shows an empty Connect step | Branch `feature/liga-preview-dev-stack` ([PR #1](https://github.com/ligadata-zchen/OpenMetadata/pull/1)); live on the :3000 dev UI |
+| Browse works on a half-filled form | No — **Load environments** fails with a 400 | Same branch; live on the :3000 dev UI |
+| DSL **Preview** | No | Same branch; needs new server **and** ingestion images (`2.1.2-liga.2`) |
+
+Until `2.1.2-liga.2` is built, **test the forms on http://localhost:3000**, not :8585.
 
 ## 1. Layout
 
@@ -49,6 +59,7 @@ safe. It derives every server/runner variable from these keys:
 | `OPENMETADATA_POSTGRESQL_URL` | Host, port and database of the OpenMetadata DB (e.g. `postgresql+psycopg2://127.0.0.1:5432/ometadata`) |
 | `OPENMETADATA_POSTGRESQL_USER` / `_PASSWORD` | OpenMetadata DB credentials; also used for `airflow_dev` |
 | `DSL_PIPELINE_FOLDER` / `BSL_PIPELINE_FOLDER` | Mounted into the runner at `/opt/liga/dsl` and `/opt/liga/bsl` (relative paths resolve under `LIGA_POC_ROOT`, default `../ligameta-poc`) |
+| `OPENSEARCH_ADMIN_PASSWORD` | Required by the compose file (`OPENSEARCH_INITIAL_ADMIN_PASSWORD` of the local OpenSearch). Unused while its security plugin is disabled, but the image refuses to start without it; it is read from here so no password sits in a tracked file |
 | `FLARE_URL`, `FLARE_DI_URL`, `FLARE_USER`, `FLARE_PASSWORD`, `FLARE_DI_AUTH` | Not read by the stack; copy them into the Liga-DI service form |
 
 Optional overrides (any derived name set in `.env.local` wins): `OM_SERVER_IMAGE`,
@@ -67,7 +78,8 @@ scripts/liga/dev-stack.sh down [-v]            # stop; -v also drops OpenSearch 
 scripts/liga/dev-stack.sh deps                 # OpenSearch + runner only (server on the host, §7)
 scripts/liga/dev-stack.sh env                  # write .vscode/om-dev.env
 scripts/liga/dev-stack.sh db                   # create airflow_dev if missing (up/deps do this)
-scripts/liga/dev-stack.sh ui                   # UI dev server on :3000
+scripts/liga/dev-stack.sh ui                   # UI dev server on :3000 (Ctrl+C to stop)
+fuser -k 3000/tcp                              # stop a UI dev server started elsewhere
 source scripts/liga/dev-stack.sh               # export the derived environment into this shell
 ```
 
@@ -82,7 +94,9 @@ the branch you expect.
 
 ## 5. Testing from the UI
 
-Settings → Services → Pipelines → Add → **Liga-DI** or **Liga-BSL**.
+Open http://localhost:3000 (see *Which build has which fix* above), log in as
+admin@open-metadata.org / admin, then Settings → Services → Pipelines → Add → **Liga-DI** or
+**Liga-BSL**.
 
 | Step | Liga-DI (Flare) | Liga-DI / Liga-BSL (volume) |
 |---|---|---|
@@ -103,9 +117,9 @@ creates no new entity versions.
 | Change | What to do |
 |---|---|
 | Liga connector Python (`liga_common`, `ligadi`, `ligabsl`, `automations/liga_browse.py`) | Start with `LIGA_LIVE_CODE=1`. Agent runs pick it up immediately; Test Connection / Browse need `restart-runner` |
-| UI | `dev-stack.sh ui` and use http://localhost:3000 (hot reload); see §7 for breakpoints |
+| UI | `dev-stack.sh ui` and use http://localhost:3000 (hot reload); see §7 for breakpoints. Restart it after any change under `public/` (e.g. `yarn parse-schema`) |
 | Java server | Run the server on the host from VS Code (§7), or build a new server image |
-| JSON schemas / generated models | Build new images (see [the deployment guide](liga-pipelines-deployment.md)) and set `OM_SERVER_IMAGE` / `OM_INGESTION_IMAGE` |
+| JSON schemas / generated models | Regenerate everything derived from the schema: `make generate ARGS=--python-only` (Python), `json2ts.sh <schema>` + `yarn license-header-fix` (TS types), `yarn parse-schema` (bundled form schemas). Then build new images (see [the deployment guide](liga-pipelines-deployment.md)) and set `OM_SERVER_IMAGE` / `OM_INGESTION_IMAGE` |
 
 ## 7. VS Code
 
@@ -242,5 +256,9 @@ The launch configs load `.vscode/om-dev.env` (written by the `liga: dev env` pre
 | UI on :3000: "does not provide an export named 'default'" (e.g. `generated/antlr/EntityLinkParser.js`) | Generated files were rewritten while Vite was running (`yarn install` / `js-antlr` / `make generate`) and Vite cached the half-written, empty file. `touch` the file (e.g. `touch src/generated/antlr/*.js`) or restart `dev-stack.sh ui`, then reload |
 | `yarn start`: "There are no scenarios" | That is Ubuntu's `cmdtest` `yarn`; use `dev-stack.sh ui`, or `npm install -g yarn@1.22.22` under the nvm Node |
 | `yarn start`: engine "node" is incompatible | Node is older than the UI's `.nvmrc`: `nvm install 22.23.5` |
+| **Load environments**: "Failed to trigger workflow … airflow API returned Bad Request … Missing parameter … environment / databaseServiceName / storageServiceName" | The runner validates the browse request against the full connection schema. Fixed in the UI (`browsableConfig` in `rest/ligaSourceAPI.ts`): use the :3000 dev UI or an image built from PR #1. The "Extra parameter … MountedVolume" lines in that error are pydantic trying the other `dslSource` branch; ignore them |
+| **Preview** fails with a 400 / unknown action | The server or runner predates the `PREVIEW` action: run `2.1.2-liga.2` (or later) for **both** images |
+| `mvn` in a terminal leaves stale classes in `openmetadata-spec/target` (e.g. a new enum value missing) | The VS Code Java language server builds the same `target/` and races the terminal build. Check the generated source right after `mvn -pl openmetadata-spec generate-sources`, or pause the Java extension; image builds use `clean package` and are unaffected |
+| Login fails | Default admin is `admin@open-metadata.org` / `admin`; a changed password lives in the OpenMetadata database, so `down -v` does not reset it |
 | Port already in use | Stop the other stack (e.g. `docker/development`) or the host server on 8585 |
 | Start from scratch | `dev-stack.sh down -v`, then drop and recreate the OpenMetadata database and `airflow_dev` |
