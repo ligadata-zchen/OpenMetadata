@@ -144,6 +144,12 @@ class TestEnvVars:
         assert values == {"${HDFS_OUTPUT}": "/user/out/"}
         assert missing == ["${SECRET_PATH}"]
 
+    def test_flare_master_env_as_plain_names_has_no_values(self):
+        values, missing = parse_env_variables({"envVariables": ["${RFS_FS_Live}", "HDFS_OUTPUT"]})
+
+        assert values == {}
+        assert missing == ["${HDFS_OUTPUT}", "${RFS_FS_Live}"]
+
     def test_flare_master_env_as_a_mapping(self):
         values, missing = parse_env_variables({"envVariables": {"${A}": "1", "B": ""}})
 
@@ -216,6 +222,7 @@ def flare_routes(dsl_calls):
         f"{DI}/pipeline/getDeployedPipelines": lambda auth: (200, {"data": DEPLOYED}),
         f"{DI}/masterEnv/getMasterEnv": lambda auth: (200, {"envVariables": [{"name": "LZ", "value": "/lz"}]}),
         f"{PORTAL}/pipeline/getDeployedDSL/p1/e1/3": dsl,
+        f"{PORTAL}/environments/getEnvironment/e1": lambda auth: (200, {"data": {"id": "e1", "parameters": []}}),
     }
 
 
@@ -263,6 +270,33 @@ class TestFlare:
         FlareClient(flare_config(token="stale"), session).environments()
 
         assert seen == ["Bearer stale", "Bearer tok1"]
+
+    def test_env_var_values_come_from_the_portal_environment_when_master_env_lists_names(self):
+        routes = flare_routes([])
+        routes[f"{DI}/masterEnv/getMasterEnv"] = lambda auth: (
+            200,
+            {"envVariables": ["${RFS_FS_Live}", "${HDFS_OUTPUT}"]},
+        )
+        routes[f"{PORTAL}/environments/getEnvironment/e1"] = lambda auth: (
+            200,
+            {"data": {"id": "e1", "parameters": [{"name": "RFS_FS_Live", "value": "rfs://live"}]}},
+        )
+        client = FlareClient(flare_config(), FakeFlare(routes))
+
+        values, missing = client.env_variables(client.environment("prod"))
+
+        assert values == {"${RFS_FS_Live}": "rfs://live"}
+        assert missing == ["${HDFS_OUTPUT}"]
+
+    def test_env_vars_still_resolve_from_master_env_when_the_portal_environment_fails(self):
+        routes = flare_routes([])
+        routes[f"{PORTAL}/environments/getEnvironment/e1"] = lambda auth: (500, {})
+        client = FlareClient(flare_config(), FakeFlare(routes))
+
+        values, missing = client.env_variables(client.environment("prod"))
+
+        assert values == {"${LZ}": "/lz"}
+        assert missing == []
 
     def test_an_unknown_environment_is_reported(self):
         session = FakeFlare(flare_routes([]))
