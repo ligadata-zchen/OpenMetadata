@@ -88,7 +88,7 @@ from metadata.ingestion.source.pipeline.liga_common.om_mapper import (
     LigaPlan,
     LineageSpec,
     MapperContext,
-    build_plan,
+    plan_unit,
 )
 from metadata.ingestion.source.pipeline.liga_common.reconcile import (
     ReconcileOptions,
@@ -194,8 +194,7 @@ class LigaSourceBase(PipelineServiceSource):
         context = MapperContext(self.engine.label, self.service_name)
         analyses = []
         for unit in self.client.units():
-            analysis = self.engine.analyse(unit, config, overrides)
-            analyses.append((analysis, build_plan(analysis, context)))
+            analyses.append(plan_unit(self.engine, unit, config, overrides, context))
             logger.info(f"{self.engine.label} unit [{unit.name}]: {len(unit.files)} DSL file(s)")
         return analyses
 

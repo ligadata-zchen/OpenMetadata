@@ -60,6 +60,7 @@ EnvVarLoader = Callable[[str], dict[str, str]]
 class DslFile:
     name: str
     text: str
+    module: str = ""  # sub-BSL of a BSL Designer unit; its files are analysed together
 
 
 @dataclass(frozen=True)
@@ -211,7 +212,7 @@ class BslApiFetcher(DslFetcher):
         selected, missing = self._selected()
         for bsl in selected:
             try:
-                files = tuple(DslFile(f.name, f.text) for f in self.client.files(bsl))
+                files = tuple(DslFile(f.name, f.text, f.module) for f in self.client.files(bsl))
             except BslDesignerError as exc:
                 yield DslUnit(bsl.name, (), failures=(f"{bsl.name}: {exc}",))
                 continue

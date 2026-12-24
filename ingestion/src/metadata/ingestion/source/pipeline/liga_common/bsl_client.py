@@ -54,6 +54,7 @@ class BslDesignerError(RuntimeError):
 class BslFile:
     name: str
     text: str
+    module: str  # the BSL or sub-BSL the file belongs to
 
 
 @dataclass(frozen=True)
@@ -81,7 +82,7 @@ def _file_name(bsl_name: str, dsl_file: dict, seen: set[str]) -> str:
 def _walk(node: dict, seen: set[str]) -> Iterator[BslFile]:
     name = str(node.get("bslName") or node.get("bslId") or "bsl")
     for dsl_file in node.get("files") or []:
-        yield BslFile(_file_name(name, dsl_file, seen), str(dsl_file.get("content") or ""))
+        yield BslFile(_file_name(name, dsl_file, seen), str(dsl_file.get("content") or ""), name)
     for sub in node.get("subBsls") or []:
         yield from _walk(sub, seen)
 
