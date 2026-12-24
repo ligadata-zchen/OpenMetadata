@@ -1,19 +1,19 @@
 # Liga-BSL
 In this section, we provide guides and references to use the Liga-BSL connector.
 
-Liga-BSL reads BSL modules - a module is a subfolder holding several DSL files - and publishes one pipeline per module, the landing zones and tables it reads and writes, and the table and column lineage between them. Each table and container also gets a `locationId` custom property: a stable id of its physical location that joins lineage across pipelines and services, including with Liga-DI.
+Liga-BSL reads BSL modules - a subfolder holding several DSL files, or a top-level BSL of the BSL Designer with its sub-BSLs - and publishes one pipeline per module, the landing zones and tables it reads and writes, and the table and column lineage between them. Each table and container also gets a `locationId` custom property: a stable id of its physical location that joins lineage across pipelines and services, including with Liga-DI.
 
 ## Requirements
 
-- The deployment team mounts the BSL volume read-only **at the same path on every ingestion runner** (Airflow workers, and the ingestion job pods when the Kubernetes runner is used).
-- The BSL API source is reserved for the upcoming BSL online API and cannot be used yet.
+- **Mounted Volume**: the deployment team mounts the BSL volume read-only **at the same path on every ingestion runner** (Airflow workers, and the ingestion job pods when the Kubernetes runner is used).
+- **BSL Designer**: the ingestion runner can reach the BSL Designer URL, and the user can read BSLs. Nothing is written to the BSL Designer.
 - The target database and storage services are created as Custom Database / Custom Storage services when they do not exist. Tables and containers that already exist are updated, never duplicated; one owned by another connector only gets its `locationId` and lineage.
 
 ## Connection Details
 
 $$section
 ### BSL Source $(id="dslSource")
-Where the BSL is read from: a **Mounted Volume** on the ingestion runner (default), or the **BSL API** once it is available.
+Where the BSL is read from: a **Mounted Volume** on the ingestion runner (default), or the **BSL Designer** online.
 $$
 
 $$section
@@ -37,8 +37,38 @@ $$section
 $$
 
 $$section
-### Host and Port $(id="hostPort")
-BSL API base URL. Reserved: the BSL API is not available yet.
+### BSL Designer URL $(id="hostPort")
+Base URL of the BSL Designer, e.g. `https://host:3955`. Its API is served under `/api`; a URL ending in `/api` is used as is.
+$$
+
+$$section
+### Username $(id="username")
+BSL Designer user (email).
+$$
+
+$$section
+### Password $(id="password")
+BSL Designer password. Stored encrypted.
+$$
+
+$$section
+### BSLs $(id="bsls")
+Top-level BSLs to ingest. Click **Browse** to list them, **Preview** to see a BSL's DSL files, and **Select** the BSLs. A BSL is stored by name, and every run reads its latest version together with its sub-BSLs. Leave empty to read every top-level BSL.
+$$
+
+$$section
+### Timeout $(id="timeout")
+HTTP timeout in seconds.
+$$
+
+$$section
+### Verify SSL $(id="verifySSL")
+`validate` checks the certificate against the CA certificate below, `ignore` skips the check (for a self-signed certificate), `no-ssl` uses the default certificate store.
+$$
+
+$$section
+### SSL Config $(id="sslConfig")
+CA certificate used when Verify SSL is `validate`.
 $$
 
 $$section
@@ -93,7 +123,7 @@ $$
 
 $$section
 ### Environment Variable Overrides $(id="envVarOverrides")
-`${VAR}` values that take precedence over Flare and the env vars file.
+`${VAR}` values that take precedence over Flare and the env vars file. For a BSL Designer source they are the only values.
 $$
 
 $$section

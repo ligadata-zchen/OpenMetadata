@@ -34,18 +34,27 @@ export const withSelection = (
   id: string
 ) => (isMultiple ? uniq([...((value as string[] | undefined) ?? []), id]) : id);
 
-/** Volume DSL files and deployed Flare pipelines have DSL text to preview. */
+const PREVIEWABLE_KINDS = new Set([Kind.File, Kind.Pipeline, Kind.Bsl]);
+
+/** Volume DSL files, deployed Flare pipelines and BSL Designer BSLs have DSL text to preview. */
 export const isPreviewable = (item: BrowseItem) =>
-  item.kind === Kind.File || item.kind === Kind.Pipeline;
+  PREVIEWABLE_KINDS.has(item.kind);
+
+const STORED_BY_NAME = new Set([Kind.Environment, Kind.Bsl]);
 
 /**
- * What picking `item` stores. A Flare environment is stored by name, so the connection reads
- * "prod" rather than a UUID; the runner resolves an environment by name or id, and pipelines
- * are stored by name too.
+ * What picking `item` stores. A Flare environment and a BSL are stored by name, so the
+ * connection reads "prod" or "DLH_DIM_SBSCRPTN" rather than a UUID; the runner resolves an
+ * environment by name or id and always reads a BSL's latest version, and pipelines are
+ * stored by name too.
  */
 export const selectionValue = (item: BrowseItem) =>
-  item.kind === Kind.Environment ? item.name : item.id;
+  STORED_BY_NAME.has(item.kind) ? item.name : item.id;
 
 /** Whether `item` is already picked; an environment saved by id before it was stored by name still counts. */
 export const isItemSelected = (selected: Set<string>, item: BrowseItem) =>
   selected.has(selectionValue(item)) || selected.has(item.id);
+
+/** What a Preview of `item` asks the runner for: a BSL by name (as it is ingested), else its path or id. */
+export const previewPath = (item: BrowseItem) =>
+  item.kind === Kind.Bsl ? item.name : item.path ?? item.id;

@@ -638,7 +638,8 @@ export enum VerifySSL {
  * Test Spark Engine Connection to test user provided configuration is valid or not.
  *
  * List what a Liga-DI / Liga-BSL source offers (Flare environments, deployed pipelines,
- * folders of the mounted volume) or preview one DSL, run on the ingestion runner.
+ * folders of the mounted volume, BSL Designer BSLs) or preview one DSL, run on the
+ * ingestion runner.
  */
 export interface TestServiceConnectionRequest {
     /**
@@ -798,7 +799,8 @@ export interface TestServiceConnectionRequest {
     action?: BrowseAction;
     /**
      * LIST_FOLDER: folder relative to the volume root path; empty lists the root. PREVIEW: DSL
-     * file relative to the volume root path, or the deployed pipeline name for a Flare source.
+     * file relative to the volume root path, the deployed pipeline name for a Flare source, or
+     * the top-level BSL name for a BSL Designer source.
      */
     path?: string;
 }
@@ -807,6 +809,7 @@ export interface TestServiceConnectionRequest {
  * What to list, or PREVIEW to read one DSL.
  */
 export enum BrowseAction {
+    ListBsls = "LIST_BSLS",
     ListEnvironments = "LIST_ENVIRONMENTS",
     ListFolder = "LIST_FOLDER",
     ListPipelines = "LIST_PIPELINES",
@@ -5257,7 +5260,8 @@ export enum SnowplowDeployment {
  * Where the BSL is read from: a mounted volume (default) or the BSL API once it is
  * available.
  *
- * Read BSL modules from the BSL online API. Reserved: the API is not available yet.
+ * Read BSLs from the BSL Designer online. Each selected top-level BSL, with its sub-BSLs,
+ * is one module; its latest version is read on every run.
  */
 export interface SlSource {
     /**
@@ -5277,8 +5281,6 @@ export interface SlSource {
     /**
      * Name of the Flare environment (stage, prod, ...) to ingest, as picked from the list; an
      * environment id also works.
-     *
-     * BSL environment to ingest.
      */
     environment?: string;
     /**
@@ -5287,6 +5289,8 @@ export interface SlSource {
     environmentName?: string;
     /**
      * Flare portal password.
+     *
+     * BSL Designer password.
      */
     password?: string;
     /**
@@ -5307,18 +5311,18 @@ export interface SlSource {
     /**
      * Flare portal token used instead of logging in. When username and password are also set, a
      * rejected token triggers a login.
-     *
-     * BSL API token.
      */
     token?: string;
     /**
      * Flare portal user.
+     *
+     * BSL Designer user (email).
      */
     username?: string;
     /**
      * Verify the TLS certificates of the Flare endpoints.
      */
-    verifySSL?: boolean;
+    verifySSL?: boolean | VerifySSL;
     /**
      * envVars.json (EnvKV) with the ${VAR} values, relative to Root Path or absolute. A
      * directory merges every JSON file in it.
@@ -5339,13 +5343,15 @@ export interface SlSource {
      */
     selections?: string[];
     /**
-     * BSL API base URL.
+     * Names of the top-level BSLs to ingest, as picked from the list. Empty ingests every
+     * top-level BSL.
      */
-    hostPort?: string;
+    bsls?: string[];
     /**
-     * BSL modules to ingest. Empty ingests every module.
+     * Base URL of the BSL Designer, e.g. https://host:3955. Its API is served under /api.
      */
-    modules?: string[];
+    hostPort?:  string;
+    sslConfig?: ConsumerConfigSSLClass;
 }
 
 /**
@@ -5353,7 +5359,7 @@ export interface SlSource {
  *
  * Mounted volume source type.
  *
- * BSL API source type.
+ * BSL Designer source type.
  */
 export enum SourceType {
     BslAPI = "BslApi",
@@ -6886,7 +6892,7 @@ export interface TestConnectionResult {
 }
 
 /**
- * One environment, pipeline, folder or file.
+ * One environment, pipeline, folder, file or BSL.
  */
 export interface BrowseItem {
     /**
@@ -6899,7 +6905,7 @@ export interface BrowseItem {
      */
     dslFileCount?: number;
     /**
-     * Identifier to store in the connection: environment id, pipeline name or relative path.
+     * Identifier of the item: environment id, pipeline name, relative path or BSL id.
      */
     id: string;
     /**
@@ -6919,7 +6925,7 @@ export interface BrowseItem {
      */
     status?: string;
     /**
-     * Deployed pipeline version.
+     * Deployed pipeline version, or latest BSL version.
      */
     version?: string;
 }
@@ -6928,6 +6934,7 @@ export interface BrowseItem {
  * Item kind.
  */
 export enum Kind {
+    Bsl = "bsl",
     Environment = "environment",
     File = "file",
     Folder = "folder",

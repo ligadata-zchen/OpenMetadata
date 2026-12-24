@@ -281,6 +281,54 @@ describe('LigaSourcePicker', () => {
     ).toBeInTheDocument();
   });
 
+  it('lists the BSL Designer BSLs and stores the selected name', async () => {
+    (browseLigaSource as jest.Mock).mockResolvedValue({
+      items: [
+        { id: 'b-1', name: 'DLH_DIM_SBSCRPTN', kind: Kind.Bsl, version: '1' },
+        { id: 'b-2', name: 'ATHRZD_PRSN', kind: Kind.Bsl, version: '1' },
+      ],
+    });
+    const { onChange } = renderPicker(BrowseAction.ListBsls, {
+      schema: { type: 'array', items: { type: 'string' } },
+      formData: ['ATHRZD_PRSN'],
+    } as Partial<FieldProps>);
+
+    fireEvent.click(
+      screen.getByTestId(`liga-source-browse-${BrowseAction.ListBsls}`)
+    );
+
+    expect(await screen.findByTestId('liga-source-select-b-2')).toBeDisabled();
+
+    fireEvent.click(screen.getByTestId('liga-source-select-b-1'));
+
+    expect(onChange).toHaveBeenCalledWith(['ATHRZD_PRSN', 'DLH_DIM_SBSCRPTN']);
+  });
+
+  it('previews a BSL by name', async () => {
+    (browseLigaSource as jest.Mock)
+      .mockResolvedValueOnce({
+        items: [{ id: 'b-1', name: 'DLH_DIM_SBSCRPTN', kind: Kind.Bsl }],
+      })
+      .mockResolvedValueOnce({ items: [], content: '// DLH.entity.dsl' });
+    renderPicker(BrowseAction.ListBsls, {
+      schema: { type: 'array', items: { type: 'string' } },
+    } as Partial<FieldProps>);
+
+    fireEvent.click(
+      screen.getByTestId(`liga-source-browse-${BrowseAction.ListBsls}`)
+    );
+    fireEvent.click(await screen.findByTestId('liga-source-preview-b-1'));
+
+    expect(await screen.findByText('// DLH.entity.dsl')).toBeInTheDocument();
+    expect(browseLigaSource).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        action: BrowseAction.Preview,
+        path: 'DLH_DIM_SBSCRPTN',
+      }),
+      expect.any(AbortSignal)
+    );
+  });
+
   it('cannot browse outside a Liga service form', () => {
     renderPicker(BrowseAction.ListEnvironments, {
       registry: {

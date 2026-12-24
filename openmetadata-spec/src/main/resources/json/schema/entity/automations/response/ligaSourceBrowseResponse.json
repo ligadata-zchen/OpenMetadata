@@ -8,11 +8,11 @@
   "definitions": {
     "browseItem": {
       "javaType": "org.openmetadata.schema.entity.automations.LigaSourceBrowseItem",
-      "description": "One environment, pipeline, folder or file.",
+      "description": "One environment, pipeline, folder, file or BSL.",
       "type": "object",
       "properties": {
         "id": {
-          "description": "Identifier to store in the connection: environment id, pipeline name or relative path.",
+          "description": "Identifier of the item: environment id, pipeline name, relative path or BSL id.",
           "type": "string"
         },
         "name": {
@@ -22,14 +22,14 @@
         "kind": {
           "description": "Item kind.",
           "type": "string",
-          "enum": ["environment", "pipeline", "folder", "file"]
+          "enum": ["environment", "pipeline", "folder", "file", "bsl"]
         },
         "path": {
           "description": "Path relative to the volume root path.",
           "type": "string"
         },
         "version": {
-          "description": "Deployed pipeline version.",
+          "description": "Deployed pipeline version, or latest BSL version.",
           "type": "string"
         },
         "status": {

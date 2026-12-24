@@ -1,13 +1,13 @@
 {
   "$id": "https://open-metadata.org/schema/entity/services/connections/pipeline/liga/bslApiSource.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "BSL API",
-  "description": "Read BSL modules from the BSL online API. Reserved: the API is not available yet.",
+  "title": "BSL Designer",
+  "description": "Read BSLs from the BSL Designer online. Each selected top-level BSL, with its sub-BSLs, is one module; its latest version is read on every run.",
   "javaType": "org.openmetadata.schema.services.connections.pipeline.liga.BslApiSource",
   "type": "object",
   "definitions": {
     "bslApiSourceType": {
-      "description": "BSL API source type.",
+      "description": "BSL Designer source type.",
       "type": "string",
       "enum": ["BslApi"],
       "default": "BslApi"
@@ -20,32 +20,45 @@
       "default": "BslApi"
     },
     "hostPort": {
-      "title": "Host and Port",
-      "description": "BSL API base URL.",
+      "title": "BSL Designer URL",
+      "description": "Base URL of the BSL Designer, e.g. https://host:3955. Its API is served under /api.",
       "type": "string",
       "format": "uri"
     },
-    "token": {
-      "title": "Token",
-      "description": "BSL API token.",
+    "username": {
+      "title": "Username",
+      "description": "BSL Designer user (email).",
+      "type": "string"
+    },
+    "password": {
+      "title": "Password",
+      "description": "BSL Designer password.",
       "type": "string",
       "format": "password"
     },
-    "environment": {
-      "title": "Environment",
-      "description": "BSL environment to ingest.",
-      "type": "string"
-    },
-    "modules": {
-      "title": "Modules",
-      "description": "BSL modules to ingest. Empty ingests every module.",
+    "bsls": {
+      "title": "BSLs",
+      "description": "Names of the top-level BSLs to ingest, as picked from the list. Empty ingests every top-level BSL.",
       "type": "array",
       "items": {
         "type": "string"
       },
       "uniqueItems": true
+    },
+    "timeout": {
+      "title": "Timeout",
+      "description": "HTTP timeout in seconds.",
+      "type": "integer",
+      "default": 60
+    },
+    "verifySSL": {
+      "$ref": "../../../../../security/ssl/verifySSLConfig.json#/definitions/verifySSL",
+      "default": "no-ssl"
+    },
+    "sslConfig": {
+      "$ref": "../../../../../security/ssl/verifySSLConfig.json#/definitions/sslConfig"
     }
   },
-  "required": ["sourceType", "hostPort"],
+  "required": ["sourceType", "hostPort", "username", "password"],
   "additionalProperties": false
 }

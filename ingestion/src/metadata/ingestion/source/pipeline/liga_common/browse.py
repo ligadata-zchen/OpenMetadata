@@ -10,7 +10,8 @@
 #  limitations under the License.
 """
 What the Liga service form offers to pick from: Flare environments, the deployed
-pipelines of one, or the folders and DSL files of the mounted volume; and the text of
+pipelines of one, the folders and DSL files of the mounted volume, or the top-level
+BSLs of the BSL Designer; and the text of
 one DSL to preview. Runs on the ingestion runner, which is the only place that reaches
 Flare and the volume. Never returns credentials or environment variable values: a
 preview is the DSL as stored, with its ${VAR} placeholders unresolved.
@@ -31,7 +32,7 @@ from metadata.generated.schema.entity.automations.response.ligaSourceBrowseRespo
     LigaSourceBrowseResponse,
 )
 from metadata.generated.schema.entity.services.connections.pipeline.liga.bslApiSource import (
-    BslApi,
+    BslDesigner,
 )
 from metadata.generated.schema.entity.services.connections.pipeline.liga.flareSource import (
     Flare4Api,
@@ -39,7 +40,7 @@ from metadata.generated.schema.entity.services.connections.pipeline.liga.flareSo
 from metadata.generated.schema.entity.services.connections.pipeline.liga.volumeSource import (
     MountedVolume,
 )
-from metadata.ingestion.source.pipeline.liga_common.fetchers import BSL_API_UNAVAILABLE
+from metadata.ingestion.source.pipeline.liga_common.bsl_client import BslDesignerClient, BslDesignerError
 from metadata.ingestion.source.pipeline.liga_common.flare_client import FlareClient, FlareError
 from metadata.ingestion.source.pipeline.liga_common.volume import (
     DEFAULT_LIST_LIMIT,
@@ -101,11 +102,18 @@ def _folder(source: MountedVolume, path: str) -> tuple[list[BrowseItem], bool]:
     return items, truncated
 
 
+def _bsls(source: BslDesigner, session: requests.Session | None) -> list[BrowseItem]:
+    return [
+        BrowseItem(id=b.id, name=b.name, kind=Kind.bsl, version=str(b.version), description=b.description)
+        for b in BslDesignerClient(source, session).bsls()
+    ]
+
+
 def _listing(request: LigaSourceBrowseRequest, session: requests.Session | None) -> tuple[list[BrowseItem], bool]:
     source = request.connection.config.dslSource
     action = request.action
-    if isinstance(source, BslApi):
-        raise BrowseError(BSL_API_UNAVAILABLE)
+    if action == BrowseAction.LIST_BSLS and isinstance(source, BslDesigner):
+        return _bsls(source, session), False
     if action == BrowseAction.LIST_FOLDER and isinstance(source, MountedVolume):
         return _folder(source, request.path or "")
     if action == BrowseAction.LIST_ENVIRONMENTS and isinstance(source, Flare4Api):
@@ -140,6 +148,14 @@ def _preview_pipeline(source: Flare4Api, name: str, session: requests.Session | 
     return _clipped(client.dsl(pipeline, env))
 
 
+def _preview_bsl(source: BslDesigner, name: str, session: requests.Session | None) -> tuple[str, bool]:
+    client = BslDesignerClient(source, session)
+    bsl = next((b for b in client.bsls() if b.name == name), None)
+    if bsl is None:
+        raise BrowseError(f"BSL [{name}] is not in the BSL Designer")
+    return _clipped("\n".join(f"// {f.name}\n{f.text.rstrip()}\n" for f in client.files(bsl)))
+
+
 def _preview(request: LigaSourceBrowseRequest, session: requests.Session | None) -> tuple[str, bool]:
     source = request.connection.config.dslSource
     if not request.path:
@@ -148,16 +164,16 @@ def _preview(request: LigaSourceBrowseRequest, session: requests.Session | None)
         return _preview_file(source, request.path)
     if isinstance(source, Flare4Api):
         return _preview_pipeline(source, request.path, session)
-    raise BrowseError(BSL_API_UNAVAILABLE)
+    return _preview_bsl(source, request.path, session)
 
 
 def browse(request: LigaSourceBrowseRequest, session: requests.Session | None = None) -> LigaSourceBrowseResponse:
-    """`session` is the HTTP session Flare calls go through (tests pass a fake one)."""
+    """`session` is the HTTP session Flare / BSL Designer calls go through (tests pass a fake one)."""
     try:
         if request.action == BrowseAction.PREVIEW:
             content, truncated = _preview(request, session)
             return LigaSourceBrowseResponse(items=[], content=content, truncated=truncated)
         items, truncated = _listing(request, session)
         return LigaSourceBrowseResponse(items=items[:DEFAULT_LIST_LIMIT], truncated=truncated)
-    except (BrowseError, FlareError, VolumePathError) as exc:
+    except (BrowseError, BslDesignerError, FlareError, VolumePathError) as exc:
         return LigaSourceBrowseResponse(items=[], error=str(exc))

@@ -34,7 +34,7 @@ export interface LigaSourceBrowseResponse {
 }
 
 /**
- * One environment, pipeline, folder or file.
+ * One environment, pipeline, folder, file or BSL.
  */
 export interface BrowseItem {
     /**
@@ -47,7 +47,7 @@ export interface BrowseItem {
      */
     dslFileCount?: number;
     /**
-     * Identifier to store in the connection: environment id, pipeline name or relative path.
+     * Identifier of the item: environment id, pipeline name, relative path or BSL id.
      */
     id: string;
     /**
@@ -67,7 +67,7 @@ export interface BrowseItem {
      */
     status?: string;
     /**
-     * Deployed pipeline version.
+     * Deployed pipeline version, or latest BSL version.
      */
     version?: string;
 }
@@ -76,6 +76,7 @@ export interface BrowseItem {
  * Item kind.
  */
 export enum Kind {
+    Bsl = "bsl",
     Environment = "environment",
     File = "file",
     Folder = "folder",
