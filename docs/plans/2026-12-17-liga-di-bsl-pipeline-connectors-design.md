@@ -25,7 +25,7 @@ ingestion sink. Entities that already exist are updated in place and versioned b
 | D2 | Two separate service types: `LigaDI` (display **Liga-DI**) and `LigaBSL` (display **Liga-BSL**). |
 | D3 | Code is **imported (copied)** from `ligameta-poc`; nothing in `ligameta-poc` is changed. |
 | D4 | Liga-DI DSL source: **Flare 4 API by default**, mounted volume optional. |
-| D5 | Liga-BSL DSL source: **mounted volume by default**; a BSL online API is reserved in the schema and the fetcher interface now, implemented when the API exists. A BSL *definition* is a **subfolder** containing multiple `.dsl` files. |
+| D5 | Liga-BSL DSL source: **mounted volume by default**; a BSL online API is reserved in the schema and the fetcher interface now, implemented when the API exists. A BSL *definition* is a **subfolder** containing multiple `.dsl` files. *As built (2026-12-24): the BSL Designer source is implemented — see §17.* |
 | D6 | User selects a Flare **environment** (stage, prod, …) from a list, or **browses** the mounted volume to pick DSL files / BSL subfolders — from the service form. |
 | D7 | Tables/containers: **check existence; if present update, else create** — for all exported objects. Versioning comes from OpenMetadata entity versioning (§9.5). |
 | D8 | Keep the **`locationId`** custom property — the cross-pipeline / cross-service join key. |
@@ -663,6 +663,7 @@ Where the build differs from the plan above, the code wins:
 | Three RJSF widgets | one RJSF *field* `LigaSourcePicker` (`ui:field`, action in `ui:options`) that keeps the default input / chips and adds Browse | string arrays render through `CoreArrayField`, which ignores `ui:widget` |
 | Browse lifecycle in a hook | `rest/ligaSourceAPI.ts` (`browseLigaSource`): create → trigger → poll → always delete | layer rules: `*.utils.ts` stays pure, `utils/` may not import `components/` |
 | D13: env-var values from `getMasterEnv` | values from the portal environment's `parameters` (`/environments/getEnvironment/{id}`); masterEnv supplies the names, and its values win where present | this Flare build's `getMasterEnv` returns `envVariables` as bare names with no values (PR #3) |
+| D5: BSL online API reserved (`BslApiFetcher` stub) | **BSL Designer** source: `liga/bslApiSource.json` (URL, username, password, `bsls`, SSL); `bsl_client.py` reads `GET /api/bsl/all/latest` and `GET /api/bsl/{id}/{version}/dsl`; one module unit / pipeline per top-level BSL with its sub-BSLs, latest version, stored by name; browse `LIST_BSLS`, preview by name | the BSL Designer API exists (OpenAPI at `/api/v3/api-docs`); its DSL tree maps onto the volume's module folders |
 
 Behaviour worth knowing:
 
