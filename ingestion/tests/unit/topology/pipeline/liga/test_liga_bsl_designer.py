@@ -252,3 +252,128 @@ class TestBrowse:
 
         assert response.items == []
         assert "rejected the login" in response.error
+
+
+class TestParseDslCheck:
+    """Python ANTLR needs tens of seconds for some BSL entity files, past the 60 s step budget."""
+
+    class Fetcher:
+        def __init__(self, units):
+            self.client = self
+            self._units = units
+
+        def units(self):
+            return iter(self._units)
+
+    class Connection:
+        def __init__(self):
+            self.parsed = []
+
+        def parse_errors(self, unit):
+            self.parsed.append(unit)
+            return []
+
+    def run(self, units):
+        from metadata.ingestion.source.pipeline.liga_common.connection import LigaChecks
+        from metadata.ingestion.source.pipeline.liga_common.fetchers import DslFile, DslUnit
+
+        connection = self.Connection()
+        built = [DslUnit(name, tuple(DslFile(f, t) for f, t in files), failures=fails) for name, files, fails in units]
+        evidence = LigaChecks(self.Fetcher(built), connection).parse_dsl()
+        return evidence, connection.parsed
+
+    def test_only_the_smallest_file_of_the_first_unit_is_parsed(self):
+        evidence, parsed = self.run(
+            [
+                ("ORDERS", [("ORDERS.entity.dsl", "x" * 500), ("ORDERS.caches.dsl", "x" * 20)], ()),
+                ("B", [("b", "y")], ()),
+            ]
+        )
+
+        (unit,) = parsed
+        assert [f.name for f in unit.files] == ["ORDERS.caches.dsl"]
+        assert "ORDERS.caches.dsl" in evidence.summary
+
+    def test_a_unit_that_brought_no_files_is_skipped(self):
+        _, parsed = self.run([("BROKEN", [], ("BROKEN: HTTP 500",)), ("ORDERS", [("ORDERS.entity.dsl", "x")], ())])
+
+        assert [u.name for u in parsed] == ["ORDERS"]
+
+
+def _moved(text, moves):
+    for path_from, path_to in moves:
+        text = text.replace(path_from, path_to)
+    return text
+
+
+class TestSubBslDestinations:
+    """Sub-BSLs reuse destination names (CustomerEntityDest1, retainZ) for different paths."""
+
+    @staticmethod
+    def vas_files(moves=()):
+        kinds = {
+            "entity.dsl": "ENTITY",
+            "entity.upd.state1.dsl": "UPDATER_AND_SNAPSHOT",
+            "cahces.dsl": "POPULATE_CACHE",
+        }
+        return [
+            dsl(
+                next((k for suffix, k in kinds.items() if f.name.endswith(suffix)), "CACHE"),
+                _moved(f.read_text(), moves),
+            )
+            for f in sorted(VAS.glob("*.dsl"))
+        ]
+
+    def plan(self):
+        from metadata.ingestion.source.pipeline.liga_common.om_mapper import MapperContext, plan_unit
+
+        tree = node(
+            "v",
+            "VAS",
+            self.vas_files(),
+            [
+                node(
+                    "v2",
+                    "VAS_B",
+                    self.vas_files(
+                        [("/FlareData/output_8/", "/FlareData/output_9/"), ("/user/hive/siq/", "/user/hive/siq_b/")]
+                    ),
+                )
+            ],
+        )
+        bsl, _ = client({"v": tree})
+        (unit,) = BslApiFetcher(config(), client=bsl).units()
+        publish = PublishConfig("db", "lz", "svc", include_dsl_objects=True)
+        return plan_unit(LIGA_BSL_ENGINE, unit, publish, {}, MapperContext("Liga-BSL", "svc"))
+
+    def test_a_name_shared_by_different_locations_becomes_one_container_per_sub_bsl(self):
+        analysis, plan = self.plan()
+        containers = {a.request.name.root: a.request for a in plan.assets if a.kind == "container"}
+
+        assert analysis.errors == []
+        assert "VasData" not in containers
+        assert containers["VAS_VasData"].prefix != containers["VAS_B_VasData"].prefix
+        assert {containers["VAS_VasData"].displayName, containers["VAS_B_VasData"].displayName} == {"VasData"}
+
+    def test_a_name_with_the_same_location_stays_one_container(self):
+        _, plan = self.plan()
+        names = [a.request.name.root for a in plan.assets if a.kind == "container"]
+
+        assert names.count("vp_mod_banks_lz") == 1
+        assert len(names) == len(set(names))
+
+    def test_lineage_reaches_each_sub_bsl_container(self):
+        _, plan = self.plan()
+        ends = {edge.from_fqn for edge in plan.lineage} | {edge.to_fqn for edge in plan.lineage}
+
+        assert {"lz.VAS_vas_ma", "lz.VAS_B_vas_ma"} <= ends
+        assert "lz.vas_ma" not in ends
+        assert {edge.pipeline for edge in plan.lineage} == {"VAS"}
+
+    def test_the_bsl_is_one_pipeline_with_every_file_and_its_version(self):
+        _, plan = self.plan()
+        (pipeline,) = plan.pipelines
+
+        assert pipeline.name == "VAS"
+        assert len(pipeline.request.tasks) == 2 * len(list(VAS.glob("*.dsl")))
+        assert pipeline.request.extension.root["ligaVersion"] == "2"

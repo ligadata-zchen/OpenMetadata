@@ -121,6 +121,7 @@ admin@open-metadata.org / admin, then Settings → Services → Pipelines → Ad
 | Verify SSL | `ignore` for a self-signed certificate, or `validate` with its CA certificate |
 | BSLs | **Browse** lists the top-level BSLs; **Preview** shows all DSL files of a BSL and its sub-BSLs; **Select** stores the BSL by name. Empty = every top-level BSL |
 | Result | One pipeline per selected BSL (its sub-BSLs included), read at its latest version on every run; the version is recorded as `ligaVersion` |
+| Containers | Each sub-BSL is analysed on its own. A destination name that sub-BSLs use for different paths (e.g. `CustomerEntityDest1`) becomes one container per sub-BSL, named `<sub-BSL>_<name>` with the original as display name |
 | `${VAR}` values | Only from **Environment Variable Overrides** in the form |
 
 Watch an agent run in the Airflow UI (http://localhost:8080) or with `dev-stack.sh logs ingestion`.
