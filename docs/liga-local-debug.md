@@ -22,6 +22,7 @@ volume, run Test Connection and run the Metadata agent. Nothing is built locally
 | Containers looked up with container fields (no "Invalid field name columns") | [#2](https://github.com/ligadata-zchen/OpenMetadata/pull/2) | No | Yes |
 | Flare environment stored by name | #2 | No | Yes |
 | `${VAR}` values from the Flare portal environment | [#3](https://github.com/ligadata-zchen/OpenMetadata/pull/3) | No | Yes |
+| **BSL Designer** source for Liga-BSL (list, select, preview, ingest BSLs online) | pending | No | No — needs images built after it merges |
 
 Use `2.1.2-liga.4` (or later). With older images, test the forms on the :3000 dev UI.
 
@@ -64,6 +65,7 @@ safe. It derives every server/runner variable from these keys:
 | `DSL_PIPELINE_FOLDER` / `BSL_PIPELINE_FOLDER` | Mounted into the runner at `/opt/liga/dsl` and `/opt/liga/bsl` (relative paths resolve under `LIGA_POC_ROOT`, default `../ligameta-poc`) |
 | `OPENSEARCH_ADMIN_PASSWORD` | Required by the compose file (`OPENSEARCH_INITIAL_ADMIN_PASSWORD` of the local OpenSearch). Unused while its security plugin is disabled, but the image refuses to start without it; it is read from here so no password sits in a tracked file |
 | `FLARE_URL`, `FLARE_DI_URL`, `FLARE_USER`, `FLARE_PASSWORD`, `FLARE_DI_AUTH` | Not read by the stack; copy them into the Liga-DI service form |
+| `BSLDESIGNER_URL`, `BSLDESIGNER_USER`, `BSLDESIGNER_PASSWORD` | Not read by the stack; copy them into a Liga-BSL form with the **BSL Designer** source. Use the base URL (`https://<host>:3955`), not the `/bsl-list` page `BSLDESIGNER_URL` points at |
 
 Optional overrides (any derived name set in `.env.local` wins): `OM_SERVER_IMAGE`,
 `OM_INGESTION_IMAGE`, `AIRFLOW_DB` (default `airflow_dev`), `LIGA_POC_ROOT`, `LIGA_DSL_DIR`,
@@ -109,6 +111,17 @@ admin@open-metadata.org / admin, then Settings → Services → Pipelines → Ad
 | Publish options | Database / storage service: new names such as `liga_dev_db`, `liga_dev_lz` — created as Custom services | same |
 | Verify | **Test Connection** | same |
 | Run | Save → add a Metadata agent → Run | same |
+
+**Liga-BSL from the BSL Designer** (source **BSL Designer**):
+
+| Step | Value |
+|---|---|
+| BSL Designer URL | `https://<host>:3955` (`/api` is added; a URL ending in `/api` is used as is) |
+| Username / Password | `BSLDESIGNER_USER` / `BSLDESIGNER_PASSWORD` |
+| Verify SSL | `ignore` for a self-signed certificate, or `validate` with its CA certificate |
+| BSLs | **Browse** lists the top-level BSLs; **Preview** shows all DSL files of a BSL and its sub-BSLs; **Select** stores the BSL by name. Empty = every top-level BSL |
+| Result | One pipeline per selected BSL (its sub-BSLs included), read at its latest version on every run; the version is recorded as `ligaVersion` |
+| `${VAR}` values | Only from **Environment Variable Overrides** in the form |
 
 Watch an agent run in the Airflow UI (http://localhost:8080) or with `dev-stack.sh logs ingestion`.
 Expected result: pipelines under the Liga service, tables/containers under the target services,
@@ -255,6 +268,7 @@ The launch configs load `.vscode/om-dev.env` (written by the `liga: dev env` pre
 | Test Connection or Browse times out | `GET /api/v1/services/ingestionPipelines/status` (as admin) should return `"platform":"Airflow"` with code 200; the runner must reach `http://openmetadata-server:8585` |
 | "rootPath not found on the runner" | The folder is not mounted: check `LIGA_DSL_DIR` / `LIGA_BSL_DIR` and `docker exec liga_dev_ingestion ls /opt/liga` |
 | Flare calls fail from the runner | `docker exec liga_dev_ingestion curl -s -o /dev/null -w '%{http_code}' <FLARE_URL>` |
+| BSL Designer: "rejected the login" / SSL errors | Check the username and password; for a self-signed certificate set Verify SSL to `ignore`. From the runner: `docker exec liga_dev_ingestion curl -sk -o /dev/null -w '%{http_code}' https://<host>:3955/api/v3/api-docs` |
 | Service form shows no connection fields; "No filter patterns are available" | The bundled schemas under `openmetadata-ui/.../ui/public/jsons/connectionSchemas/` lack the connector: run `yarn parse-schema` in the UI folder after any connection-schema change, restart `dev-stack.sh ui` (Vite lists `public/` only at startup), and commit the generated JSONs. The :8585 UI needs a server image built after that |
 | UI on :3000: "does not provide an export named 'default'" (e.g. `generated/antlr/EntityLinkParser.js`) | Generated files were rewritten while Vite was running (`yarn install` / `js-antlr` / `make generate`) and Vite cached the half-written, empty file. `touch` the file (e.g. `touch src/generated/antlr/*.js`) or restart `dev-stack.sh ui`, then reload |
 | `yarn start`: "There are no scenarios" | That is Ubuntu's `cmdtest` `yarn`; use `dev-stack.sh ui`, or `npm install -g yarn@1.22.22` under the nvm Node |

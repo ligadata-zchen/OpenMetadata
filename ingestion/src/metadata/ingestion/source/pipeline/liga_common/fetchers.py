@@ -21,13 +21,18 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from metadata.generated.schema.entity.services.connections.pipeline.liga.bslApiSource import (
-    BslApi,
+    BslDesigner,
 )
 from metadata.generated.schema.entity.services.connections.pipeline.liga.flareSource import (
     Flare4Api,
 )
 from metadata.generated.schema.entity.services.connections.pipeline.liga.volumeSource import (
     MountedVolume,
+)
+from metadata.ingestion.source.pipeline.liga_common.bsl_client import (
+    BslDesignerClient,
+    BslDesignerError,
+    BslRef,
 )
 from metadata.ingestion.source.pipeline.liga_common.flare_client import (
     FlareClient,
@@ -49,7 +54,6 @@ from metadata.utils.logger import ingestion_logger
 logger = ingestion_logger()
 
 EnvVarLoader = Callable[[str], dict[str, str]]
-BSL_API_UNAVAILABLE = "The BSL API is not available yet; use a Mounted Volume source"
 
 
 @dataclass(frozen=True)
@@ -188,19 +192,39 @@ class VolumeFetcher(DslFetcher):
 
 
 class BslApiFetcher(DslFetcher):
-    """Reserved for the BSL online API: list modules, return each module's files as one unit."""
+    """Latest version of the selected top-level BSLs of the BSL Designer; one module unit per BSL."""
 
-    def __init__(self, config: BslApi) -> None:
+    def __init__(self, config: BslDesigner, client: BslDesignerClient | None = None) -> None:
         self.config = config
+        self.client = client or BslDesignerClient(config)
+
+    def _selected(self) -> tuple[list[BslRef], list[str]]:
+        """The selected BSLs, and the selected names the Designer no longer has."""
+        bsls = self.client.bsls()
+        wanted = list(self.config.bsls or [])
+        if not wanted:
+            return bsls, []
+        by_name = {bsl.name: bsl for bsl in bsls}
+        return [by_name[name] for name in wanted if name in by_name], [n for n in wanted if n not in by_name]
 
     def units(self) -> Iterator[DslUnit]:
-        raise NotImplementedError(BSL_API_UNAVAILABLE)
+        selected, missing = self._selected()
+        for bsl in selected:
+            try:
+                files = tuple(DslFile(f.name, f.text) for f in self.client.files(bsl))
+            except BslDesignerError as exc:
+                yield DslUnit(bsl.name, (), failures=(f"{bsl.name}: {exc}",))
+                continue
+            facts = {bsl.name: PipelineFacts(bsl.id, str(bsl.version), None, bsl.created_by)}
+            yield DslUnit(bsl.name, files, facts=facts, is_module=True)
+        for name in missing:
+            yield DslUnit(name, (), failures=(f"{name}: no such BSL in the BSL Designer",))
 
     def check_access(self) -> str:
-        raise NotImplementedError(BSL_API_UNAVAILABLE)
+        return f"BSL Designer {self.client.api_url}: {len(self.client.bsls())} BSL(s)"
 
     def list_sources(self) -> list[str]:
-        raise NotImplementedError(BSL_API_UNAVAILABLE)
+        return [bsl.name for bsl in self._selected()[0]]
 
 
 def build_fetcher(dsl_source, load_env_vars: EnvVarLoader, per_module: bool, pipeline_filter=None) -> DslFetcher:
@@ -209,6 +233,6 @@ def build_fetcher(dsl_source, load_env_vars: EnvVarLoader, per_module: bool, pip
         return FlareDIFetcher(dsl_source, pipeline_filter)
     if isinstance(dsl_source, MountedVolume):
         return VolumeFetcher(dsl_source, load_env_vars, per_module)
-    if isinstance(dsl_source, BslApi):
+    if isinstance(dsl_source, BslDesigner):
         return BslApiFetcher(dsl_source)
     raise ValueError(f"Unsupported DSL source [{type(dsl_source).__name__}]")

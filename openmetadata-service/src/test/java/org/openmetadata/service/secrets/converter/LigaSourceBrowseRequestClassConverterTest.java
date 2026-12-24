@@ -10,6 +10,7 @@ import org.openmetadata.schema.entity.automations.LigaSourceBrowseRequest;
 import org.openmetadata.schema.entity.automations.Workflow;
 import org.openmetadata.schema.services.connections.pipeline.LigaBSLConnection;
 import org.openmetadata.schema.services.connections.pipeline.LigaDIConnection;
+import org.openmetadata.schema.services.connections.pipeline.liga.BslApiSource;
 import org.openmetadata.schema.services.connections.pipeline.liga.FlareSource;
 import org.openmetadata.schema.services.connections.pipeline.liga.VolumeSource;
 import org.openmetadata.service.exception.InvalidServiceConnectionException;
@@ -71,6 +72,29 @@ class LigaSourceBrowseRequestClassConverterTest {
         assertInstanceOf(LigaBSLConnection.class, request.getConnection().getConfig());
     VolumeSource source = assertInstanceOf(VolumeSource.class, config.getDslSource());
     assertEquals("/opt/bsl", source.getRootPath());
+  }
+
+  @Test
+  void bslDesignerSourceIsTypedSoItsPasswordCanBeMaskedAndEncrypted() {
+    LigaSourceBrowseRequest request =
+        (LigaSourceBrowseRequest)
+            converter.convert(
+                browseRequest(
+                    "LigaBSL",
+                    Map.of(
+                        "sourceType",
+                        "BslApi",
+                        "hostPort",
+                        "https://bsl:3955",
+                        "username",
+                        "me@example.com",
+                        "password",
+                        "s3cret")));
+
+    LigaBSLConnection config =
+        assertInstanceOf(LigaBSLConnection.class, request.getConnection().getConfig());
+    BslApiSource source = assertInstanceOf(BslApiSource.class, config.getDslSource());
+    assertEquals("s3cret", source.getPassword());
   }
 
   /** The runner executes the request with its credentials, so only Liga connections pass. */

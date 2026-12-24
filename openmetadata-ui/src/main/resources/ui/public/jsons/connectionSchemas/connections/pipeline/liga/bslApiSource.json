@@ -1,11 +1,11 @@
 {
-  "title": "BSL API",
-  "description": "Read BSL modules from the BSL online API. Reserved: the API is not available yet.",
+  "title": "BSL Designer",
+  "description": "Read BSLs from the BSL Designer online. Each selected top-level BSL, with its sub-BSLs, is one module; its latest version is read on every run.",
   "javaType": "org.openmetadata.schema.services.connections.pipeline.liga.BslApiSource",
   "type": "object",
   "definitions": {
     "bslApiSourceType": {
-      "description": "BSL API source type.",
+      "description": "BSL Designer source type.",
       "type": "string",
       "enum": [
         "BslApi"
@@ -17,42 +17,115 @@
     "sourceType": {
       "title": "Source Type",
       "default": "BslApi",
-      "description": "BSL API source type.",
+      "description": "BSL Designer source type.",
       "type": "string",
       "enum": [
         "BslApi"
       ]
     },
     "hostPort": {
-      "title": "Host and Port",
-      "description": "BSL API base URL.",
+      "title": "BSL Designer URL",
+      "description": "Base URL of the BSL Designer, e.g. https://host:3955. Its API is served under /api.",
       "type": "string",
       "format": "uri"
     },
-    "token": {
-      "title": "Token",
-      "description": "BSL API token.",
+    "username": {
+      "title": "Username",
+      "description": "BSL Designer user (email).",
+      "type": "string"
+    },
+    "password": {
+      "title": "Password",
+      "description": "BSL Designer password.",
       "type": "string",
       "format": "password"
     },
-    "environment": {
-      "title": "Environment",
-      "description": "BSL environment to ingest.",
-      "type": "string"
-    },
-    "modules": {
-      "title": "Modules",
-      "description": "BSL modules to ingest. Empty ingests every module.",
+    "bsls": {
+      "title": "BSLs",
+      "description": "Names of the top-level BSLs to ingest, as picked from the list. Empty ingests every top-level BSL.",
       "type": "array",
       "items": {
         "type": "string"
       },
       "uniqueItems": true
+    },
+    "timeout": {
+      "title": "Timeout",
+      "description": "HTTP timeout in seconds.",
+      "type": "integer",
+      "default": 60
+    },
+    "verifySSL": {
+      "default": "no-ssl",
+      "title": "Verify SSL",
+      "description": "Client SSL verification. Make sure to configure the SSLConfig if enabled.",
+      "javaType": "org.openmetadata.schema.security.ssl.VerifySSL",
+      "type": "string",
+      "enum": [
+        "no-ssl",
+        "ignore",
+        "validate"
+      ]
+    },
+    "sslConfig": {
+      "title": "SSL Config",
+      "description": "Client SSL configuration",
+      "javaType": "org.openmetadata.schema.security.ssl.SSLConfig",
+      "mask": true,
+      "oneOf": [
+        {
+          "title": "Validate SSL Client Config",
+          "description": "OpenMetadata Client configured to validate SSL certificates.",
+          "type": "object",
+          "javaType": "org.openmetadata.schema.security.ssl.ValidateSSLClientConfig",
+          "additionalProperties": false,
+          "properties": {
+            "caCertificate": {
+              "title": "CA Certificate",
+              "description": "The CA certificate used for SSL validation.",
+              "type": "string",
+              "format": "password",
+              "accept": [
+                ".pem",
+                ".crt",
+                ".cer"
+              ],
+              "uiFieldType": "fileOrInput"
+            },
+            "sslCertificate": {
+              "title": "SSL Certificate",
+              "description": "The SSL certificate used for client authentication.",
+              "type": "string",
+              "format": "password",
+              "accept": [
+                ".pem",
+                ".crt",
+                ".cer"
+              ],
+              "uiFieldType": "fileOrInput"
+            },
+            "sslKey": {
+              "title": "SSL Key",
+              "description": "The private key associated with the SSL certificate.",
+              "type": "string",
+              "format": "password",
+              "accept": [
+                ".pem",
+                ".crt",
+                ".cer"
+              ],
+              "uiFieldType": "fileOrInput"
+            }
+          }
+        }
+      ]
     }
   },
   "required": [
     "sourceType",
-    "hostPort"
+    "hostPort",
+    "username",
+    "password"
   ],
   "additionalProperties": false
 }

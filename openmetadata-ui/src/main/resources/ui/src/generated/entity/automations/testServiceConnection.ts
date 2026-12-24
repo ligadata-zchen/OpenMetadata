@@ -4680,7 +4680,8 @@ export enum SnowplowDeployment {
  * Where the BSL is read from: a mounted volume (default) or the BSL API once it is
  * available.
  *
- * Read BSL modules from the BSL online API. Reserved: the API is not available yet.
+ * Read BSLs from the BSL Designer online. Each selected top-level BSL, with its sub-BSLs,
+ * is one module; its latest version is read on every run.
  */
 export interface SlSource {
     /**
@@ -4700,8 +4701,6 @@ export interface SlSource {
     /**
      * Name of the Flare environment (stage, prod, ...) to ingest, as picked from the list; an
      * environment id also works.
-     *
-     * BSL environment to ingest.
      */
     environment?: string;
     /**
@@ -4710,6 +4709,8 @@ export interface SlSource {
     environmentName?: string;
     /**
      * Flare portal password.
+     *
+     * BSL Designer password.
      */
     password?: string;
     /**
@@ -4730,18 +4731,18 @@ export interface SlSource {
     /**
      * Flare portal token used instead of logging in. When username and password are also set, a
      * rejected token triggers a login.
-     *
-     * BSL API token.
      */
     token?: string;
     /**
      * Flare portal user.
+     *
+     * BSL Designer user (email).
      */
     username?: string;
     /**
      * Verify the TLS certificates of the Flare endpoints.
      */
-    verifySSL?: boolean;
+    verifySSL?: boolean | VerifySSL;
     /**
      * envVars.json (EnvKV) with the ${VAR} values, relative to Root Path or absolute. A
      * directory merges every JSON file in it.
@@ -4762,13 +4763,15 @@ export interface SlSource {
      */
     selections?: string[];
     /**
-     * BSL API base URL.
+     * Names of the top-level BSLs to ingest, as picked from the list. Empty ingests every
+     * top-level BSL.
      */
-    hostPort?: string;
+    bsls?: string[];
     /**
-     * BSL modules to ingest. Empty ingests every module.
+     * Base URL of the BSL Designer, e.g. https://host:3955. Its API is served under /api.
      */
-    modules?: string[];
+    hostPort?:  string;
+    sslConfig?: ConsumerConfigSSLClass;
 }
 
 /**
@@ -4776,7 +4779,7 @@ export interface SlSource {
  *
  * Mounted volume source type.
  *
- * BSL API source type.
+ * BSL Designer source type.
  */
 export enum SourceType {
     BslAPI = "BslApi",

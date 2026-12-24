@@ -39,6 +39,7 @@ import {
   isItemSelected,
   isPreviewable,
   parentPath,
+  previewPath,
   selectedValues,
   selectionValue,
   withSelection,
@@ -284,7 +285,7 @@ const LigaSourcePicker = (props: FieldProps) => {
             {
               ...context,
               action: BrowseAction.Preview,
-              path: item.path ?? item.id,
+              path: previewPath(item),
             },
             controller.signal
           )

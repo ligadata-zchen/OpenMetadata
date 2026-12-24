@@ -72,10 +72,12 @@ def test_flare_actions_need_a_flare_source():
     assert "not available for a MountedVolume source" in response.error
 
 
-def test_the_bsl_api_is_not_available_yet():
-    response = browse(request("LIST_FOLDER", {"sourceType": "BslApi", "hostPort": "http://bsl"}))
+def test_folder_browsing_needs_a_volume_source():
+    designer = {"sourceType": "BslApi", "hostPort": "http://bsl", "username": "me", "password": "pw"}
 
-    assert "not available yet" in response.error
+    response = browse(request("LIST_FOLDER", designer))
+
+    assert "not available for a BslDesigner source" in response.error
 
 
 def test_a_dsl_file_is_previewed_as_stored():

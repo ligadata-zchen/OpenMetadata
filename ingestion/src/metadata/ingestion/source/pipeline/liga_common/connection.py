@@ -23,10 +23,10 @@ from metadata.core.connections.test_connection.checks.rest import fetch_list, ve
 from metadata.generated.schema.entity.services.databaseService import DatabaseService
 from metadata.generated.schema.entity.services.storageService import StorageService
 from metadata.ingestion.connections.connection import BaseConnection
+from metadata.ingestion.source.pipeline.liga_common.bsl_client import BslDesignerError
 from metadata.ingestion.source.pipeline.liga_common.custom_properties import LIGA_PROPERTIES
 from metadata.ingestion.source.pipeline.liga_common.engine import LigaEngine, PublishConfig
 from metadata.ingestion.source.pipeline.liga_common.fetchers import (
-    BSL_API_UNAVAILABLE,
     DslFetcher,
     DslUnit,
     build_fetcher,
@@ -57,7 +57,14 @@ LIGA_ERRORS = ErrorPack(
         fix="The Root Path or a selection is not on this ingestion runner. Ask the deployment team to mount the "
         "DSL volume at the same path on every runner, and check the Root Path.",
     ),
-    when(Matchers.exception(NotImplementedError)).diagnose("BSL API not available", fix=BSL_API_UNAVAILABLE),
+    when(Matchers.contains("BSL Designer rejected the login")).diagnose(
+        "BSL Designer login rejected", fix="Check the BSL Designer Username and Password."
+    ),
+    when(Matchers.exception(BslDesignerError)).diagnose(
+        "BSL Designer request failed",
+        fix="Check the BSL Designer URL is reachable from the ingestion runner. For a self-signed certificate, "
+        "set Verify SSL to ignore, or give its CA certificate.",
+    ),
     when(Matchers.contains("rejected the login")).diagnose(
         "Flare login rejected", fix="Check the Flare Username and Password, or the Portal Token."
     ),
