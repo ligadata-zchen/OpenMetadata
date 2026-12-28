@@ -25,8 +25,8 @@ from metadata.ingestion.source.mlmodel.ligamlflow.client import LigaMlflowClient
 
 if TYPE_CHECKING:
     from metadata.core.connections.test_connection import ChecksProvider
-    from metadata.generated.schema.entity.services.connections.mlmodel.ligaMlflowConnection import (
-        LigaMlflowConnection as LigaMlflowConnectionConfig,
+    from metadata.generated.schema.entity.services.connections.mlmodel.ligaMLflowConnection import (
+        LigaMLflowConnection as LigaMLflowConnectionConfig,
     )
     from metadata.ingestion.connections.connection import Borrowed
     from metadata.ingestion.ometa.ometa_api import OpenMetadata
@@ -56,7 +56,7 @@ LIGA_MLFLOW_ERRORS = ErrorPack(
 
 
 class LigaMlflowChecks:
-    def __init__(self, client: Borrowed[LigaMlflowClient], connection: LigaMlflowConnection) -> None:
+    def __init__(self, client: Borrowed[LigaMlflowClient], connection: LigaMLflowConnection) -> None:
         self._client = client
         self._connection = connection
         self.errors = LIGA_MLFLOW_ERRORS
@@ -88,8 +88,8 @@ class LigaMlflowChecks:
         return Evidence(summary=self._connection.describe_pipeline_service(), command="look up the experiments service")
 
 
-class LigaMlflowConnection(BaseConnection):
-    service_connection: LigaMlflowConnectionConfig
+class LigaMLflowConnection(BaseConnection):
+    service_connection: LigaMLflowConnectionConfig
     metadata: OpenMetadata | None = None
     service_name: str | None = None
 

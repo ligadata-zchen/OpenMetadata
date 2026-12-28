@@ -30,8 +30,8 @@ from metadata.ingestion.source.liga_aifabric.http import verify_for
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
-    from metadata.generated.schema.entity.services.connections.mlmodel.ligaMlflowConnection import (
-        LigaMlflowConnection,
+    from metadata.generated.schema.entity.services.connections.mlmodel.ligaMLflowConnection import (
+        LigaMLflowConnection,
     )
 
 API_PATHS = ("api/2.0", "ajax-api/2.0")
@@ -96,7 +96,7 @@ def flat_run(run: dict) -> dict:
 
 
 class LigaMlflowClient:
-    def __init__(self, config: LigaMlflowConnection, session: requests.Session | None = None) -> None:
+    def __init__(self, config: LigaMLflowConnection, session: requests.Session | None = None) -> None:
         base = str(config.apiUrl).rstrip("/")
         self.base = base[: -len(API_SUFFIX)] if base.endswith(API_SUFFIX) else base
         self.timeout = config.timeout or 30

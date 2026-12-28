@@ -23,8 +23,10 @@ from metadata.generated.schema.entity.data.pipeline import PipelineStatus, Statu
 from metadata.generated.schema.entity.services.connections.pipeline.ligaJupyterHubConnection import (
     LigaJupyterHubConnection,
 )
+from metadata.generated.schema.entity.services.pipelineService import PipelineConnection
 from metadata.generated.schema.type.customProperty import PropertyType
 from metadata.generated.schema.type.entityReference import EntityReference
+from metadata.ingestion.api.parser import get_connection_class
 from metadata.ingestion.models.pipeline_status import OMetaPipelineStatus
 from metadata.ingestion.ometa.utils import model_str
 from metadata.ingestion.source.pipeline.ligajupyterhub import mapping
@@ -425,3 +427,9 @@ class TestChecks:
     def test_images_are_skipped_without_kubernetes_and_counted_with_it(self):
         assert "off" in self.checks(FakeHub()).get_images().summary
         assert self.checks(FakeHub(), FakeKubernetes(None)).get_images().summary.startswith("2 profile image(s)")
+
+
+class TestServiceType:
+    def test_the_framework_finds_the_connection_from_the_service_type(self):
+        """OpenMetadata derives `<module>.<type>Connection` from the type: the schema title must match it."""
+        assert get_connection_class("LigaJupyterHub", PipelineConnection) is LigaJupyterHubConnection

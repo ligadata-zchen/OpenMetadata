@@ -14,7 +14,7 @@
  * Liga-MLflow: ML models, experiments and runs of an MLflow 2.x or 3.x server, read over
  * its REST API.
  */
-export interface LigaMlflowConnection {
+export interface LigaMLflowConnection {
     /**
      * MLflow server base, e.g. http://mlflowapi:8686. /api/2.0/mlflow is appended; a base under
      * --static-prefix falls back to ajax-api/2.0.
@@ -64,7 +64,7 @@ export interface LigaMlflowConnection {
     /**
      * Service Type
      */
-    type: LigaMlflowType;
+    type: LigaMLflowType;
     /**
      * MLflow UI base for links to models, experiments and runs, e.g. http://mlflow:8686/mlflow.
      * Defaults to the API URL.
@@ -120,7 +120,7 @@ export interface Config {
  *
  * Service type.
  */
-export enum LigaMlflowType {
+export enum LigaMLflowType {
     LigaMLflow = "LigaMLflow",
 }
 

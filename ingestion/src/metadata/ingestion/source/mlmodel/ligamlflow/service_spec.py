@@ -8,8 +8,8 @@
 #  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 #  See the License for the specific language governing permissions and
 #  limitations under the License.
-from metadata.ingestion.source.mlmodel.ligamlflow.connection import LigaMlflowConnection
+from metadata.ingestion.source.mlmodel.ligamlflow.connection import LigaMLflowConnection
 from metadata.ingestion.source.mlmodel.ligamlflow.metadata import LigaMlflowSource
 from metadata.utils.service_spec import BaseSpec
 
-ServiceSpec = BaseSpec(metadata_source_class=LigaMlflowSource, connection_class=LigaMlflowConnection)  # pyright: ignore[reportArgumentType]
+ServiceSpec = BaseSpec(metadata_source_class=LigaMlflowSource, connection_class=LigaMLflowConnection)  # pyright: ignore[reportArgumentType]

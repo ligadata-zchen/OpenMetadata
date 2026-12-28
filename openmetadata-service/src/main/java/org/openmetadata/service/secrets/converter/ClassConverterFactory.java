@@ -104,7 +104,7 @@ import org.openmetadata.schema.services.connections.metadata.AlationConnection;
 import org.openmetadata.schema.services.connections.metadata.AlationSinkConnection;
 import org.openmetadata.schema.services.connections.metadata.OpenMetadataConnection;
 import org.openmetadata.schema.services.connections.metadata.PurviewConnection;
-import org.openmetadata.schema.services.connections.mlmodel.LigaMlflowConnection;
+import org.openmetadata.schema.services.connections.mlmodel.LigaMLflowConnection;
 import org.openmetadata.schema.services.connections.mlmodel.VertexAIConnection;
 import org.openmetadata.schema.services.connections.pipeline.AirbyteConnection;
 import org.openmetadata.schema.services.connections.pipeline.AirflowConnection;
@@ -296,9 +296,9 @@ public final class ClassConverterFactory {
                   LigaJupyterHubConnection.class,
                   Map.of("sslConfig", List.of(ValidateSSLClientConfig.class)))),
           Map.entry(
-              LigaMlflowConnection.class,
+              LigaMLflowConnection.class,
               new NestedConfigClassConverter(
-                  LigaMlflowConnection.class,
+                  LigaMLflowConnection.class,
                   Map.of("sslConfig", List.of(ValidateSSLClientConfig.class)))),
           Map.entry(
               QlikCertificateValues.class,

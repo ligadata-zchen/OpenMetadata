@@ -63,7 +63,7 @@
               "$ref": "./connections/mlmodel/vertexaiConnection.json"
             },
             {
-              "$ref": "./connections/mlmodel/ligaMlflowConnection.json"
+              "$ref": "./connections/mlmodel/ligaMLflowConnection.json"
             }
           ]
         }

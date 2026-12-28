@@ -15858,12 +15858,12 @@
                       ]
                     },
                     {
-                      "title": "LigaMlflowConnection",
+                      "title": "LigaMLflowConnection",
                       "description": "Liga-MLflow: ML models, experiments and runs of an MLflow 2.x or 3.x server, read over its REST API.",
                       "type": "object",
-                      "javaType": "org.openmetadata.schema.services.connections.mlmodel.LigaMlflowConnection",
+                      "javaType": "org.openmetadata.schema.services.connections.mlmodel.LigaMLflowConnection",
                       "definitions": {
-                        "ligaMlflowType": {
+                        "ligaMLflowType": {
                           "description": "Service type.",
                           "type": "string",
                           "enum": [
@@ -15876,7 +15876,7 @@
                         "type": {
                           "title": "Service Type",
                           "description": "Service Type",
-                          "$ref": "#/definitions/serviceConnections/properties/serviceConnection/oneOf/6/properties/config/oneOf/5/definitions/ligaMlflowType",
+                          "$ref": "#/definitions/serviceConnections/properties/serviceConnection/oneOf/6/properties/config/oneOf/5/definitions/ligaMLflowType",
                           "default": "LigaMLflow"
                         },
                         "apiUrl": {

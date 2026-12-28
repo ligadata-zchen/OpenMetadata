@@ -53,7 +53,7 @@ serves **MLflow 2.x and 3.x** — no version selector and no per-version Python 
 
 ```
  UI  Settings ▸ Services ▸ ML Models ▸ Add ▸ [Liga-MLflow]
-         │ form ligaMlflowConnection.json
+         │ form ligaMLflowConnection.json
          ├─ Test Connection ─► runner ─► MLflow REST
          └─ Metadata agent ─► runner
               LigaMlflowSource (MlModelServiceSource)
@@ -89,16 +89,16 @@ JupyterHub environments live in their own Liga-JupyterHub pipeline service; Open
 "environment" or "notebook" entity type and this build has no custom entity types, so a pipeline
 service carries them — see §4a of the [AI Fabric / Liga-JupyterHub design](2026-12-28-liga-aifabric-jupyterhub-design.md).
 
-## 6. Connection schema — `connections/mlmodel/ligaMlflowConnection.json`
+## 6. Connection schema — `connections/mlmodel/ligaMLflowConnection.json`
 
 ```json
 {
-  "$id": "https://open-metadata.org/schema/entity/services/connections/mlmodel/ligaMlflowConnection.json",
-  "title": "LigaMlflowConnection",
-  "javaType": "org.openmetadata.schema.services.connections.mlmodel.LigaMlflowConnection",
-  "definitions": {"ligaMlflowType": {"type": "string", "enum": ["LigaMLflow"], "default": "LigaMLflow"}},
+  "$id": "https://open-metadata.org/schema/entity/services/connections/mlmodel/ligaMLflowConnection.json",
+  "title": "LigaMLflowConnection",
+  "javaType": "org.openmetadata.schema.services.connections.mlmodel.LigaMLflowConnection",
+  "definitions": {"ligaMLflowType": {"type": "string", "enum": ["LigaMLflow"], "default": "LigaMLflow"}},
   "properties": {
-    "type": {"$ref": "#/definitions/ligaMlflowType", "default": "LigaMLflow"},
+    "type": {"$ref": "#/definitions/ligaMLflowType", "default": "LigaMLflow"},
     "apiUrl": {"title": "MLflow API URL", "description": "MLflow server base, e.g. http://mlflowapi:8686. /api/2.0/mlflow is appended; a base under --static-prefix falls back to ajax-api/2.0.", "type": "string", "format": "uri"},
     "uiUrl": {"title": "MLflow UI URL", "description": "For links to models, experiments and runs. Defaults to the API URL.", "type": "string", "format": "uri"},
     "username": {"title": "Username", "type": "string"},
@@ -188,7 +188,7 @@ The dataset reference parser and resolver live in the shared `liga_aifabric` lay
 
 | Area | Change |
 |---|---|
-| Spec | `ligaMlflowConnection.json`; `mlmodelService.json` enum/oneOf; regenerate (Python, Java, TS, `yarn parse-schema`) |
+| Spec | `ligaMLflowConnection.json`; `mlmodelService.json` enum/oneOf; regenerate (Python, Java, TS, `yarn parse-schema`) |
 | Service | `testConnections/mlmodel/ligaMLflow.json`; no secret converter needed (flat fields); Java IT: service round-trip with masked `password`/`token` |
 | UI | tile + icon (`ServiceIconUtils`), display name, `MlModelServiceUtils` schema loader, docs panel `public/locales/en-US/MlModel/LigaMLflow.md`, beta list |
 | Ingestion | `source/mlmodel/ligamlflow/`; example workflow `examples/workflows/ligamlflow.yaml` |
@@ -226,7 +226,7 @@ The dataset reference parser and resolver live in the shared `liga_aifabric` lay
 
 **New**
 ```
-openmetadata-spec/.../connections/mlmodel/ligaMlflowConnection.json
+openmetadata-spec/.../connections/mlmodel/ligaMLflowConnection.json
 openmetadata-service/.../testConnections/mlmodel/ligaMLflow.json
 ingestion/src/metadata/ingestion/source/mlmodel/ligamlflow/{__init__,client,connection,metadata,service_spec}.py
 ingestion/src/metadata/examples/workflows/ligamlflow.yaml

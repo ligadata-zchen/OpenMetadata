@@ -23,9 +23,11 @@ from metadata.generated.schema.api.lineage.addLineage import AddLineageRequest
 from metadata.generated.schema.api.services.createPipelineService import CreatePipelineServiceRequest
 from metadata.generated.schema.entity.data.mlmodel import FeatureType, MlModel
 from metadata.generated.schema.entity.data.pipeline import Pipeline, StatusType
-from metadata.generated.schema.entity.services.connections.mlmodel.ligaMlflowConnection import LigaMlflowConnection
+from metadata.generated.schema.entity.services.connections.mlmodel.ligaMLflowConnection import LigaMLflowConnection
+from metadata.generated.schema.entity.services.mlmodelService import MlModelConnection
 from metadata.generated.schema.type.customProperty import PropertyType
 from metadata.generated.schema.type.entityReference import EntityReference
+from metadata.ingestion.api.parser import get_connection_class
 from metadata.ingestion.models.barrier import Barrier
 from metadata.ingestion.models.ometa_lineage import OMetaLineageRequest
 from metadata.ingestion.models.pipeline_status import OMetaPipelineStatus
@@ -170,7 +172,7 @@ def connection(**overrides):
         "password": "pw",
         **overrides,
     }
-    return LigaMlflowConnection.model_validate(values)
+    return LigaMLflowConnection.model_validate(values)
 
 
 class TestClient:
@@ -391,3 +393,9 @@ class TestSource:
 
         assert not [r for r in records if isinstance(r, (CreatePipelineRequest, Barrier))]
         assert [r for r in records if isinstance(r, CreateMlModelRequest)]
+
+
+class TestServiceType:
+    def test_the_framework_finds_the_connection_from_the_service_type(self):
+        """OpenMetadata derives `<module>.<type>Connection` from the type: the schema title must match it."""
+        assert get_connection_class("LigaMLflow", MlModelConnection) is LigaMLflowConnection

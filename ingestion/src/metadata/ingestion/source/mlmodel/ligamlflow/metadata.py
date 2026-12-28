@@ -33,8 +33,8 @@ from metadata.generated.schema.entity.data.container import Container
 from metadata.generated.schema.entity.data.mlmodel import MlFeature, MlHyperParameter, MlModel, MlStore
 from metadata.generated.schema.entity.data.pipeline import Pipeline
 from metadata.generated.schema.entity.data.table import Table
-from metadata.generated.schema.entity.services.connections.mlmodel.ligaMlflowConnection import (
-    LigaMlflowConnection,
+from metadata.generated.schema.entity.services.connections.mlmodel.ligaMLflowConnection import (
+    LigaMLflowConnection,
 )
 from metadata.generated.schema.entity.services.connections.pipeline.customPipelineConnection import (
     CustomPipelineConnection,
@@ -133,8 +133,8 @@ class LigaMlflowSource(MlModelServiceSource):
     def create(cls, config_dict: dict, metadata: OpenMetadata, pipeline_name: str | None = None):
         config: WorkflowSource = WorkflowSource.model_validate(config_dict)
         connection = config.serviceConnection.root.config  # pyright: ignore[reportOptionalMemberAccess]
-        if not isinstance(connection, LigaMlflowConnection):
-            raise InvalidSourceException(f"Expected LigaMlflowConnection, but got {connection}")
+        if not isinstance(connection, LigaMLflowConnection):
+            raise InvalidSourceException(f"Expected LigaMLflowConnection, but got {connection}")
         return cls(config, metadata)
 
     # -- settings ---------------------------------------------------------

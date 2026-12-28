@@ -1,12 +1,12 @@
 {
-  "$id": "https://open-metadata.org/schema/entity/services/connections/mlmodel/ligaMlflowConnection.json",
+  "$id": "https://open-metadata.org/schema/entity/services/connections/mlmodel/ligaMLflowConnection.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "LigaMlflowConnection",
+  "title": "LigaMLflowConnection",
   "description": "Liga-MLflow: ML models, experiments and runs of an MLflow 2.x or 3.x server, read over its REST API.",
   "type": "object",
-  "javaType": "org.openmetadata.schema.services.connections.mlmodel.LigaMlflowConnection",
+  "javaType": "org.openmetadata.schema.services.connections.mlmodel.LigaMLflowConnection",
   "definitions": {
-    "ligaMlflowType": {
+    "ligaMLflowType": {
       "description": "Service type.",
       "type": "string",
       "enum": ["LigaMLflow"],
@@ -17,7 +17,7 @@
     "type": {
       "title": "Service Type",
       "description": "Service Type",
-      "$ref": "#/definitions/ligaMlflowType",
+      "$ref": "#/definitions/ligaMLflowType",
       "default": "LigaMLflow"
     },
     "apiUrl": {

@@ -15,14 +15,17 @@ package org.openmetadata.service.secrets.converter;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.net.URI;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.openmetadata.schema.entity.services.ServiceType;
 import org.openmetadata.schema.security.ssl.ValidateSSLClientConfig;
-import org.openmetadata.schema.services.connections.mlmodel.LigaMlflowConnection;
+import org.openmetadata.schema.services.connections.mlmodel.LigaMLflowConnection;
 import org.openmetadata.schema.services.connections.pipeline.LigaJupyterHubConnection;
 import org.openmetadata.schema.utils.JsonUtils;
+import org.openmetadata.service.util.ReflectionUtil;
 
 /**
  * The CA certificate and client key of the AI Fabric connections sit in an untyped {@code
@@ -35,12 +38,12 @@ class LigaAiFabricConnectionClassConverterTest {
 
   @Test
   void typesTheSslConfigOfLigaMlflow() {
-    LigaMlflowConnection input =
-        new LigaMlflowConnection()
+    LigaMLflowConnection input =
+        new LigaMLflowConnection()
             .withApiUrl(URI.create("http://mlflow:8686"))
             .withSslConfig(SSL_CONFIG);
 
-    LigaMlflowConnection result = (LigaMlflowConnection) convert(LigaMlflowConnection.class, input);
+    LigaMLflowConnection result = (LigaMLflowConnection) convert(LigaMLflowConnection.class, input);
 
     ValidateSSLClientConfig ssl =
         assertInstanceOf(ValidateSSLClientConfig.class, result.getSslConfig());
@@ -60,6 +63,17 @@ class LigaAiFabricConnectionClassConverterTest {
     ValidateSSLClientConfig ssl =
         assertInstanceOf(ValidateSSLClientConfig.class, result.getSslConfig());
     assertEquals("-----BEGIN CERTIFICATE-----", ssl.getCaCertificate());
+  }
+
+  /** The test-connection converter derives the class name from the service type. */
+  @Test
+  void findsBothConnectionClassesFromTheirServiceType() throws ClassNotFoundException {
+    assertSame(
+        LigaMLflowConnection.class,
+        ReflectionUtil.createConnectionConfigClass("LigaMLflow", ServiceType.ML_MODEL));
+    assertSame(
+        LigaJupyterHubConnection.class,
+        ReflectionUtil.createConnectionConfigClass("LigaJupyterHub", ServiceType.PIPELINE));
   }
 
   private static Object convert(Class<?> connectionClass, Object connection) {
