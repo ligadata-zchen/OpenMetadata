@@ -1,0 +1,36 @@
+{
+    "name": "LigaMLflow",
+    "displayName": "Liga-MLflow Test Connection",
+    "description": "This Test Connection validates access to the MLflow REST API (MLflow 2.x or 3.x), that models and experiments can be listed, and the pipeline service the experiments are published into.",
+    "steps": [
+        {
+            "name": "CheckAccess",
+            "description": "Log in to the MLflow API and read the server version.",
+            "errorMessage": "Failed to reach the MLflow API, please validate the API URL and the credentials",
+            "shortCircuit": true,
+            "mandatory": true,
+            "category": "ConnectionGate"
+        },
+        {
+            "name": "GetModels",
+            "description": "List the registered models.",
+            "errorMessage": "Failed to list the registered models",
+            "shortCircuit": false,
+            "mandatory": true
+        },
+        {
+            "name": "GetExperiments",
+            "description": "List the experiments.",
+            "errorMessage": "Failed to list the experiments",
+            "shortCircuit": false,
+            "mandatory": false
+        },
+        {
+            "name": "CheckPipelineService",
+            "description": "Look up the pipeline service the experiments are published into; it is created on the first run when missing.",
+            "errorMessage": "Failed to look up the experiments pipeline service",
+            "shortCircuit": false,
+            "mandatory": false
+        }
+    ]
+}

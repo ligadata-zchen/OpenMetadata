@@ -95,6 +95,8 @@ import fivetran from '../assets/img/service-icon-fivetran.webp';
 import flink from '../assets/img/service-icon-flink.webp';
 import ligaBsl from '../assets/img/service-icon-liga-bsl.svg';
 import ligaDi from '../assets/img/service-icon-liga-di.svg';
+import ligaJupyterHub from '../assets/img/service-icon-liga-jupyterhub.svg';
+import ligaMlflow from '../assets/img/service-icon-liga-mlflow.svg';
 import nifi from '../assets/img/service-icon-nifi.webp';
 import openlineage from '../assets/img/service-icon-openlineage.svg';
 import prefect from '../assets/img/service-icon-prefect.svg';
@@ -245,9 +247,11 @@ const SERVICE_ICON_LOADERS: Record<string, string> = {
   tableaupipeline: tableau,
   ligadi: ligaDi,
   ligabsl: ligaBsl,
+  ligajupyterhub: ligaJupyterHub,
 
   // ML Model services
   mlflow: mlflow,
+  ligamlflow: ligaMlflow,
   scikit: scikit,
   sagemaker: sagemaker,
   custommlmodel: mlmodeldefault,

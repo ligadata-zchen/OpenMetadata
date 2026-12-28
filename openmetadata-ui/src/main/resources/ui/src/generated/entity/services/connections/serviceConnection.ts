@@ -312,6 +312,9 @@ export interface ServiceConnectionClass {
  *
  * Liga-BSL connection: BSL modules, one subfolder of DSL files per module.
  *
+ * Liga-JupyterHub: notebook environments (spawn profiles with image and resources) and user
+ * servers of a JupyterHub.
+ *
  * MlFlow Connection Config
  *
  * Sklearn Connection Config
@@ -322,6 +325,9 @@ export interface ServiceConnectionClass {
  * SageMaker Connection Config
  *
  * Google VertexAI Connection Config
+ *
+ * Liga-MLflow: ML models, experiments and runs of an MLflow 2.x or 3.x server, read over
+ * its REST API.
  *
  * S3 Connection.
  *
@@ -412,6 +418,8 @@ export interface AirflowConnectionObject {
      * Generated Token to connect to DBTCloud.
      *
      * Token to connect to Stitch api doc
+     *
+     * Bearer token, instead of username and password.
      */
     token?: string;
     /**
@@ -782,6 +790,10 @@ export interface AirflowConnectionObject {
      * password to connect  to the Atlas.
      *
      * Password to connect to the Collibra.
+     *
+     * Password of the hub account.
+     *
+     * MLflow password (basic auth).
      */
     password?: string;
     /**
@@ -926,6 +938,10 @@ export interface AirflowConnectionObject {
      *
      * Username to connect to the Collibra. This user should have privileges to read all the
      * metadata in Collibra.
+     *
+     * Hub account used to read the spawn page; an admin also lists users and servers.
+     *
+     * MLflow user (basic auth).
      */
     username?: string;
     /**
@@ -2369,6 +2385,8 @@ export interface AirflowConnectionObject {
      * Regex exclude or include pipelines that match the pattern.
      *
      * Regex to only include/exclude modules that matches the pattern.
+     *
+     * Regex to only include or exclude environments by name.
      */
     pipelineFilterPattern?: FilterPattern;
     /**
@@ -2411,6 +2429,8 @@ export interface AirflowConnectionObject {
     stripAssetKeyPrefixLength?: number;
     /**
      * Connection Time Limit Between OM and Dagster Graphql API in second
+     *
+     * HTTP timeout in seconds.
      */
     timeout?: number;
     /**
@@ -2558,7 +2578,23 @@ export interface AirflowConnectionObject {
      */
     moduleMode?: ModuleMode;
     /**
+     * Hub API token (scopes read:users, read:servers) for users and servers, instead of the
+     * login.
+     */
+    apiToken?: string;
+    /**
+     * Hub base, e.g. http://aifabric:8686 (the /hub prefix is added).
+     */
+    hubUrl?: string;
+    /**
+     * Record user server starts as pipeline runs of their environment.
+     */
+    includeServers?: boolean;
+    kubernetes?:     Kubernetes;
+    /**
      * Regex to only fetch MlModels with names matching the pattern.
+     *
+     * Regex to only fetch ML models with names matching the pattern.
      */
     mlModelFilterPattern?: FilterPattern;
     /**
@@ -2576,6 +2612,39 @@ export interface AirflowConnectionObject {
      * location/region of google cloud project
      */
     location?: string;
+    /**
+     * MLflow server base, e.g. http://mlflowapi:8686. /api/2.0/mlflow is appended; a base under
+     * --static-prefix falls back to ajax-api/2.0.
+     */
+    apiUrl?: string;
+    /**
+     * Liga-JupyterHub service whose environments the runs' notebook images are matched to
+     * (environment to experiment lineage). Empty: no environment lineage.
+     */
+    environmentServiceName?: string;
+    /**
+     * Regex to only fetch experiments with names matching the pattern.
+     */
+    experimentFilterPattern?: FilterPattern;
+    /**
+     * Pipeline service the experiments are published into; created as CustomPipeline (no
+     * connection, no agent) when missing. Empty: <this service name>_experiments.
+     */
+    experimentPipelineServiceName?: string;
+    /**
+     * Publish experiments as pipelines with their recent runs, and the lineage between them and
+     * the models.
+     */
+    includeExperiments?: boolean;
+    /**
+     * Most recent runs of each experiment recorded as pipeline runs.
+     */
+    maxRunsPerExperiment?: number;
+    /**
+     * MLflow UI base for links to models, experiments and runs, e.g. http://mlflow:8686/mlflow.
+     * Defaults to the API URL.
+     */
+    uiUrl?: string;
     /**
      * Bucket Names of the data source.
      */
@@ -2807,7 +2876,13 @@ export interface UsernamePasswordAuthentication {
  *
  * Regex to only include/exclude modules that matches the pattern.
  *
+ * Regex to only include or exclude environments by name.
+ *
  * Regex to only fetch MlModels with names matching the pattern.
+ *
+ * Regex to only fetch experiments with names matching the pattern.
+ *
+ * Regex to only fetch ML models with names matching the pattern.
  *
  * Regex to only fetch search indexes that matches the pattern.
  *
@@ -4904,6 +4979,25 @@ export enum IdentityType {
 }
 
 /**
+ * Optional read-only access to the hub's Kubernetes namespace, for the profile images.
+ */
+export interface Kubernetes {
+    /**
+     * Read the profile images from the image-puller DaemonSet (in-cluster service account, else
+     * the runner's kubeconfig).
+     */
+    enabled?: boolean;
+    /**
+     * Name of the continuous image-puller DaemonSet.
+     */
+    imagePullerName?: string;
+    /**
+     * Namespace of the JupyterHub deployment.
+     */
+    namespace?: string;
+}
+
+/**
  * Specifies the logon authentication method. Possible values are TD2 (the default), JWT,
  * LDAP, KRB5 for Kerberos, or TDNEGO
  */
@@ -5811,6 +5905,8 @@ export enum AirflowConnectionType {
     KinesisFirehose = "KinesisFirehose",
     LigaBSL = "LigaBSL",
     LigaDI = "LigaDI",
+    LigaJupyterHub = "LigaJupyterHub",
+    LigaMLflow = "LigaMLflow",
     Lightdash = "Lightdash",
     Looker = "Looker",
     MCP = "Mcp",

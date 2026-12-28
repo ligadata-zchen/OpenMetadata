@@ -68,6 +68,8 @@ const pipelineSchemaLoaders: Partial<
     loadConnectionSchema('connections/pipeline/ligaDIConnection.json'),
   [PipelineServiceType.LigaBSL]: () =>
     loadConnectionSchema('connections/pipeline/ligaBSLConnection.json'),
+  [PipelineServiceType.LigaJupyterHub]: () =>
+    loadConnectionSchema('connections/pipeline/ligaJupyterHubConnection.json'),
 };
 
 const resolveSchemaModule = (mod: SchemaModule): Record<string, unknown> => {

@@ -28,6 +28,7 @@ export interface BasicEntityOverviewInfo {
 export enum FormattedMlModelServiceType {
   CustomMlModel = 'Custom ML Model',
   Mlflow = 'ML Flow',
+  LigaMLflow = 'Liga-MLflow',
   SageMaker = 'SageMaker',
   Sklearn = 'Sklearn',
   VertexAI = 'Vertex AI',
@@ -66,6 +67,7 @@ export enum FormattedPipelineServiceType {
   TableauPipeline = 'Tableau Pipeline',
   LigaDI = 'Liga-DI',
   LigaBSL = 'Liga-BSL',
+  LigaJupyterHub = 'Liga-JupyterHub',
 }
 export enum FormattedSearchServiceType {
   CustomSearch = 'Custom Search',

@@ -1,0 +1,104 @@
+{
+  "$id": "https://open-metadata.org/schema/entity/services/connections/mlmodel/ligaMlflowConnection.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LigaMlflowConnection",
+  "description": "Liga-MLflow: ML models, experiments and runs of an MLflow 2.x or 3.x server, read over its REST API.",
+  "type": "object",
+  "javaType": "org.openmetadata.schema.services.connections.mlmodel.LigaMlflowConnection",
+  "definitions": {
+    "ligaMlflowType": {
+      "description": "Service type.",
+      "type": "string",
+      "enum": ["LigaMLflow"],
+      "default": "LigaMLflow"
+    }
+  },
+  "properties": {
+    "type": {
+      "title": "Service Type",
+      "description": "Service Type",
+      "$ref": "#/definitions/ligaMlflowType",
+      "default": "LigaMLflow"
+    },
+    "apiUrl": {
+      "title": "MLflow API URL",
+      "description": "MLflow server base, e.g. http://mlflowapi:8686. /api/2.0/mlflow is appended; a base under --static-prefix falls back to ajax-api/2.0.",
+      "type": "string",
+      "format": "uri"
+    },
+    "uiUrl": {
+      "title": "MLflow UI URL",
+      "description": "MLflow UI base for links to models, experiments and runs, e.g. http://mlflow:8686/mlflow. Defaults to the API URL.",
+      "type": "string",
+      "format": "uri"
+    },
+    "username": {
+      "title": "Username",
+      "description": "MLflow user (basic auth).",
+      "type": "string"
+    },
+    "password": {
+      "title": "Password",
+      "description": "MLflow password (basic auth).",
+      "type": "string",
+      "format": "password"
+    },
+    "token": {
+      "title": "Token",
+      "description": "Bearer token, instead of username and password.",
+      "type": "string",
+      "format": "password"
+    },
+    "timeout": {
+      "title": "Timeout",
+      "description": "HTTP timeout in seconds.",
+      "type": "integer",
+      "default": 30
+    },
+    "verifySSL": {
+      "$ref": "../../../../security/ssl/verifySSLConfig.json#/definitions/verifySSL",
+      "default": "no-ssl"
+    },
+    "sslConfig": {
+      "$ref": "../../../../security/ssl/verifySSLConfig.json#/definitions/sslConfig"
+    },
+    "includeExperiments": {
+      "title": "Include Experiments",
+      "description": "Publish experiments as pipelines with their recent runs, and the lineage between them and the models.",
+      "type": "boolean",
+      "default": true
+    },
+    "experimentPipelineServiceName": {
+      "title": "Experiments Pipeline Service",
+      "description": "Pipeline service the experiments are published into; created as CustomPipeline (no connection, no agent) when missing. Empty: <this service name>_experiments.",
+      "type": "string"
+    },
+    "maxRunsPerExperiment": {
+      "title": "Runs Per Experiment",
+      "description": "Most recent runs of each experiment recorded as pipeline runs.",
+      "type": "integer",
+      "default": 50
+    },
+    "environmentServiceName": {
+      "title": "Environment Service",
+      "description": "Liga-JupyterHub service whose environments the runs' notebook images are matched to (environment to experiment lineage). Empty: no environment lineage.",
+      "type": "string"
+    },
+    "mlModelFilterPattern": {
+      "title": "Default ML Model Filter Pattern",
+      "description": "Regex to only fetch ML models with names matching the pattern.",
+      "$ref": "../../../../type/filterPattern.json#/definitions/filterPattern"
+    },
+    "experimentFilterPattern": {
+      "title": "Default Experiment Filter Pattern",
+      "description": "Regex to only fetch experiments with names matching the pattern.",
+      "$ref": "../../../../type/filterPattern.json#/definitions/filterPattern"
+    },
+    "supportsMetadataExtraction": {
+      "title": "Supports Metadata Extraction",
+      "$ref": "../connectionBasicType.json#/definitions/supportsMetadataExtraction"
+    }
+  },
+  "required": ["type", "apiUrl"],
+  "additionalProperties": false
+}

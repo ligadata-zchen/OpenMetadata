@@ -1,0 +1,36 @@
+{
+    "name": "LigaJupyterHub",
+    "displayName": "Liga-JupyterHub Test Connection",
+    "description": "This Test Connection validates access to the JupyterHub, that its notebook environments (spawn profiles) can be read, and optionally its user servers and the profile images.",
+    "steps": [
+        {
+            "name": "CheckAccess",
+            "description": "Read the hub version and log in (or use the API token).",
+            "errorMessage": "Failed to reach the JupyterHub, please validate the URL and the credentials",
+            "shortCircuit": true,
+            "mandatory": true,
+            "category": "ConnectionGate"
+        },
+        {
+            "name": "GetEnvironments",
+            "description": "Read the spawn profiles (notebook environments).",
+            "errorMessage": "Failed to read the spawn profiles",
+            "shortCircuit": false,
+            "mandatory": true
+        },
+        {
+            "name": "GetServers",
+            "description": "List the users and their servers (needs an admin account or an API token with read:users, read:servers).",
+            "errorMessage": "Failed to list the users and servers",
+            "shortCircuit": false,
+            "mandatory": false
+        },
+        {
+            "name": "GetImages",
+            "description": "Read the profile images from the image-puller DaemonSet (only when Kubernetes is enabled).",
+            "errorMessage": "Failed to read the image-puller DaemonSet",
+            "shortCircuit": false,
+            "mandatory": false
+        }
+    ]
+}
