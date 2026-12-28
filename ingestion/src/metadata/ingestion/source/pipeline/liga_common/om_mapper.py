@@ -17,7 +17,7 @@ names, data types, descriptions and lineage; the REST calls are left to the sink
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import PurePosixPath
 from typing import TYPE_CHECKING
 
@@ -37,10 +37,15 @@ from metadata.generated.schema.entity.data.table import (
     TableConstraint,
     TableType,
 )
+from metadata.ingestion.ometa.utils import model_str
+from metadata.ingestion.source.pipeline.liga_common.engine import UnitAnalysis
 from metadata.utils import fqn
 
 if TYPE_CHECKING:
-    from metadata.ingestion.source.pipeline.liga_common.engine import UnitAnalysis
+    from collections.abc import Mapping
+
+    from metadata.ingestion.source.pipeline.liga_common.engine import PublishConfig
+    from metadata.ingestion.source.pipeline.liga_common.fetchers import DslUnit
 
 LOCATION_ID = "locationId"
 LIGA_SOURCE = "ligaSource"
@@ -172,11 +177,20 @@ def columns_lineage(edge: dict, fqn_map: dict[str, str]) -> tuple[dict, ...]:
 
 
 class _PlanBuilder:
-    def __init__(self, analysis: UnitAnalysis, context: MapperContext, versions: dict[str, str]) -> None:
+    def __init__(
+        self,
+        analysis: UnitAnalysis,
+        context: MapperContext,
+        versions: dict[str, str],
+        container_names: Mapping[str, str] | None = None,
+        module_pipeline: bool = True,
+    ) -> None:
         self.payload = analysis.payload
         self.unit = analysis.unit
         self.context = context
         self.versions = versions
+        self.container_names = container_names or {}
+        self.module_pipeline = module_pipeline
         self.services = self.payload["services"]
         self.fqn_map: dict[str, str] = {}
         self.plan = LigaPlan()
@@ -189,7 +203,7 @@ class _PlanBuilder:
             self._container(container)
         for pipeline in self.payload["pipelines"]:
             self._pipeline(pipeline)
-        if self.unit.is_module:
+        if self.unit.is_module and self.module_pipeline:
             self._module_pipeline()
         self._lineage()
         return self.plan
@@ -235,11 +249,12 @@ class _PlanBuilder:
         self.plan.assets.append(self._asset(TABLE, entity_fqn, request, table))
 
     def _container(self, container: dict) -> None:
-        entity_fqn = fqn._build(self.services["storage"], container["name"])
+        name = self.container_names.get(container["name"], container["name"])
+        entity_fqn = fqn._build(self.services["storage"], name)
         self.fqn_map[container["fullyQualifiedName"]] = entity_fqn
         request = CreateContainerRequest(
-            name=container["name"],
-            displayName=container.get("displayName"),
+            name=name,
+            displayName=container.get("displayName") or (container["name"] if name != container["name"] else None),
             service=self.services["storage"],
             description=description(container),
             sourceUrl=container.get("sourceUrl"),
@@ -286,8 +301,9 @@ class _PlanBuilder:
         name = om_name(self.unit.name)
         tasks = [Task(name=om_name(PurePosixPath(f.name).stem), displayName=f.name) for f in self.unit.files]
         text = f"BSL module `{self.unit.name}` ({len(self.unit.files)} DSL files)"
-        request = self._pipeline_request(name, self.unit.name, text, None, tasks, None)
-        self.plan.pipelines.append(LigaPipeline(self.unit.name, request))
+        version = self.versions.get(self.unit.name)
+        request = self._pipeline_request(name, self.unit.name, text, None, tasks, version)
+        self.plan.pipelines.append(LigaPipeline(self.unit.name, request, version))
 
     def _edge_pipeline(self, edge: dict) -> str | None:
         names = {p.name for p in self.plan.pipelines}
@@ -316,3 +332,72 @@ def build_plan(analysis: UnitAnalysis, context: MapperContext) -> LigaPlan:
     """The requests one analysed unit publishes."""
     versions = {name: facts.version for name, facts in analysis.unit.facts.items()}
     return _PlanBuilder(analysis, context, versions).build()
+
+
+def _shared_container_names(analyses: Mapping[str, UnitAnalysis]) -> dict[str, dict[str, str]]:
+    """Per module, the container names other modules use for a different location, renamed `<module>_<name>`."""
+    locations: dict[str, set] = {}
+    for analysis in analyses.values():
+        for container in analysis.payload.get("containers") or []:
+            location = container.get("locationId") or container.get("prefix")
+            locations.setdefault(container["name"], set()).add(location)
+    shared = {name for name, found in locations.items() if len(found) > 1}
+    return {
+        module: {
+            c["name"]: om_name(f"{module}_{c['name']}")
+            for c in analysis.payload.get("containers") or []
+            if c["name"] in shared
+        }
+        for module, analysis in analyses.items()
+    }
+
+
+def _merge(plan: LigaPlan, part: LigaPlan) -> None:
+    for target, items, key in (
+        (plan.databases, part.databases, lambda r: model_str(r.name)),
+        (plan.schemas, part.schemas, lambda r: model_str(r.name)),
+        (plan.assets, part.assets, lambda a: a.fqn),
+        (plan.pipelines, part.pipelines, lambda p: p.name),
+        (plan.lineage, part.lineage, lambda e: (e.from_fqn, e.to_fqn, e.pipeline)),
+    ):
+        seen = {key(item) for item in target}
+        target.extend(item for item in items if key(item) not in seen)
+
+
+def plan_unit(
+    engine, unit: DslUnit, config: PublishConfig, overrides: Mapping[str, str], context: MapperContext
+) -> tuple[UnitAnalysis, LigaPlan]:
+    """Analyse a unit and build what it publishes.
+
+    A BSL Designer unit is analysed one sub-BSL at a time: the engine keys destinations by
+    name, and sub-BSLs reuse a name (CustomerEntityDest1, retainZ) for different paths, which
+    analysed together collapse into one container that flips between them on every run. A
+    name used for different locations becomes one container per sub-BSL; the unit stays one
+    pipeline.
+    """
+    versions = {name: facts.version for name, facts in unit.facts.items()}
+    modules: dict[str, list] = {}
+    for dsl_file in unit.files:
+        modules.setdefault(dsl_file.module, []).append(dsl_file)
+    if len(modules) <= 1:
+        analysis = engine.analyse(unit, config, overrides)
+        return analysis, _PlanBuilder(analysis, context, versions).build()
+    analyses = {
+        module: engine.analyse(replace(unit, files=tuple(files), failures=()), config, overrides)
+        for module, files in modules.items()
+    }
+    renames = _shared_container_names(analyses)
+    plan = LigaPlan()
+    for module, analysis in analyses.items():
+        _merge(plan, _PlanBuilder(analysis, context, versions, renames[module], module_pipeline=False).build())
+    first = next(iter(analyses.values()))
+    whole = UnitAnalysis(
+        unit,
+        first.payload,
+        [error for analysis in analyses.values() for error in analysis.errors],
+        [warning for analysis in analyses.values() for warning in analysis.warnings] + list(unit.failures),
+    )
+    pipeline = _PlanBuilder(whole, context, versions)
+    pipeline._module_pipeline()
+    _merge(plan, pipeline.plan)
+    return whole, plan

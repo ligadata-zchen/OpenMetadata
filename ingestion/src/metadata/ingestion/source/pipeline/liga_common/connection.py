@@ -15,6 +15,7 @@ is the DSL fetcher of the configured source.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import TYPE_CHECKING, ClassVar
 
 from metadata.core.connections.test_connection import Diagnosis, ErrorPack, Evidence, Matchers, check, when
@@ -23,10 +24,10 @@ from metadata.core.connections.test_connection.checks.rest import fetch_list, ve
 from metadata.generated.schema.entity.services.databaseService import DatabaseService
 from metadata.generated.schema.entity.services.storageService import StorageService
 from metadata.ingestion.connections.connection import BaseConnection
+from metadata.ingestion.source.pipeline.liga_common.bsl_client import BslDesignerError
 from metadata.ingestion.source.pipeline.liga_common.custom_properties import LIGA_PROPERTIES
 from metadata.ingestion.source.pipeline.liga_common.engine import LigaEngine, PublishConfig
 from metadata.ingestion.source.pipeline.liga_common.fetchers import (
-    BSL_API_UNAVAILABLE,
     DslFetcher,
     DslUnit,
     build_fetcher,
@@ -57,7 +58,14 @@ LIGA_ERRORS = ErrorPack(
         fix="The Root Path or a selection is not on this ingestion runner. Ask the deployment team to mount the "
         "DSL volume at the same path on every runner, and check the Root Path.",
     ),
-    when(Matchers.exception(NotImplementedError)).diagnose("BSL API not available", fix=BSL_API_UNAVAILABLE),
+    when(Matchers.contains("BSL Designer rejected the login")).diagnose(
+        "BSL Designer login rejected", fix="Check the BSL Designer Username and Password."
+    ),
+    when(Matchers.exception(BslDesignerError)).diagnose(
+        "BSL Designer request failed",
+        fix="Check the BSL Designer URL is reachable from the ingestion runner. For a self-signed certificate, "
+        "set Verify SSL to ignore, or give its CA certificate.",
+    ),
     when(Matchers.contains("rejected the login")).diagnose(
         "Flare login rejected", fix="Check the Flare Username and Password, or the Portal Token."
     ),
@@ -106,16 +114,20 @@ class LigaChecks:
 
     @check(LigaStep.ParseDsl)
     def parse_dsl(self) -> Evidence:
-        command = "fetch and parse the DSL of the first unit"
+        # Only the smallest file of the first unit that has any: it proves the DSL is fetched
+        # and parses, while Python ANTLR can spend tens of seconds on one BSL entity file,
+        # past the 60 s step budget. The agent run parses every file.
+        command = "fetch the first DSL unit and parse its smallest file"
         try:
-            unit = next(iter(self._fetcher.client.units()), None)
-            errors = self._connection.parse_errors(unit) if unit else []
+            unit = next((u for u in self._fetcher.client.units() if u.files), None)
+            probe = None if unit is None else replace(unit, files=(min(unit.files, key=lambda f: len(f.text)),))
+            errors = self._connection.parse_errors(probe) if probe else []
         except Exception as cause:
             raise CheckError(cause, Evidence(command=command)) from cause
         if errors:
             raise CheckError(ValueError("; ".join(errors[:3])), Evidence(command=command))
-        files = len(unit.files) if unit else 0
-        return Evidence(summary=f"parsed {files} DSL file(s)", command=command)
+        summary = f"parsed {probe.files[0].name} of {probe.name}" if probe else "no DSL file to parse"
+        return Evidence(summary=summary, command=command)
 
     @check(LigaStep.CheckTargetServices)
     def check_target_services(self) -> Evidence:

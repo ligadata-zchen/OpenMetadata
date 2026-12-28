@@ -11,31 +11,68 @@
  *  limitations under the License.
  */
 /**
- * Read BSL modules from the BSL online API. Reserved: the API is not available yet.
+ * Read BSLs from the BSL Designer online. Each selected top-level BSL, with its sub-BSLs,
+ * is one module; its latest version is read on every run.
  */
 export interface BslAPISource {
     /**
-     * BSL environment to ingest.
+     * Names of the top-level BSLs to ingest, as picked from the list. Empty ingests every
+     * top-level BSL.
      */
-    environment?: string;
+    bsls?: string[];
     /**
-     * BSL API base URL.
+     * Base URL of the BSL Designer, e.g. https://host:3955. Its API is served under /api.
      */
     hostPort: string;
     /**
-     * BSL modules to ingest. Empty ingests every module.
+     * BSL Designer password.
      */
-    modules?:   string[];
+    password:   string;
     sourceType: BslAPISourceType;
+    sslConfig?: Config;
     /**
-     * BSL API token.
+     * HTTP timeout in seconds.
      */
-    token?: string;
+    timeout?: number;
+    /**
+     * BSL Designer user (email).
+     */
+    username:   string;
+    verifySSL?: VerifySSL;
 }
 
 /**
- * BSL API source type.
+ * BSL Designer source type.
  */
 export enum BslAPISourceType {
     BslAPI = "BslApi",
+}
+
+/**
+ * Client SSL configuration
+ *
+ * OpenMetadata Client configured to validate SSL certificates.
+ */
+export interface Config {
+    /**
+     * The CA certificate used for SSL validation.
+     */
+    caCertificate?: string;
+    /**
+     * The SSL certificate used for client authentication.
+     */
+    sslCertificate?: string;
+    /**
+     * The private key associated with the SSL certificate.
+     */
+    sslKey?: string;
+}
+
+/**
+ * Client SSL verification. Make sure to configure the SSLConfig if enabled.
+ */
+export enum VerifySSL {
+    Ignore = "ignore",
+    NoSSL = "no-ssl",
+    Validate = "validate",
 }

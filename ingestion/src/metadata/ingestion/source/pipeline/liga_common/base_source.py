@@ -82,12 +82,13 @@ from metadata.ingestion.source.pipeline.liga_common.engine import (
     UnitAnalysis,
 )
 from metadata.ingestion.source.pipeline.liga_common.om_mapper import (
+    CONTAINER,
     LigaAsset,
     LigaPipeline,
     LigaPlan,
     LineageSpec,
     MapperContext,
-    build_plan,
+    plan_unit,
 )
 from metadata.ingestion.source.pipeline.liga_common.reconcile import (
     ReconcileOptions,
@@ -111,7 +112,10 @@ logger = ingestion_logger()
 
 ENTITY_ID_CACHE_SIZE = 1000
 ENTITY_TYPES = {"table": Table, "container": Container, "pipeline": Pipeline}
-ASSET_FIELDS = ["columns", "extension", "tableConstraints", "dataModel"]
+# What reconcile reads per entity type. Each list holds only that type's fields: the API
+# refuses the whole lookup on a field the type lacks (a Container has no columns).
+TABLE_FIELDS = ["columns", "extension", "tableConstraints"]
+CONTAINER_FIELDS = ["dataModel", "extension"]
 
 _BASE_TOPOLOGY = PipelineServiceTopology()
 
@@ -190,8 +194,7 @@ class LigaSourceBase(PipelineServiceSource):
         context = MapperContext(self.engine.label, self.service_name)
         analyses = []
         for unit in self.client.units():
-            analysis = self.engine.analyse(unit, config, overrides)
-            analyses.append((analysis, build_plan(analysis, context)))
+            analyses.append(plan_unit(self.engine, unit, config, overrides, context))
             logger.info(f"{self.engine.label} unit [{unit.name}]: {len(unit.files)} DSL file(s)")
         return analyses
 
@@ -269,7 +272,8 @@ class LigaSourceBase(PipelineServiceSource):
             )
 
     def _fetch_asset(self, asset: LigaAsset) -> Any:
-        return self.metadata.get_by_name(entity=entity_class(asset), fqn=asset.fqn, fields=ASSET_FIELDS)
+        fields = CONTAINER_FIELDS if asset.kind == CONTAINER else TABLE_FIELDS
+        return self.metadata.get_by_name(entity=entity_class(asset), fqn=asset.fqn, fields=fields)
 
     def _asset_record(self, asset: LigaAsset) -> Any:
         try:

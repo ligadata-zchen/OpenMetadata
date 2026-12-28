@@ -5128,6 +5128,7 @@
     "drag-to-adjust-position": "上下拖動以調整位置",
     "drop-csv-or-browse": "Drop your CSV here, or <0>{{text}}</0>",
     "dry-run-side-effects-warning": "部分變更會產生附帶影響。請在繼續之前檢視以下影響。",
+    "dsl-preview-truncated": "僅顯示 DSL 的前 {{count}} 個字元。",
     "duration-in-iso-format": "以 ISO 8601 格式表示的持續時間 'PnYnMnDTnHnMnS'",
     "duration-left": "剩餘約 {{duration}}",
     "duration-total": "共 {{duration}}",

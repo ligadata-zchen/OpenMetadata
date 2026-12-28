@@ -39,6 +39,7 @@ from metadata.ingestion.models.ometa_lineage import OMetaLineageRequest
 from metadata.ingestion.models.patch_request import PatchRequest
 from metadata.ingestion.ometa.utils import model_str
 from metadata.ingestion.source.pipeline.ligabsl.metadata import LigaBSLSource
+from metadata.ingestion.source.pipeline.ligadi.metadata import LigaDISource
 
 RESOURCES = Path(__file__).resolve().parents[3] / "resources" / "liga"
 SERVICE = "liga_bsl_test"
@@ -55,6 +56,10 @@ class FakeOpenMetadata:
         self.registered_properties = []
 
     def get_by_name(self, entity, fqn, fields=None):
+        # the real API refuses a field the entity type does not have (a Container has no columns)
+        unknown = [field for field in fields or [] if field not in entity.model_fields]
+        if unknown:
+            raise ValueError(f"Invalid field name {unknown[0]}")
         return self.entities.get((entity, fqn))
 
     def get_entity_custom_properties(self, entity_type):
@@ -125,6 +130,22 @@ def workflow_source():
     }
 
 
+def run_source(source_class, config, metadata):
+    """All records the source yields, in order; each is written to `metadata` as the sink would."""
+    with patch("metadata.ingestion.source.pipeline.pipeline_service.run_test_connection"):
+        source = source_class.create(config, metadata)
+    source.context.get().pipeline_service = SERVICE
+    records = []
+    for node in (source.topology.liga_asset, source.topology.pipeline):
+        for either in source.process_nodes([node]):
+            assert either.left is None, either.left
+            if either.right is not None:
+                records.append(either.right)
+                metadata.sink(either.right)
+    records += [either.right for either in source.process_pipeline_bulk_lineage() if either.right is not None]
+    return [r.lineage_request if isinstance(r, OMetaLineageRequest) else r for r in records]
+
+
 @pytest.fixture(scope="module")
 def run():
     """All records the source yields, in order, and the store they left behind."""
@@ -137,18 +158,26 @@ def run():
         databaseSchema={"id": str(uuid.uuid4()), "type": "databaseSchema"},
         description="Owned by the Hive connector",
     )
-    with patch("metadata.ingestion.source.pipeline.pipeline_service.run_test_connection"):
-        source = LigaBSLSource.create(workflow_source(), metadata)
-    source.context.get().pipeline_service = SERVICE
-    records = []
-    for node in (source.topology.liga_asset, source.topology.pipeline):
-        for either in source.process_nodes([node]):
-            assert either.left is None, either.left
-            if either.right is not None:
-                records.append(either.right)
-                metadata.sink(either.right)
-    records += [either.right for either in source.process_pipeline_bulk_lineage() if either.right is not None]
-    return [r.lineage_request if isinstance(r, OMetaLineageRequest) else r for r in records], metadata
+    return run_source(LigaBSLSource, workflow_source(), metadata), metadata
+
+
+def di_workflow_source():
+    return {
+        "type": "ligadi",
+        "serviceName": SERVICE,
+        "serviceConnection": {
+            "config": {
+                "type": "LigaDI",
+                "dslSource": {
+                    "sourceType": "Volume",
+                    "rootPath": str(RESOURCES / "dsllineage" / "dsls"),
+                    "selections": ["CCN_CDR.dsl"],
+                },
+                "publish": {"databaseServiceName": "liga_db", "storageServiceName": "liga_lz"},
+            }
+        },
+        "sourceConfig": {"config": {"type": "PipelineMetadata", "includeLineage": True}},
+    }
 
 
 def index_of(records, kind):
@@ -206,3 +235,19 @@ def test_every_edge_is_attributed_to_the_module_pipeline(run):
 
     assert lineage
     assert {r.edge.lineageDetails.pipeline.id.root for r in lineage} == {pipeline.id.root}
+
+
+def test_a_second_run_patches_the_containers_the_first_one_created():
+    metadata = FakeOpenMetadata()
+    first = run_source(LigaDISource, di_workflow_source(), metadata)
+    created = {model_str(r.name) for r in first if isinstance(r, CreateContainerRequest)}
+
+    second = run_source(LigaDISource, di_workflow_source(), metadata)
+
+    assert created
+    assert not [r for r in second if isinstance(r, CreateContainerRequest)]
+    assert {
+        model_str(r.original_entity.name)
+        for r in second
+        if isinstance(r, PatchRequest) and isinstance(r.original_entity, Container)
+    } == created

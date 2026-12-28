@@ -5128,6 +5128,7 @@
     "drag-to-adjust-position": "위아래로 드래그하여 위치 조정",
     "drop-csv-or-browse": "Drop your CSV here, or <0>{{text}}</0>",
     "dry-run-side-effects-warning": "일부 변경 사항은 부작용이 있습니다. 계속하기 전에 아래 영향을 검토하세요.",
+    "dsl-preview-truncated": "DSL의 처음 {{count}}자만 표시됩니다.",
     "duration-in-iso-format": "ISO 8601 형식의 기간 'PnYnMnDTnHnMnS'",
     "duration-left": "약 {{duration}} 남음",
     "duration-total": "총 {{duration}}",

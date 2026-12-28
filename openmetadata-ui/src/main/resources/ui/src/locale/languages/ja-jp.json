@@ -5128,6 +5128,7 @@
     "drag-to-adjust-position": "上下にドラッグして位置を調整",
     "drop-csv-or-browse": "Drop your CSV here, or <0>{{text}}</0>",
     "dry-run-side-effects-warning": "いくつかの変更には副作用があります。続行する前に以下の影響を確認してください。",
+    "dsl-preview-truncated": "DSL の最初の {{count}} 文字のみ表示しています。",
     "duration-in-iso-format": "ISO 8601形式の期間（例：'PnYnMnDTnHnMnS'）で入力してください",
     "duration-left": "残り約{{duration}}",
     "duration-total": "合計{{duration}}",

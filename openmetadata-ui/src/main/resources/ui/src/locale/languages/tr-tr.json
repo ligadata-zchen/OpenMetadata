@@ -5128,6 +5128,7 @@
     "drag-to-adjust-position": "Konumu ayarlamak için yukarı veya aşağı sürükleyin",
     "drop-csv-or-browse": "Drop your CSV here, or <0>{{text}}</0>",
     "dry-run-side-effects-warning": "Bazı değişikliklerin yan etkileri olacaktır. Devam etmeden önce aşağıdaki etkiyi inceleyin.",
+    "dsl-preview-truncated": "DSL'in yalnızca ilk {{count}} karakteri gösteriliyor.",
     "duration-in-iso-format": "ISO 8601 formatında süre 'PnYnMnDTnHnMnS'",
     "duration-left": "~{{duration}} kaldı",
     "duration-total": "Toplam {{duration}}",

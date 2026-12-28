@@ -39,5 +39,6 @@ export const LIGA_SOURCE_UI_SCHEMA = {
     environmentName: { 'ui:widget': 'hidden', 'ui:hideError': true },
     pipelines: pickerFor(BrowseAction.ListPipelines),
     selections: pickerFor(BrowseAction.ListFolder),
+    bsls: pickerFor(BrowseAction.ListBsls),
   },
 };

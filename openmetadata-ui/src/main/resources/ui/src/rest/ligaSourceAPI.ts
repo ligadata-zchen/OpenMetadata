@@ -65,6 +65,34 @@ const waitForCompletion = async (
   return waitForCompletion(workflowId, signal, deadline);
 };
 
+type ConfigSection = Record<string, unknown>;
+
+/**
+ * The runner validates a browse request against the whole connection schema, yet browsing
+ * is how the form gets filled: the Flare environment is picked from LIST_ENVIRONMENTS and
+ * the publish targets are never read. Blank values satisfy those required fields; the
+ * runner still answers LIST_PIPELINES without an environment with "Pick an environment".
+ */
+const browsableConfig = (config: ConfigSection): ConfigSection => {
+  const dslSource = config.dslSource as ConfigSection | undefined;
+  const publish = (config.publish ?? {}) as ConfigSection;
+
+  return {
+    ...config,
+    ...(dslSource && {
+      dslSource:
+        dslSource.sourceType === 'Flare'
+          ? { ...dslSource, environment: dslSource.environment ?? '' }
+          : dslSource,
+    }),
+    publish: {
+      ...publish,
+      databaseServiceName: publish.databaseServiceName ?? '',
+      storageServiceName: publish.storageServiceName ?? '',
+    },
+  };
+};
+
 const browseWorkflow = (params: LigaBrowseParams): CreateWorkflow => ({
   name: `liga-browse-${cryptoRandomString({
     length: 8,
@@ -74,7 +102,7 @@ const browseWorkflow = (params: LigaBrowseParams): CreateWorkflow => ({
   request: {
     action: params.action,
     connectionType: params.connectionType,
-    connection: { config: params.config },
+    connection: { config: browsableConfig(params.config) },
     path: params.path ?? '',
     ...(params.serviceName && { serviceName: params.serviceName }),
     ...(params.ingestionRunner && { ingestionRunner: params.ingestionRunner }),

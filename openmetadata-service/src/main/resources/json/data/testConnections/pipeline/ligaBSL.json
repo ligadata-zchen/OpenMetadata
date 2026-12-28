@@ -1,11 +1,11 @@
 {
     "name": "LigaBSL",
     "displayName": "Liga-BSL Test Connection",
-    "description": "This Test Connection validates the DSL source (mounted volume, or the BSL API once available), that its DSL parses, and the services the DSL objects are published into.",
+    "description": "This Test Connection validates the DSL source (mounted volume, or the BSL Designer online), that its DSL parses, and the services the DSL objects are published into.",
     "steps": [
         {
             "name": "CheckAccess",
-            "description": "Find the Root Path on the ingestion runner.",
+            "description": "Find the Root Path on the ingestion runner, or log in to the BSL Designer.",
             "errorMessage": "Failed to reach the DSL source, please validate that the volume is mounted on the ingestion runner",
             "shortCircuit": true,
             "mandatory": true,
@@ -13,7 +13,7 @@
         },
         {
             "name": "GetModules",
-            "description": "List the BSL modules (folders holding DSL files) of the selection.",
+            "description": "List the BSL modules of the selection: folders holding DSL files, or BSL Designer BSLs.",
             "errorMessage": "Failed to list the BSL modules, please validate the selection and the filters",
             "shortCircuit": false,
             "mandatory": true

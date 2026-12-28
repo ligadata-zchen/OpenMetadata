@@ -1,0 +1,12 @@
+# Overlay for docker-compose-liga-dev.yml: runs the runner with the Liga connector code from this
+# working tree instead of the code baked into the image, so Python changes need no image rebuild.
+# Enabled by `LIGA_LIVE_CODE=1 scripts/liga/dev-stack.sh up`. Agent runs pick up a change at once;
+# Test Connection / Browse run inside the long-lived Airflow process, so `restart-runner` after a change.
+# Schema or generated-model changes still need a new image.
+services:
+  ingestion:
+    volumes:
+      - ../../ingestion/src/metadata/ingestion/source/pipeline/liga_common:/home/airflow/.local/lib/python3.12/site-packages/metadata/ingestion/source/pipeline/liga_common:ro
+      - ../../ingestion/src/metadata/ingestion/source/pipeline/ligadi:/home/airflow/.local/lib/python3.12/site-packages/metadata/ingestion/source/pipeline/ligadi:ro
+      - ../../ingestion/src/metadata/ingestion/source/pipeline/ligabsl:/home/airflow/.local/lib/python3.12/site-packages/metadata/ingestion/source/pipeline/ligabsl:ro
+      - ../../ingestion/src/metadata/automations/liga_browse.py:/home/airflow/.local/lib/python3.12/site-packages/metadata/automations/liga_browse.py:ro

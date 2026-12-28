@@ -11,6 +11,10 @@
  *  limitations under the License.
  */
 import { uniq } from 'lodash';
+import {
+  BrowseItem,
+  Kind,
+} from '../../../../../generated/entity/automations/response/ligaSourceBrowseResponse';
 
 /** The parent of a volume path; the root's parent is the root. */
 export const parentPath = (path: string) =>
@@ -29,3 +33,28 @@ export const withSelection = (
   isMultiple: boolean,
   id: string
 ) => (isMultiple ? uniq([...((value as string[] | undefined) ?? []), id]) : id);
+
+const PREVIEWABLE_KINDS = new Set([Kind.File, Kind.Pipeline, Kind.Bsl]);
+
+/** Volume DSL files, deployed Flare pipelines and BSL Designer BSLs have DSL text to preview. */
+export const isPreviewable = (item: BrowseItem) =>
+  PREVIEWABLE_KINDS.has(item.kind);
+
+const STORED_BY_NAME = new Set([Kind.Environment, Kind.Bsl]);
+
+/**
+ * What picking `item` stores. A Flare environment and a BSL are stored by name, so the
+ * connection reads "prod" or "DLH_DIM_SBSCRPTN" rather than a UUID; the runner resolves an
+ * environment by name or id and always reads a BSL's latest version, and pipelines are
+ * stored by name too.
+ */
+export const selectionValue = (item: BrowseItem) =>
+  STORED_BY_NAME.has(item.kind) ? item.name : item.id;
+
+/** Whether `item` is already picked; an environment saved by id before it was stored by name still counts. */
+export const isItemSelected = (selected: Set<string>, item: BrowseItem) =>
+  selected.has(selectionValue(item)) || selected.has(item.id);
+
+/** What a Preview of `item` asks the runner for: a BSL by name (as it is ingested), else its path or id. */
+export const previewPath = (item: BrowseItem) =>
+  item.kind === Kind.Bsl ? item.name : item.path ?? item.id;

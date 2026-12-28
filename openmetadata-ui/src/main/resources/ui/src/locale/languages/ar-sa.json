@@ -5128,6 +5128,7 @@
     "drag-to-adjust-position": "اسحب لأعلى أو لأسفل لضبط الموضع",
     "drop-csv-or-browse": "Drop your CSV here, or <0>{{text}}</0>",
     "dry-run-side-effects-warning": "ستكون لبعض التغييرات آثار جانبية. راجع التأثير أدناه قبل المتابعة.",
+    "dsl-preview-truncated": "يتم عرض أول {{count}} حرف فقط من DSL.",
     "duration-in-iso-format": "المدة بتنسيق ISO 8601 'PnYnMnDTnHnMnS'",
     "duration-left": "~بقي {{duration}}",
     "duration-total": "{{duration}} إجمالاً",

@@ -5128,6 +5128,7 @@
     "drag-to-adjust-position": "Sleep omhoog of omlaag om positie aan te passen",
     "drop-csv-or-browse": "Drop your CSV here, or <0>{{text}}</0>",
     "dry-run-side-effects-warning": "Sommige wijzigingen hebben neveneffecten. Bekijk de impact hieronder voordat u doorgaat.",
+    "dsl-preview-truncated": "Alleen de eerste {{count}} tekens van de DSL worden getoond.",
     "duration-in-iso-format": "Duur in ISO 8601-formaat 'PnYnMnDTnHnMnS'",
     "duration-left": "~{{duration}} resterend",
     "duration-total": "{{duration}} totaal",
