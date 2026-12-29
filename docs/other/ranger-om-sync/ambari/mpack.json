@@ -1,0 +1,11 @@
+{
+  "type": "full",
+  "name": "om-ranger-integration",
+  "version": "1.0.0",
+  "description": "Skeleton service definition; external Helm lifecycle must be wired per stack",
+  "prerequisites": {"min_ambari_version": "2.7.0"},
+  "artifacts": [
+    {"name": "om-ranger-service", "type": "service-definitions",
+      "source_dir": "services", "applicable_stacks": []}
+  ]
+}

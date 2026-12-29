@@ -1,0 +1,30 @@
+test_cursor (test_core.AuditTest.test_cursor) ... ok
+test_normalization (test_core.AuditTest.test_normalization) ... ok
+test_partial_fails (test_core.AuditTest.test_partial_fails) ... ok
+test_stalled_fails (test_core.AuditTest.test_stalled_fails) ... ok
+test_window (test_core.AuditTest.test_window) ... ok
+test_http_rejected (test_core.ClientTest.test_http_rejected) ... ok
+test_ignored_paging_fails (test_core.ClientTest.test_ignored_paging_fails) ... ok
+test_om_create_extension (test_core.ClientTest.test_om_create_extension) ... ok
+test_om_dry_run (test_core.ClientTest.test_om_dry_run) ... ok
+test_om_no_change (test_core.ClientTest.test_om_no_change) ... ok
+test_om_patch_narrow (test_core.ClientTest.test_om_patch_narrow) ... ok
+test_policy_paging (test_core.ClientTest.test_policy_paging) ... ok
+test_redirect_rejected (test_core.ClientTest.test_redirect_rejected) ... ok
+test_wrong_service_fails (test_core.ClientTest.test_wrong_service_fails) ... ok
+test_audit_mapping (test_core.MappingTest.test_audit_mapping) ... ok
+test_hdfs_boundary (test_core.MappingTest.test_hdfs_boundary) ... ok
+test_hive_wildcard_column_candidate (test_core.MappingTest.test_hive_wildcard_column_candidate) ... ok
+test_inventory (test_core.MappingTest.test_inventory) ... ok
+test_longest_hdfs (test_core.MappingTest.test_longest_hdfs) ... ok
+test_summary_disabled (test_core.MappingTest.test_summary_disabled) ... ok
+test_unsupported (test_core.MappingTest.test_unsupported) ... ok
+test_idempotency_and_checkpoint (test_postgres.PostgresSmoke.test_idempotency_and_checkpoint) ... skipped 'requires disposable PostgreSQL with initialized schema'
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.002s
+
+OK (skipped=1)
+JSON and XML parse checks passed
+Shell syntax checks passed; Python compile checks passed.
+Helm/Docker/PostgreSQL/live connectors not executed; optional DB smoke skipped.

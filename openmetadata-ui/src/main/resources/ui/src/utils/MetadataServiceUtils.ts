@@ -12,6 +12,7 @@
  */
 
 import { cloneDeep } from 'lodash';
+import { LIGA_AMBARI_UI_SCHEMA } from '../constants/LigaSource.constants';
 import { COMMON_UI_SCHEMA } from '../constants/ServiceUISchema.constant';
 import { MetadataServiceType } from '../generated/entity/services/metadataService';
 import { loadConnectionSchema } from './loadConnectionSchema';
@@ -47,7 +48,10 @@ const resolveSchemaModule = (mod: SchemaModule): Record<string, unknown> => {
 export const getMetadataConfig = async (type: MetadataServiceType) => {
   const loader = metadataSchemaLoaders[type];
   let schema: Record<string, unknown> = {};
-  const uiSchema = { ...COMMON_UI_SCHEMA };
+  const uiSchema = {
+    ...COMMON_UI_SCHEMA,
+    ...(type === MetadataServiceType.LigaRanger && LIGA_AMBARI_UI_SCHEMA),
+  };
 
   if (loader) {
     const mod = await loader();

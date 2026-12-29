@@ -14,7 +14,10 @@ import { BrowseAction } from '../../../../../generated/entity/automations/ligaSo
 import { LigaBrowseParams } from '../../../../../rest/ligaSourceAPI';
 
 /** What the Liga service form hands its pickers through the RJSF formContext. */
-export type LigaSourceContext = Omit<LigaBrowseParams, 'action' | 'path'>;
+export type LigaSourceContext = Omit<LigaBrowseParams, 'action' | 'path'> & {
+  /** Merges values into the whole form, e.g. the settings an Ambari discovery found. */
+  applyFormData?: (patch: Record<string, unknown>) => void;
+};
 
 export interface LigaSourcePickerOptions {
   action: BrowseAction;

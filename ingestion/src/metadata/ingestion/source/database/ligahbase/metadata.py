@@ -33,7 +33,7 @@ from metadata.ingestion.api.steps import InvalidSourceException
 from metadata.ingestion.source.database.common_nosql_source import CommonNoSQLSource, TableNameAndType
 from metadata.ingestion.source.database.ligahbase.layout import SYSTEM_NAMESPACE, HBaseTable
 from metadata.ingestion.source.pipeline.liga_common.custom_properties import ensure_liga_properties
-from metadata.ingestion.source.pipeline.liga_common.om_mapper import LIGA_SOURCE, LOCATION_ID
+from metadata.ingestion.source.pipeline.liga_common.om_mapper import LIGA_SOURCE, LOCATION_ID, LOCATION_PATH
 from metadata.ingestion.source.storage.ligahdfs.mapping import location_id
 from metadata.utils import fqn
 from metadata.utils.logger import ingestion_logger
@@ -126,7 +126,11 @@ class LigaHBaseSource(CommonNoSQLSource):
                 description=table_description(table),
                 columns=table_columns(table),
                 databaseSchema=FullyQualifiedEntityName(schema_fqn),
-                extension={LOCATION_ID: location_id(table.path), LIGA_SOURCE: self.liga_source},
+                extension={
+                    LOCATION_ID: location_id(table.path),
+                    LOCATION_PATH: table.path,
+                    LIGA_SOURCE: self.liga_source,
+                },
             )
             yield Either(right=request)
             self.register_record(table_request=request)

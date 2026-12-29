@@ -13,7 +13,7 @@ Liga-HBase catalogs the HBase namespaces and tables of an Ambari-managed Hadoop 
 
 $$section
 ### Ambari $(id="ambari")
-Ambari of the cluster, read-only: the NameNodes and the HBase root directory are taken from it.
+Ambari of the cluster, read-only. Fill the URL (and user), then click **Discover from Ambari** to fill the cluster name and NameNode URLs and the HBase root from it. At run time, the NameNodes and the HBase root directory are taken from it.
 $$
 
 $$section

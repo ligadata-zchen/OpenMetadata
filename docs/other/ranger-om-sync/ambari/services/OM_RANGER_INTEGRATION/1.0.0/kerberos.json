@@ -1,0 +1,15 @@
+{
+  "services": [{
+    "name": "OM_RANGER_INTEGRATION",
+    "identities": [],
+    "components": [{
+      "name": "OM_RANGER_CLIENT",
+      "identities": [
+        {"name": "om_ranger_policy", "principal": {"value": "om-ranger-policy/_HOST@${realm}", "type": "service", "configuration": "om-ranger-site/policy.principal"},
+         "keytab": {"file": "${keytab_dir}/om-ranger-policy.keytab", "owner": {"name": "omranger", "access": "r"}, "group": {"name": "hadoop", "access": ""}, "configuration": "om-ranger-site/policy.keytab"}},
+        {"name": "om_ranger_audit", "principal": {"value": "om-ranger-audit/_HOST@${realm}", "type": "service", "configuration": "om-ranger-site/audit.principal"},
+         "keytab": {"file": "${keytab_dir}/om-ranger-audit.keytab", "owner": {"name": "omranger", "access": "r"}, "group": {"name": "hadoop", "access": ""}, "configuration": "om-ranger-site/audit.keytab"}}
+      ]
+    }]
+  }]
+}

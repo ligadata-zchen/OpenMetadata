@@ -21,6 +21,21 @@ Liga-Ranger is a metadata service, like Atlas: it enriches entities other servic
 ## Connection Details
 
 $$section
+### Ambari $(id="ambari")
+Optional: Ambari of the cluster, only to fill the Ranger Admin URL. Fill the URL (and user), then click **Discover from Ambari**.
+$$
+
+$$section
+### Ambari URL $(id="ambariUrl")
+Ambari server, e.g. `https://ambari-host:8443`.
+$$
+
+$$section
+### Cluster Name $(id="clusterName")
+Ambari cluster name. Empty: the only cluster Ambari manages.
+$$
+
+$$section
 ### Ranger Admin URL $(id="hostPort")
 Ranger Admin, e.g. `http://ranger-host:6080` (Ambari: Ranger > Configs > `policymgr_external_url`).
 $$

@@ -557,6 +557,7 @@ export interface Connection {
     targetServices?:         TargetService[];
     tenantId?:               string;
     unifiedCatalogEndpoint?: string;
+    ambari?:                 Ambari;
     /**
      * Report sensitive columns (PII tags) without a masking policy, and entities with no policy
      * at all.
@@ -586,6 +587,30 @@ export interface Connection {
      * HTTP timeout in seconds.
      */
     timeout?: number;
+}
+
+/**
+ * Ambari of the Hadoop cluster, read-only: the source of NameNode, HBase, Ranger and
+ * Kerberos settings.
+ */
+export interface Ambari {
+    /**
+     * Ambari server, e.g. https://ambari-host:8443.
+     */
+    ambariUrl: string;
+    /**
+     * Ambari cluster name. Empty: the only cluster Ambari manages.
+     */
+    clusterName?: string;
+    /**
+     * Password of the Ambari user.
+     */
+    password?: string;
+    /**
+     * Ambari user with read access (Cluster User role). Empty: log in with the Kerberos ticket
+     * (Ambari SPNEGO).
+     */
+    username?: string;
 }
 
 /**

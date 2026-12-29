@@ -1,0 +1,31 @@
+image: registry.example.com/ranger-om-sync:0.1.0
+imagePullSecrets: []
+# Precreate these objects; secret values never belong in Helm values.
+inventoryConfigMap: ranger-om-inventory
+kerberosConfigMap: odp-kerberos-config
+caConfigMap: odp-ca
+tasks:
+  policy:
+    enabled: true
+    schedule: "*/5 * * * *"
+    suspend: true
+    apply: false
+    reconcile: false
+    envSecret: ranger-om-policy-env
+    keytabSecret: ranger-om-policy-keytab
+    auth: kerberos
+  audit:
+    enabled: true
+    schedule: "*/10 * * * *"
+    suspend: true
+    apply: false
+    envSecret: ranger-om-audit-env
+    keytabSecret: ranger-om-audit-keytab
+    auth: kerberos
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: "1"
+    memory: 512Mi

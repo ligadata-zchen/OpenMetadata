@@ -30,8 +30,10 @@ from metadata.generated.schema.metadataIngestion.workflow import Source as Workf
 from metadata.generated.schema.type.entityReference import EntityReference
 from metadata.ingestion.api.models import Either
 from metadata.ingestion.api.steps import InvalidSourceException
+from metadata.ingestion.ometa.utils import model_str
 from metadata.ingestion.source.liga_hadoop.webhdfs import HdfsError
 from metadata.ingestion.source.pipeline.liga_common.custom_properties import ensure_liga_properties
+from metadata.ingestion.source.pipeline.liga_common.om_mapper import LIGA_SOURCE
 from metadata.ingestion.source.storage.ligahdfs.mapping import ContainerDetails, container_request, root_name
 from metadata.ingestion.source.storage.ligahdfs.scan import DEFAULT_MAX_DEPTH, Dataset, describe, walk
 from metadata.ingestion.source.storage.storage_service import StorageServiceSource
@@ -159,6 +161,17 @@ class LigaHdfsSource(StorageServiceSource):
                         name=root, error=f"{LABEL}: {root} not cataloged: {exc}", stackTrace=traceback.format_exc()
                     )
                 )
+
+    def mark_containers_as_deleted(self) -> Iterable[Either]:
+        """Delete only Liga-HDFS's own stale containers: Liga-DI / Liga-BSL may publish into this service too."""
+        if self.source_config.markDeletedContainers and not self._listing_incomplete:
+            for container in self.metadata.list_all_entities(
+                entity=Container, fields=["extension"], params={"service": self.service_name}
+            ):
+                extension = container.extension.root if container.extension else {}
+                if not str(extension.get(LIGA_SOURCE) or "").startswith(f"{LABEL}:"):
+                    self.container_source_state.add(model_str(container.fullyQualifiedName))
+        yield from super().mark_containers_as_deleted()
 
     def yield_create_container_requests(
         self, container_details: ContainerDetails

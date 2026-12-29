@@ -225,8 +225,7 @@ Type names follow the `<type>Connection` rule found on 2026-12-29: type `LigaHDF
 - **Live, read-only (LDP-4.1.4)**: kinit with the real keytab + Ambari in 1.6 s; `/user/ldprod/` depth 3 → 60 datasets
   in 14 s, 0 errors (8 Parquet with schemas up to 58 columns, 10 text, 40 tar archives); picker lists 13 items
   (4 datasets); Parquet preview with columns and rows. Not yet: an agent run on an image with this branch.
-- Open: Liga-DI/BSL reuse of Liga-HDFS containers by path (their `locationId` includes the DSL connection name,
-  which Liga-HDFS cannot know); Ambari **Discover** button to prefill the form.
+- Liga-DI/BSL reuse of Liga-HDFS containers and the Ambari **Discover** button: done, see below.
 
 ### H3 — Liga-HBase (2026-12-29)
 
@@ -257,3 +256,25 @@ Type names follow the `<type>Connection` rule found on 2026-12-29: type `LigaHDF
   credentials pending), and SPNEGO needs `gssapi`, which builds only in the image (no Kerberos headers on this machine).
   Next: an Auditor account, or a test from an image built from this branch.
 - Open: tag-based policies (Ranger tag service) are read but not mapped; Ranger Discover from Ambari.
+
+### `locationPath` and the Ambari Discover button (2026-12-29)
+
+- **`locationPath`** (string custom property on Table and Container): the folder path of the physical location with no
+  scheme or host (`hdfs://ldpns/user/ldprod//cdr/` → `/user/ldprod/cdr`; `normalize_location_path` in
+  `liga_common/om_mapper.py`). Liga-HDFS sets it on every container, Liga-HBase on every table (its HDFS folder), and
+  Liga-DI / Liga-BSL on a container whose DSL object reads or writes exactly one folder.
+- **Reuse**: when a Liga-DI / Liga-BSL container is not found by FQN, the container of the publish storage service with the
+  same `locationPath` (else `prefix`) is used instead — set `publish.storageServiceName` to the Liga-HDFS service. It is
+  patched as a foreign entity (only `locationId` / `locationPath` / the location line are added; its own `locationId`
+  stays without a conflict warning) and the DSL lineage is drawn to it. `locationId` alone could not do this: Liga-DI keys
+  it with the DSL connection name, which Liga-HDFS cannot know.
+- Only `Liga-DI:` / `Liga-BSL:` entities are now updated in full by those connectors; Liga-HDFS / Liga-HBase ones are
+  foreign. Liga-HDFS deletes only its own stale containers, so containers Liga-DI / Liga-BSL create in its service survive.
+- **Discover from Ambari**: browse action `DISCOVER` (request `connection` now also accepts database and metadata
+  connections; response `discovery`: cluster, stack, nameservice, NameNode URLs, HBase root, Ranger URL, realm, WebHDFS auth,
+  problems). The `ambari` section of the Liga-HDFS, Liga-HBase and Liga-Ranger forms (Ranger gained an optional `ambari`)
+  renders a **Discover from Ambari** button that fills the cluster name, NameNode URLs, HBase root or Ranger Admin URL
+  through a form-level `applyFormData`, and lists the cluster problems. Ambari is logged in to with its user, else SPNEGO.
+- Tests: Python 13 new (path normalisation, foreign reconcile, end-to-end reuse with lineage, HDFS deletion guard,
+  discover), Java 2 new (HBase / Ranger browse connections typed), UI 4 new. Live: discover against LDP-4.1.4 returns the
+  cluster, 2 NameNodes, HBase root, Ranger URL, realm and the WebHDFS problem.

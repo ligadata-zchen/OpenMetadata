@@ -1,7 +1,7 @@
 # Liga-HDFS
 In this section, we provide guides and references to use the Liga-HDFS connector.
 
-Liga-HDFS catalogs the datasets in HDFS folders of an Ambari-managed Hadoop cluster (LDP / ODP). Each selected folder becomes a container; under it, every dataset found - a folder with data files, or a partitioned folder (`key=value` sub-folders) - becomes a container with its format, size, file count, partition keys and, for Parquet / ORC, its columns read from one file's footer. The folders on the way to a dataset are containers too. Each container gets a `locationId` custom property, the Liga join key for lineage.
+Liga-HDFS catalogs the datasets in HDFS folders of an Ambari-managed Hadoop cluster (LDP / ODP). Each selected folder becomes a container; under it, every dataset found - a folder with data files, or a partitioned folder (`key=value` sub-folders) - becomes a container with its format, size, file count, partition keys and, for Parquet / ORC, its columns read from one file's footer. The folders on the way to a dataset are containers too. Each container gets the `locationId` and `locationPath` custom properties; Liga-DI / Liga-BSL services whose storage service is this one reuse the containers by `locationPath` instead of creating their own.
 
 The format is detected from the data, not the file name (Parquet stored as `.dat` is recognised).
 
@@ -15,7 +15,7 @@ The format is detected from the data, not the file name (Parquet stored as `.dat
 
 $$section
 ### Ambari $(id="ambari")
-Ambari of the cluster, read-only: the NameNodes (with HA), nameservice and WebHDFS authentication are taken from it.
+Ambari of the cluster, read-only. Fill the URL (and user), then click **Discover from Ambari** to fill the cluster name and NameNode URLs from it. At run time, the NameNodes (with HA), nameservice and WebHDFS authentication are taken from it.
 $$
 
 $$section

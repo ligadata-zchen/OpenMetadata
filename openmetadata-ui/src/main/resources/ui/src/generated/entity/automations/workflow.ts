@@ -665,7 +665,8 @@ export interface TestServiceConnectionRequest {
     /**
      * Type of the connection to test such as Snowflake, MySQL, Looker, etc.
      *
-     * Service type of the connection: LigaDI, LigaBSL (pipeline) or LigaHDFS (storage).
+     * Service type of the connection: LigaDI, LigaBSL (pipeline), LigaHDFS (storage), LigaHBase
+     * (database) or LigaRanger (metadata).
      */
     connectionType?: string;
     /**
@@ -689,7 +690,7 @@ export interface TestServiceConnectionRequest {
     /**
      * Type of service such as Database, Dashboard, Messaging, etc.
      *
-     * Service category of the connection: Pipeline or Storage.
+     * Service category of the connection: Pipeline, Storage, Database or Metadata.
      */
     serviceType?: ServiceType;
     /**
@@ -810,7 +811,8 @@ export interface TestServiceConnectionRequest {
      */
     sparkEngine?: SparkEngineConfiguration;
     /**
-     * What to list, or PREVIEW to read one DSL.
+     * What to list, PREVIEW to read one item, or DISCOVER to read the cluster settings from
+     * Ambari.
      */
     action?: BrowseAction;
     /**
@@ -823,9 +825,11 @@ export interface TestServiceConnectionRequest {
 }
 
 /**
- * What to list, or PREVIEW to read one DSL.
+ * What to list, PREVIEW to read one item, or DISCOVER to read the cluster settings from
+ * Ambari.
  */
 export enum BrowseAction {
+    Discover = "DISCOVER",
     ListBsls = "LIST_BSLS",
     ListEnvironments = "LIST_ENVIRONMENTS",
     ListFolder = "LIST_FOLDER",
@@ -1175,6 +1179,9 @@ export interface RequestConnection {
  * SFTP Connection Config for secure file transfer protocol servers.
  *
  * Custom Drive Connection to build a source that is not supported.
+ *
+ * Optional. Underlying SSISDB connection. When omitted, the connector runs in file-only
+ * mode and run history is not extracted.
  */
 export interface AirflowConnectionObject {
     /**
@@ -1304,7 +1311,7 @@ export interface AirflowConnectionObject {
      *
      * GCP Credentials for Google Drive API
      */
-    credentials?: CredentialsClass;
+    credentials?: PurpleGCPCredentials;
     /**
      * Regex to only include/exclude databases that matches the pattern.
      *
@@ -2039,7 +2046,7 @@ export interface AirflowConnectionObject {
      *
      * Connection timeout in seconds.
      */
-    connectionTimeout?: number;
+    connectionTimeout?: number | number;
     /**
      * Databricks compute resources URL.
      */
@@ -2937,7 +2944,7 @@ export interface AirflowConnectionObject {
     /**
      * GCP credentials configuration for authenticating with Pub/Sub.
      */
-    gcpConfig?: GCPCredentials;
+    gcpConfig?: GcpConfigClass;
     /**
      * Include dead letter topics in metadata extraction.
      */
@@ -3931,7 +3938,7 @@ export interface AuthenticationType {
     /**
      * GCP credentials to use. If not provided, Application Default Credentials will be used.
      */
-    gcpConfig?: GCPCredentials;
+    gcpConfig?: GcpConfigClass;
     /**
      * JWT to connect to source.
      */
@@ -4240,7 +4247,7 @@ export interface DataStaxAstraDBConfiguration {
  *
  * GCP Credentials for Google Drive API
  */
-export interface GCPCredentials {
+export interface GcpConfigClass {
     /**
      * We support two ways of authenticating to GCP i.e via GCP Credentials Values or GCP
      * Credentials Path
@@ -5050,7 +5057,7 @@ export interface AuthenticationConfiguration {
     /**
      * GCP credentials configuration.
      */
-    credentials?: GCPCredentials;
+    credentials?: GcpConfigClass;
     /**
      * MWAA credentials and environment configuration.
      */
@@ -5098,7 +5105,7 @@ export interface AuthTypeClass {
     /**
      * GCP credentials to use. If not provided, Application Default Credentials will be used.
      */
-    gcpConfig?: GCPCredentials;
+    gcpConfig?: GcpConfigClass;
 }
 
 /**
@@ -5274,7 +5281,7 @@ export interface ConsumerConfig {
  *
  * Available sources to fetch metadata.
  */
-export interface CredentialsClass {
+export interface PurpleGCPCredentials {
     /**
      * We support two ways of authenticating to GCP i.e via GCP Credentials Values or GCP
      * Credentials Path
@@ -5741,7 +5748,7 @@ export interface HiveMetastoreConnectionDetails {
     /**
      * SQLAlchemy driver scheme options.
      */
-    scheme?: HiveMetastoreConnectionDetailsScheme;
+    scheme?: MetastoreConnectionScheme;
     /**
      * SSL Configuration details.
      */
@@ -5767,7 +5774,7 @@ export interface HiveMetastoreConnectionDetails {
     /**
      * Service Type
      */
-    type?: HiveMetastoreConnectionDetailsType;
+    type?: MetastoreConnectionType;
     /**
      * Username to connect to Postgres. This user should have privileges to read all the
      * metadata in Postgres.
@@ -5802,7 +5809,7 @@ export interface HiveMetastoreConnectionDetails {
 /**
  * SQLAlchemy driver scheme options.
  */
-export enum HiveMetastoreConnectionDetailsScheme {
+export enum MetastoreConnectionScheme {
     MysqlPymysql = "mysql+pymysql",
     PgspiderPsycopg2 = "pgspider+psycopg2",
     PostgresqlPsycopg2 = "postgresql+psycopg2",
@@ -5813,7 +5820,7 @@ export enum HiveMetastoreConnectionDetailsScheme {
  *
  * Service type.
  */
-export enum HiveMetastoreConnectionDetailsType {
+export enum MetastoreConnectionType {
     Mysql = "Mysql",
     Postgres = "Postgres",
 }
@@ -6889,7 +6896,7 @@ export enum OperationType {
  *
  * This schema defines the service types entities which requires a connection.
  *
- * Service category of the connection: Pipeline or Storage.
+ * Service category of the connection: Pipeline, Storage, Database or Metadata.
  */
 export enum ServiceType {
     API = "Api",
@@ -7117,6 +7124,10 @@ export interface TestConnectionResult {
      */
     content?: string;
     /**
+     * DISCOVER: the cluster settings.
+     */
+    discovery?: AmbariDiscovery;
+    /**
      * Why the listing failed, when it did.
      */
     error?: string;
@@ -7128,6 +7139,50 @@ export interface TestConnectionResult {
      * The listing was cut at the item limit, or the PREVIEW content at the size limit.
      */
     truncated?: boolean;
+}
+
+/**
+ * DISCOVER: the cluster settings.
+ *
+ * Cluster settings read from Ambari (DISCOVER).
+ */
+export interface AmbariDiscovery {
+    /**
+     * Ambari cluster name.
+     */
+    cluster?: string;
+    /**
+     * hbase.rootdir.
+     */
+    hbaseRootDir?: string;
+    /**
+     * WebHDFS endpoints, started NameNodes first.
+     */
+    namenodeUrls?: string[];
+    /**
+     * HDFS nameservice (HA).
+     */
+    nameservice?: string;
+    /**
+     * Cluster settings that need attention.
+     */
+    problems?: string[];
+    /**
+     * Ranger Admin URL (policymgr_external_url).
+     */
+    rangerUrl?: string;
+    /**
+     * Kerberos realm.
+     */
+    realm?: string;
+    /**
+     * Stack and version, e.g. LDP-4.1.4.
+     */
+    stack?: string;
+    /**
+     * NameNode HTTP authentication: kerberos or simple.
+     */
+    webhdfsAuthentication?: string;
 }
 
 /**

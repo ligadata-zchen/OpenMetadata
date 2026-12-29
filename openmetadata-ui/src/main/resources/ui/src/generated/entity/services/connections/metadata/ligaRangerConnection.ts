@@ -16,6 +16,7 @@
  * governance findings.
  */
 export interface LigaRangerConnection {
+    ambari?: Ambari;
     /**
      * Report sensitive columns (PII tags) without a masking policy, and entities with no policy
      * at all.
@@ -66,6 +67,30 @@ export interface LigaRangerConnection {
      */
     username?:  string;
     verifySSL?: VerifySSL;
+}
+
+/**
+ * Ambari of the Hadoop cluster, read-only: the source of NameNode, HBase, Ranger and
+ * Kerberos settings.
+ */
+export interface Ambari {
+    /**
+     * Ambari server, e.g. https://ambari-host:8443.
+     */
+    ambariUrl: string;
+    /**
+     * Ambari cluster name. Empty: the only cluster Ambari manages.
+     */
+    clusterName?: string;
+    /**
+     * Password of the Ambari user.
+     */
+    password?: string;
+    /**
+     * Ambari user with read access (Cluster User role). Empty: log in with the Kerberos ticket
+     * (Ambari SPNEGO).
+     */
+    username?: string;
 }
 
 /**

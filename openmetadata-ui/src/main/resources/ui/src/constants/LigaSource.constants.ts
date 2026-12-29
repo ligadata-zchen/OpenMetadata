@@ -10,11 +10,17 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
-import { BrowseAction } from '../generated/entity/automations/ligaSourceBrowseRequest';
+import {
+  BrowseAction,
+  ServiceType,
+} from '../generated/entity/automations/ligaSourceBrowseRequest';
+import { DatabaseServiceType } from '../generated/entity/services/databaseService';
+import { MetadataServiceType } from '../generated/entity/services/metadataService';
 import { PipelineServiceType } from '../generated/entity/services/pipelineService';
 import { StorageServiceType } from '../generated/entity/services/storageService';
 
 export const LIGA_SOURCE_PICKER_FIELD = 'LigaSourcePicker';
+export const LIGA_AMBARI_DISCOVER_FIELD = 'LigaAmbariDiscover';
 
 // The runner answers a listing within seconds; a minute covers a cold Flare login.
 export const LIGA_BROWSE_TIMEOUT_MS = 60_000;
@@ -23,15 +29,24 @@ const LIGA_SERVICE_TYPES = new Set<string>([
   PipelineServiceType.LigaDI,
   PipelineServiceType.LigaBSL,
   StorageServiceType.LigaHDFS,
+  DatabaseServiceType.LigaHBase,
+  MetadataServiceType.LigaRanger,
 ]);
 
-const LIGA_STORAGE_SERVICE_TYPES = new Set<string>([
-  StorageServiceType.LigaHDFS,
-]);
+/** The service category of each Liga Hadoop connection (Liga-DI / Liga-BSL are pipelines). */
+const LIGA_HADOOP_SERVICE_CATEGORIES: Record<string, ServiceType> = {
+  [StorageServiceType.LigaHDFS]: ServiceType.Storage,
+  [DatabaseServiceType.LigaHBase]: ServiceType.Database,
+  [MetadataServiceType.LigaRanger]: ServiceType.Metadata,
+};
 
-/** Whether a Liga connection belongs to a storage service (Liga-HDFS) rather than a pipeline service. */
-export const isLigaStorageServiceType = (serviceType: string) =>
-  LIGA_STORAGE_SERVICE_TYPES.has(serviceType);
+/** Whether a Liga connection is a Hadoop one (Liga-HDFS, Liga-HBase, Liga-Ranger) rather than a pipeline one. */
+export const isLigaHadoopServiceType = (serviceType: string) =>
+  serviceType in LIGA_HADOOP_SERVICE_CATEGORIES;
+
+/** The service category a Liga browse request carries for a connection type. */
+export const ligaServiceCategory = (serviceType: string) =>
+  LIGA_HADOOP_SERVICE_CATEGORIES[serviceType] ?? ServiceType.Pipeline;
 
 export const isLigaServiceType = (serviceType: string) =>
   LIGA_SERVICE_TYPES.has(serviceType);
@@ -53,7 +68,13 @@ export const LIGA_SOURCE_UI_SCHEMA = {
   },
 };
 
-/** Binds the HDFS folder picker to the Liga-HDFS connection form. */
+/** Adds "Discover from Ambari" to the Ambari section of the Liga Hadoop forms. */
+export const LIGA_AMBARI_UI_SCHEMA = {
+  ambari: { 'ui:field': LIGA_AMBARI_DISCOVER_FIELD },
+};
+
+/** Binds the HDFS folder picker and the Ambari discovery to the Liga-HDFS connection form. */
 export const LIGA_HDFS_UI_SCHEMA = {
+  ...LIGA_AMBARI_UI_SCHEMA,
   hdfsRoots: pickerFor(BrowseAction.ListFolder),
 };

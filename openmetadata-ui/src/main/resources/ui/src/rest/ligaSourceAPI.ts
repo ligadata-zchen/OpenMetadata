@@ -12,8 +12,9 @@
  */
 import cryptoRandomString from 'crypto-random-string-with-promisify-polyfill';
 import {
-  isLigaStorageServiceType,
+  isLigaHadoopServiceType,
   LIGA_BROWSE_TIMEOUT_MS,
+  ligaServiceCategory,
 } from '../constants/LigaSource.constants';
 import {
   FETCH_INTERVAL,
@@ -23,10 +24,7 @@ import {
   CreateWorkflow,
   WorkflowType,
 } from '../generated/api/automations/createWorkflow';
-import {
-  BrowseAction,
-  ServiceType,
-} from '../generated/entity/automations/ligaSourceBrowseRequest';
+import { BrowseAction } from '../generated/entity/automations/ligaSourceBrowseRequest';
 import { LigaSourceBrowseResponse } from '../generated/entity/automations/response/ligaSourceBrowseResponse';
 import {
   Workflow,
@@ -78,13 +76,13 @@ type ConfigSection = Record<string, unknown>;
  * is how the form gets filled: the Flare environment is picked from LIST_ENVIRONMENTS and
  * the publish targets are never read. Blank values satisfy those required fields; the
  * runner still answers LIST_PIPELINES without an environment with "Pick an environment".
- * A storage connection (Liga-HDFS) has neither, and is sent as entered.
+ * A Liga Hadoop connection (Liga-HDFS, Liga-HBase, Liga-Ranger) has neither, and is sent as entered.
  */
 const browsableConfig = (
   connectionType: string,
   config: ConfigSection
 ): ConfigSection => {
-  if (isLigaStorageServiceType(connectionType)) {
+  if (isLigaHadoopServiceType(connectionType)) {
     return config;
   }
   const dslSource = config.dslSource as ConfigSection | undefined;
@@ -115,9 +113,7 @@ const browseWorkflow = (params: LigaBrowseParams): CreateWorkflow => ({
   request: {
     action: params.action,
     connectionType: params.connectionType,
-    serviceType: isLigaStorageServiceType(params.connectionType)
-      ? ServiceType.Storage
-      : ServiceType.Pipeline,
+    serviceType: ligaServiceCategory(params.connectionType),
     connection: {
       config: browsableConfig(params.connectionType, params.config),
     },

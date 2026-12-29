@@ -6,10 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.openmetadata.schema.api.services.DatabaseConnection;
 import org.openmetadata.schema.entity.automations.LigaSourceBrowseRequest;
 import org.openmetadata.schema.entity.automations.Workflow;
 import org.openmetadata.schema.entity.services.ServiceType;
 import org.openmetadata.schema.security.ssl.ValidateSSLClientConfig;
+import org.openmetadata.schema.services.connections.metadata.LigaRangerConnection;
 import org.openmetadata.schema.services.connections.pipeline.LigaBSLConnection;
 import org.openmetadata.schema.services.connections.pipeline.LigaDIConnection;
 import org.openmetadata.schema.services.connections.pipeline.liga.BslApiSource;
@@ -148,6 +150,59 @@ class LigaSourceBrowseRequestClassConverterTest {
             LigaSourceBrowseRequestClassConverter.connectionOf(converted).getConfig());
     assertEquals("s3cret", config.getAmbari().getPassword());
     assertInstanceOf(ValidateSSLClientConfig.class, config.getSslConfig());
+  }
+
+  /** The Ambari discovery of the Liga-Ranger form carries a metadata connection with secrets. */
+  @Test
+  void rangerConnectionIsATypedMetadataConnection() {
+    Map<String, Object> request =
+        Map.of(
+            "action",
+            "DISCOVER",
+            "connectionType",
+            "LigaRanger",
+            "connection",
+            Map.of(
+                "config",
+                Map.of(
+                    "type",
+                    "LigaRanger",
+                    "hostPort",
+                    "http://ranger:6080",
+                    "kerberos",
+                    Map.of("principal", "om_ingest@LDP.TEST"),
+                    "password",
+                    "s3cret")));
+
+    LigaSourceBrowseRequest converted = (LigaSourceBrowseRequest) converter.convert(request);
+
+    assertEquals(ServiceType.METADATA, converted.getServiceType());
+    LigaRangerConnection config =
+        assertInstanceOf(
+            LigaRangerConnection.class,
+            LigaSourceBrowseRequestClassConverter.connectionOf(converted).getConfig());
+    assertEquals("s3cret", config.getPassword());
+  }
+
+  @Test
+  void hbaseConnectionIsATypedDatabaseConnection() {
+    Map<String, Object> request =
+        Map.of(
+            "action",
+            "DISCOVER",
+            "connectionType",
+            "LigaHBase",
+            "connection",
+            Map.of(
+                "config",
+                Map.of(
+                    "type", "LigaHBase", "kerberos", Map.of("principal", "om_ingest@LDP.TEST"))));
+
+    LigaSourceBrowseRequest converted = (LigaSourceBrowseRequest) converter.convert(request);
+
+    assertEquals(ServiceType.DATABASE, converted.getServiceType());
+    assertInstanceOf(
+        DatabaseConnection.class, LigaSourceBrowseRequestClassConverter.connectionOf(converted));
   }
 
   /** The runner executes the request with its credentials, so only Liga connections pass. */

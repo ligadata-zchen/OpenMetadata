@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING, Any
 from metadata.generated.schema.api.data.createContainer import CreateContainerRequest
 from metadata.generated.schema.entity.data.container import ContainerDataModel, FileFormat
 from metadata.generated.schema.entity.data.table import Column, DataType
-from metadata.ingestion.source.pipeline.liga_common.om_mapper import LIGA_SOURCE, LOCATION_ID
+from metadata.ingestion.source.pipeline.liga_common.om_mapper import LIGA_SOURCE, LOCATION_ID, LOCATION_PATH
 from metadata.ingestion.source.pipeline.ligadi.engine.location_identity import fnv1a_64
 
 if TYPE_CHECKING:
@@ -83,7 +83,11 @@ def container_request(
     details: ContainerDetails, service: str, filesystem: str, namenode_ui: str, liga_source: str
 ) -> CreateContainerRequest:
     dataset = details.dataset
-    extension: dict[str, Any] = {LOCATION_ID: location_id(details.path), LIGA_SOURCE: liga_source}
+    extension: dict[str, Any] = {
+        LOCATION_ID: location_id(details.path),
+        LOCATION_PATH: details.path,
+        LIGA_SOURCE: liga_source,
+    }
     return CreateContainerRequest(
         name=details.name,
         displayName=details.display_name,

@@ -69,6 +69,55 @@
         "kind"
       ],
       "additionalProperties": false
+    },
+    "ambariDiscovery": {
+      "description": "Cluster settings read from Ambari (DISCOVER).",
+      "type": "object",
+      "properties": {
+        "cluster": {
+          "description": "Ambari cluster name.",
+          "type": "string"
+        },
+        "stack": {
+          "description": "Stack and version, e.g. LDP-4.1.4.",
+          "type": "string"
+        },
+        "nameservice": {
+          "description": "HDFS nameservice (HA).",
+          "type": "string"
+        },
+        "namenodeUrls": {
+          "description": "WebHDFS endpoints, started NameNodes first.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "hbaseRootDir": {
+          "description": "hbase.rootdir.",
+          "type": "string"
+        },
+        "rangerUrl": {
+          "description": "Ranger Admin URL (policymgr_external_url).",
+          "type": "string"
+        },
+        "realm": {
+          "description": "Kerberos realm.",
+          "type": "string"
+        },
+        "webhdfsAuthentication": {
+          "description": "NameNode HTTP authentication: kerberos or simple.",
+          "type": "string"
+        },
+        "problems": {
+          "description": "Cluster settings that need attention.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
     }
   },
   "properties": {
@@ -91,6 +140,10 @@
     "error": {
       "description": "Why the listing failed, when it did.",
       "type": "string"
+    },
+    "discovery": {
+      "description": "DISCOVER: the cluster settings.",
+      "$ref": "#/definitions/ambariDiscovery"
     }
   },
   "additionalProperties": false

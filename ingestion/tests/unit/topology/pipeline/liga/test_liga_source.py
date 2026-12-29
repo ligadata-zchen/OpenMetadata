@@ -62,6 +62,14 @@ class FakeOpenMetadata:
             raise ValueError(f"Invalid field name {unknown[0]}")
         return self.entities.get((entity, fqn))
 
+    def list_all_entities(self, entity, fields=None, params=None):
+        service = (params or {}).get("service", "")
+        return iter(
+            e
+            for (kind, entity_fqn), e in self.entities.items()
+            if kind is entity and entity_fqn.startswith(f"{service}.")
+        )
+
     def get_entity_custom_properties(self, entity_type):
         return []
 
@@ -251,3 +259,29 @@ def test_a_second_run_patches_the_containers_the_first_one_created():
         for r in second
         if isinstance(r, PatchRequest) and isinstance(r.original_entity, Container)
     } == created
+
+
+def test_a_dsl_container_reuses_the_liga_hdfs_container_of_the_same_folder():
+    """Liga-HDFS cataloged the folder first: the DSL object points at that container, no duplicate is made."""
+    first = run_source(LigaBSLSource, workflow_source(), FakeOpenMetadata())
+    created = next(r for r in first if isinstance(r, CreateContainerRequest) and "locationPath" in r.extension.root)
+    folder = created.extension.root["locationPath"]
+
+    metadata = FakeOpenMetadata()
+    hdfs = metadata.store(
+        Container,
+        "liga_lz.user_ldprod.landing",
+        name="landing",
+        service={"id": str(uuid.uuid4()), "type": "storageService"},
+        prefix=folder,
+        extension={"locationPath": folder, "locationId": 42, "ligaSource": "Liga-HDFS:liga_lz"},
+    )
+    records = run_source(LigaBSLSource, workflow_source(), metadata)
+
+    assert model_str(created.name) not in {model_str(r.name) for r in records if isinstance(r, CreateContainerRequest)}
+    (patched,) = [r for r in records if isinstance(r, PatchRequest) and r.original_entity.id == hdfs.id]
+    assert model_str(patched.new_entity.name) == "landing"
+    assert patched.new_entity.extension.root["ligaSource"] == "Liga-HDFS:liga_lz"
+    assert patched.new_entity.extension.root["locationId"] == 42
+    edges = [r for r in records if isinstance(r, AddLineageRequest)]
+    assert any(hdfs.id.root in (e.edge.fromEntity.id.root, e.edge.toEntity.id.root) for e in edges)

@@ -11,10 +11,10 @@
 """
 Exists -> update, else create, for the tables and containers a Liga service publishes.
 
-An entity this connector created (extension.ligaSource set) is fully updated. An
-entity another connector owns (a Hive table, an S3 container) only gets its
-locationId and the locationId line of its description, unless the service opts in
-to updating its columns. Every change is a JSON patch, so OpenMetadata versions it
+An entity Liga-DI or Liga-BSL created (extension.ligaSource `Liga-DI:` / `Liga-BSL:`) is
+fully updated. An entity another connector owns (a Hive table, an S3 container, a Liga-HDFS
+container) only gets its locationId, locationPath and the locationId line of its description,
+unless the service opts in to updating its columns. Every change is a JSON patch, so OpenMetadata versions it
 and an unchanged entity produces an empty patch and no new version.
 """
 
@@ -33,6 +33,7 @@ from metadata.ingestion.source.pipeline.liga_common.om_mapper import (
     CONTAINER,
     LIGA_SOURCE,
     LOCATION_ID,
+    LOCATION_PATH,
     LigaAsset,
 )
 from metadata.utils.logger import ingestion_logger
@@ -40,6 +41,8 @@ from metadata.utils.logger import ingestion_logger
 logger = ingestion_logger()
 
 LOCATION_LINE = re.compile(r"^- locationId: .*$", re.MULTILINE)
+# Liga connectors whose DSL entities Liga-DI / Liga-BSL fully update; Liga-HDFS / Liga-HBase entities are foreign.
+DSL_SOURCES = ("Liga-DI:", "Liga-BSL:")
 MANAGED_TABLE_FIELDS = ("displayName", "description", "sourceUrl", "tableType", "columns", "tableConstraints")
 MANAGED_CONTAINER_FIELDS = ("displayName", "description", "sourceUrl", "prefix", "dataModel")
 
@@ -61,7 +64,7 @@ def extension_of(entity: Any) -> dict:
 
 
 def is_liga_managed(entity: Any) -> bool:
-    return bool(extension_of(entity).get(LIGA_SOURCE))
+    return str(extension_of(entity).get(LIGA_SOURCE) or "").startswith(DSL_SOURCES)
 
 
 def merge_location_description(text: str | None, line: str) -> str:
@@ -80,10 +83,14 @@ def merged_extension(entity: Any, asset: LigaAsset, options: ReconcileOptions, m
     extension = extension_of(entity)
     wanted = extension_of(asset.request)
     current = extension.get(LOCATION_ID)
+    # The same folder found by path: its own locationId (e.g. Liga-HDFS's) stays without a conflict.
+    same_path = asset.location_path is not None and extension.get(LOCATION_PATH) == asset.location_path
+    if asset.location_path is not None and extension.get(LOCATION_PATH) is None:
+        extension[LOCATION_PATH] = asset.location_path
     if asset.location_id is not None:
         if current is None or options.location_overwrite:
             extension[LOCATION_ID] = asset.location_id
-        elif int(current) != int(asset.location_id):
+        elif int(current) != int(asset.location_id) and not same_path:
             logger.warning(
                 f"{asset.fqn} keeps locationId {current}; the DSL computes {asset.location_id}"
                 " (enable Overwrite locationId to replace it)"

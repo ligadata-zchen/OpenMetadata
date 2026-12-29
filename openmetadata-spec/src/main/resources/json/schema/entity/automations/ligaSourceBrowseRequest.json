@@ -8,28 +8,29 @@
   "definitions": {
     "browseAction": {
       "javaType": "org.openmetadata.schema.entity.automations.LigaSourceBrowseAction",
-      "description": "What to list, or PREVIEW to read one DSL.",
+      "description": "What to list, PREVIEW to read one item, or DISCOVER to read the cluster settings from Ambari.",
       "type": "string",
       "enum": [
         "LIST_ENVIRONMENTS",
         "LIST_PIPELINES",
         "LIST_FOLDER",
         "LIST_BSLS",
-        "PREVIEW"
+        "PREVIEW",
+        "DISCOVER"
       ]
     }
   },
   "properties": {
     "action": {
-      "description": "What to list, or PREVIEW to read one DSL.",
+      "description": "What to list, PREVIEW to read one item, or DISCOVER to read the cluster settings from Ambari.",
       "$ref": "#/definitions/browseAction"
     },
     "connectionType": {
-      "description": "Service type of the connection: LigaDI, LigaBSL (pipeline) or LigaHDFS (storage).",
+      "description": "Service type of the connection: LigaDI, LigaBSL (pipeline), LigaHDFS (storage), LigaHBase (database) or LigaRanger (metadata).",
       "type": "string"
     },
     "serviceType": {
-      "description": "Service category of the connection: Pipeline or Storage.",
+      "description": "Service category of the connection: Pipeline, Storage, Database or Metadata.",
       "$ref": "../services/serviceType.json",
       "default": "Pipeline"
     },
@@ -41,6 +42,12 @@
         },
         {
           "$ref": "../services/storageService.json#/definitions/storageConnection"
+        },
+        {
+          "$ref": "../services/databaseService.json#/definitions/databaseConnection"
+        },
+        {
+          "$ref": "../services/metadataService.json#/definitions/metadataConnection"
         }
       ]
     },

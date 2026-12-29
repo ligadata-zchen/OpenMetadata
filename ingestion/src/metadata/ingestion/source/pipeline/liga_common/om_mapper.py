@@ -48,6 +48,7 @@ if TYPE_CHECKING:
     from metadata.ingestion.source.pipeline.liga_common.fetchers import DslUnit
 
 LOCATION_ID = "locationId"
+LOCATION_PATH = "locationPath"
 LIGA_SOURCE = "ligaSource"
 LIGA_VERSION = "ligaVersion"
 TABLE = "table"
@@ -63,6 +64,27 @@ class LigaAsset:
     request: CreateTableRequest | CreateContainerRequest
     location_id: int | None = None
     location_line: str | None = None
+    location_path: str | None = None
+
+
+def normalize_location_path(path: str | None) -> str | None:
+    """The folder path a location is matched by: `hdfs://ns/data/lz//x/` -> `/data/lz/x`.
+
+    Scheme and authority are dropped (one nameservice or NameNode reaches the same folder), duplicate
+    separators collapsed, the trailing separator removed. The Liga Hadoop connectors store the same form.
+    """
+    value = (path or "").strip()
+    if "://" in value:
+        value = value.split("://", 1)[1]
+        value = value[value.find("/") :] if "/" in value else "/"
+    value = re.sub(r"/{2,}", "/", value)
+    return (value.rstrip("/") or "/") if value.startswith("/") else None
+
+
+def location_path_of(entity: dict) -> str | None:
+    """The one folder a container's DSL object reads or writes; None for several folders or none."""
+    paths = {p for p in (normalize_location_path(path) for path in entity.get("paths") or []) if p}
+    return next(iter(paths)) if len(paths) == 1 else None
 
 
 @dataclass(frozen=True)
@@ -212,6 +234,8 @@ class _PlanBuilder:
         extension = {LIGA_SOURCE: self.context.liga_source}
         if entity.get("locationId") is not None:
             extension[LOCATION_ID] = entity["locationId"]
+        if location_path_of(entity):
+            extension[LOCATION_PATH] = location_path_of(entity)
         return extension
 
     def _databases(self) -> None:
@@ -270,7 +294,12 @@ class _PlanBuilder:
     def _asset(kind: str, entity_fqn: str, request, entity: dict) -> LigaAsset:
         location_id = entity.get("locationId")
         return LigaAsset(
-            kind, entity_fqn, request, location_id, location_line(entity) if location_id is not None else None
+            kind,
+            entity_fqn,
+            request,
+            location_id,
+            location_line(entity) if location_id is not None else None,
+            location_path_of(entity) if kind == CONTAINER else None,
         )
 
     def _pipeline_request(self, name, display_name, text, source_url, tasks, version) -> CreatePipelineRequest:

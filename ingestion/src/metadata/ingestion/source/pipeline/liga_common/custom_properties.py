@@ -33,6 +33,7 @@ from metadata.ingestion.source.pipeline.liga_common.om_mapper import (
     LIGA_SOURCE,
     LIGA_VERSION,
     LOCATION_ID,
+    LOCATION_PATH,
 )
 from metadata.utils.logger import ingestion_logger
 
@@ -47,6 +48,13 @@ LIGA_PROPERTIES = (
         CustomPropertyDataTypes.INTEGER,
         (Table, Container),
         "Stable id of the physical location (FNV-1a 64-bit of its location key); joins lineage across pipelines and services.",
+    ),
+    (
+        LOCATION_PATH,
+        CustomPropertyDataTypes.STRING,
+        (Table, Container),
+        "Folder path of the physical location (e.g. /user/ldprod/cdr, no scheme or host); "
+        "a Liga-DI / Liga-BSL container is matched to the Liga-HDFS container with the same path.",
     ),
     (
         LIGA_SOURCE,

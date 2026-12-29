@@ -21,6 +21,10 @@ export interface LigaSourceBrowseResponse {
      */
     content?: string;
     /**
+     * DISCOVER: the cluster settings.
+     */
+    discovery?: AmbariDiscovery;
+    /**
      * Why the listing failed, when it did.
      */
     error?: string;
@@ -32,6 +36,50 @@ export interface LigaSourceBrowseResponse {
      * The listing was cut at the item limit, or the PREVIEW content at the size limit.
      */
     truncated?: boolean;
+}
+
+/**
+ * DISCOVER: the cluster settings.
+ *
+ * Cluster settings read from Ambari (DISCOVER).
+ */
+export interface AmbariDiscovery {
+    /**
+     * Ambari cluster name.
+     */
+    cluster?: string;
+    /**
+     * hbase.rootdir.
+     */
+    hbaseRootDir?: string;
+    /**
+     * WebHDFS endpoints, started NameNodes first.
+     */
+    namenodeUrls?: string[];
+    /**
+     * HDFS nameservice (HA).
+     */
+    nameservice?: string;
+    /**
+     * Cluster settings that need attention.
+     */
+    problems?: string[];
+    /**
+     * Ranger Admin URL (policymgr_external_url).
+     */
+    rangerUrl?: string;
+    /**
+     * Kerberos realm.
+     */
+    realm?: string;
+    /**
+     * Stack and version, e.g. LDP-4.1.4.
+     */
+    stack?: string;
+    /**
+     * NameNode HTTP authentication: kerberos or simple.
+     */
+    webhdfsAuthentication?: string;
 }
 
 /**

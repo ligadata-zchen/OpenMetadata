@@ -1,0 +1,11 @@
+{
+  "cluster": "odp-prod",
+  "policy_page_size": 100,
+  "allow_empty_policy_reconcile": false,
+  "audit_window": {"overlap_minutes": 15, "delay_minutes": 2, "initial_hours": 168, "max_hours": 6},
+  "assets": [
+    {"service": "odp_hive", "kind": "hive", "fqn": "odp_hive.default.telecom.subscriber", "resource": {"database": "telecom", "table": "subscriber"}},
+    {"service": "odp_hdfs", "kind": "hdfs", "fqn": "odp_hdfs.telecom.subscriber", "entity": "containers", "resource": {"path": "/data/telecom/subscriber"}},
+    {"service": "odp_trino", "kind": "trino", "fqn": "odp_trino.hive.telecom.subscriber", "resource": {"catalog":"hive","schema":"telecom","table":"subscriber"}}
+  ]
+}

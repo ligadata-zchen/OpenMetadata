@@ -41,6 +41,7 @@ import {
 } from '../../../../constants/constants';
 import {
   isLigaServiceType,
+  LIGA_AMBARI_DISCOVER_FIELD,
   LIGA_SOURCE_PICKER_FIELD,
 } from '../../../../constants/LigaSource.constants';
 import { useAirflowStatus } from '../../../../context/AirflowStatusProvider/AirflowStatusProvider';
@@ -81,6 +82,7 @@ import {
   ConnectionConfigFormHandle,
   ConnectionConfigFormProps,
 } from './ConnectionConfigForm.interface';
+import LigaAmbariDiscover from './LigaAmbariDiscover/LigaAmbariDiscover';
 import LigaSourcePicker from './LigaSourcePicker/LigaSourcePicker';
 
 const ConnectionConfigForm = forwardRef<
@@ -211,7 +213,17 @@ const ConnectionConfigForm = forwardRef<
       BooleanField: BooleanFieldTemplate,
       authSelect: AuthSelectField,
       [LIGA_SOURCE_PICKER_FIELD]: LigaSourcePicker,
+      [LIGA_AMBARI_DISCOVER_FIELD]: LigaAmbariDiscover,
     };
+
+    const applyFormData = useCallback((patch: Record<string, unknown>) => {
+      const nextFormData = {
+        ...currentFormDataRef.current,
+        ...patch,
+      } as ConfigData;
+      currentFormDataRef.current = nextFormData;
+      setCurrentFormData(nextFormData);
+    }, []);
 
     const connectionSchema = useMemo(
       () => getSchemaWithSynthesizedAuthType(connSch.schema, t) as RJSFSchema,
@@ -376,10 +388,12 @@ const ConnectionConfigForm = forwardRef<
             config: formatFormDataForSubmit(currentFormData),
             serviceName: data?.name,
             ingestionRunner,
+            applyFormData,
           },
         }),
       }),
       [
+        applyFormData,
         currentFormData,
         data?.name,
         handleFieldFocus,

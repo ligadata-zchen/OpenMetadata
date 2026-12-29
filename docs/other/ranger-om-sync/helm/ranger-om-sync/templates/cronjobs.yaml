@@ -1,0 +1,122 @@
+{{- range $task, $cfg := .Values.tasks }}
+{{- if $cfg.enabled }}
+{{- if and (eq $task "policy") $cfg.apply (not $cfg.reconcile) }}
+{{- fail "policy apply requires reconcile after validating Ranger visibility" }}
+{{- end }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ printf "%s-%s" $.Release.Name $task | trunc 52 | trimSuffix "-" }}
+  labels:
+    app.kubernetes.io/name: ranger-om-sync
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+spec:
+  schedule: {{ $cfg.schedule | quote }}
+  suspend: {{ $cfg.suspend }}
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 120
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 900
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: ranger-om-sync
+            app.kubernetes.io/instance: {{ $.Release.Name }}
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          {{- with $.Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          containers:
+            - name: sync
+              image: {{ $.Values.image | quote }}
+              imagePullPolicy: IfNotPresent
+              args:
+                - {{ $task | quote }}
+                - --config
+                - /config/inventory.json
+                {{- if $cfg.apply }}
+                - --apply
+                {{- end }}
+                {{- if and (eq $task "policy") $cfg.reconcile }}
+                - --reconcile
+                {{- end }}
+              envFrom:
+                - secretRef:
+                    name: {{ $cfg.envSecret }}
+              env:
+                - name: {{ if eq $task "policy" }}RANGER_AUTH{{ else }}SOLR_AUTH{{ end }}
+                  value: {{ $cfg.auth | quote }}
+                - name: KRB5_CONFIG
+                  value: /kerberos/krb5.conf
+                - name: KERBEROS_KEYTAB
+                  value: /keytabs/client.keytab
+                - name: KRB5CCNAME
+                  value: FILE:/tmp/krb5cc
+                - name: RANGER_CA_FILE
+                  value: /ca/ca.crt
+                - name: SOLR_CA_FILE
+                  value: /ca/ca.crt
+                - name: OM_CA_FILE
+                  value: /ca/ca.crt
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                {{- toYaml $.Values.resources | nindent 16 }}
+              volumeMounts:
+                - name: inventory
+                  mountPath: /config
+                  readOnly: true
+                - name: kerberos
+                  mountPath: /kerberos
+                  readOnly: true
+                - name: ca
+                  mountPath: /ca
+                  readOnly: true
+                {{- if eq $cfg.auth "kerberos" }}
+                - name: keytab
+                  mountPath: /keytabs
+                  readOnly: true
+                {{- end }}
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: inventory
+              configMap:
+                name: {{ $.Values.inventoryConfigMap }}
+            - name: kerberos
+              configMap:
+                name: {{ $.Values.kerberosConfigMap }}
+            - name: ca
+              configMap:
+                name: {{ $.Values.caConfigMap }}
+            {{- if eq $cfg.auth "kerberos" }}
+            - name: keytab
+              secret:
+                secretName: {{ $cfg.keytabSecret }}
+                defaultMode: 0440
+            {{- end }}
+            - name: tmp
+              emptyDir:
+                medium: Memory
+                sizeLimit: 32Mi
+{{- end }}
+{{- end }}

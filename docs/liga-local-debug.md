@@ -134,9 +134,12 @@ the service types are new schema, so older images and the live-code overlay alon
 
 **Liga-HDFS** (images from `feature/liga-ldp` or later; start with `LIGA_KERBEROS=1`, see
 [the Kerberos guide](liga-ldp-kerberos.md)): Settings → Services → Storages → Add → **Liga-HDFS**.
-Ambari URL / user / password = `AMBARI_URL` / `AMBARI_USER` / `AMBARI_PASSWORD`; Kerberos principal =
+Ambari URL / user / password = `AMBARI_URL` / `AMBARI_USER` / `AMBARI_PASSWORD`, then **Discover from Ambari** fills the
+cluster and NameNodes (HBase root, Ranger URL in the other forms); Kerberos principal =
 `LDPCATO_KEY_PRINCIPAL`, Keytab Path `/opt/liga/kerberos/ldp.keytab`; **HDFS Folders → Browse** opens
-`/user/ldprod/`, **Preview** a dataset, **Select** folders. The agent creates the folder and dataset containers.
+`/user/ldprod/`, **Preview** a dataset, **Select** folders. The agent creates the folder and dataset containers. To let
+Liga-DI / Liga-BSL reuse them, set their **Storage Service** to the Liga-HDFS service: their containers are matched by
+`locationPath`.
 
 **Liga-HBase** (Databases → Add → **Liga-HBase**): same Ambari and Kerberos values as Liga-HDFS; the HBase root comes
 from Ambari. **Liga-Ranger** (Metadata → Add → **Liga-Ranger**): Ranger Admin URL from Ambari (Ranger >

@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<metainfo>
+  <schemaVersion>2.0</schemaVersion>
+  <services>
+    <service>
+      <name>OM_RANGER_INTEGRATION</name>
+      <displayName>OpenMetadata Ranger Integration</displayName>
+      <comment>Skeleton controller for external Kubernetes jobs</comment>
+      <version>1.0.0</version>
+      <components>
+        <component>
+          <name>OM_RANGER_CLIENT</name>
+          <displayName>Ranger OM integration client</displayName>
+          <category>CLIENT</category>
+          <cardinality>1+</cardinality>
+          <commandScript><script>scripts/client.py</script><scriptType>PYTHON</scriptType><timeout>300</timeout></commandScript>
+        </component>
+      </components>
+      <configuration-dependencies><config-type>om-ranger-site</config-type></configuration-dependencies>
+      <commandScript><script>scripts/service_check.py</script><scriptType>PYTHON</scriptType><timeout>60</timeout></commandScript>
+    </service>
+  </services>
+</metainfo>

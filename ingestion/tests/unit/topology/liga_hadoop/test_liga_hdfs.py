@@ -141,6 +141,7 @@ class TestSource:
         assert cdr.fileFormats == [FileFormat.parquet]
         assert cdr.fullPath == "hdfs://nn1.test/user/ldprod/cdr"
         assert cdr.extension.root["locationId"] == location_id("/user/ldprod/cdr")
+        assert cdr.extension.root["locationPath"] == "/user/ldprod/cdr"
         assert cdr.size == 1234
 
     def test_a_csv_dataset_is_cataloged_without_a_schema(self):
@@ -161,6 +162,30 @@ class TestSource:
 
         assert source._listing_incomplete is True
         assert "ldp_hdfs.user_ldprod.cdr" in written
+
+    def test_deletion_spares_the_containers_other_connectors_publish_into_the_service(self):
+        metadata = FakeOpenMetadata()
+        source, _ = run_source(FakeWebHdfs(standby=None), metadata)
+        dsl = SimpleNamespace(
+            fullyQualifiedName=SimpleNamespace(root="ldp_hdfs.CCN_CDR_out"),
+            extension=SimpleNamespace(root={"ligaSource": "Liga-DI:prod"}),
+        )
+        own = SimpleNamespace(
+            fullyQualifiedName=SimpleNamespace(root="ldp_hdfs.gone"),
+            extension=SimpleNamespace(root={"ligaSource": "Liga-HDFS:ldp_hdfs"}),
+        )
+        metadata.list_all_entities = lambda entity, fields=None, params=None: iter([dsl, own])
+        deleted = []
+        with patch(
+            "metadata.ingestion.source.storage.storage_service.delete_entity_from_source",
+            lambda metadata, entity_type, entity_source_state, recursive, params: (
+                deleted.append(set(entity_source_state)) or iter(())
+            ),
+        ):
+            list(source.mark_containers_as_deleted())
+
+        assert "ldp_hdfs.CCN_CDR_out" in deleted[0]
+        assert "ldp_hdfs.gone" not in deleted[0]
 
     def test_the_framework_finds_the_connection_from_the_service_type(self):
         assert get_connection_class("LigaHDFS", StorageConnection) is LigaHDFSConnection

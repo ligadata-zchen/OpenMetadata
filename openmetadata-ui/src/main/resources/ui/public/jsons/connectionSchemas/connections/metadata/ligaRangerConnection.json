@@ -23,6 +23,40 @@
         "LigaRanger"
       ]
     },
+    "ambari": {
+      "title": "Ambari",
+      "description": "Ambari of the Hadoop cluster, read-only: the source of NameNode, HBase, Ranger and Kerberos settings.",
+      "javaType": "org.openmetadata.schema.services.connections.liga.LigaAmbariConfig",
+      "type": "object",
+      "properties": {
+        "ambariUrl": {
+          "title": "Ambari URL",
+          "description": "Ambari server, e.g. https://ambari-host:8443.",
+          "type": "string",
+          "format": "uri"
+        },
+        "clusterName": {
+          "title": "Cluster Name",
+          "description": "Ambari cluster name. Empty: the only cluster Ambari manages.",
+          "type": "string"
+        },
+        "username": {
+          "title": "Username",
+          "description": "Ambari user with read access (Cluster User role). Empty: log in with the Kerberos ticket (Ambari SPNEGO).",
+          "type": "string"
+        },
+        "password": {
+          "title": "Password",
+          "description": "Password of the Ambari user.",
+          "type": "string",
+          "format": "password"
+        }
+      },
+      "required": [
+        "ambariUrl"
+      ],
+      "additionalProperties": false
+    },
     "hostPort": {
       "title": "Ranger Admin URL",
       "description": "Ranger Admin, e.g. http://ranger-host:6080 (Ambari: admin-properties policymgr_external_url).",

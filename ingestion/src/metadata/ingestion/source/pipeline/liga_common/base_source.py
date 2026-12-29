@@ -83,16 +83,19 @@ from metadata.ingestion.source.pipeline.liga_common.engine import (
 )
 from metadata.ingestion.source.pipeline.liga_common.om_mapper import (
     CONTAINER,
+    LOCATION_PATH,
     LigaAsset,
     LigaPipeline,
     LigaPlan,
     LineageSpec,
     MapperContext,
+    normalize_location_path,
     plan_unit,
 )
 from metadata.ingestion.source.pipeline.liga_common.reconcile import (
     ReconcileOptions,
     entity_class,
+    extension_of,
     follow_up_patch,
     reconcile,
 )
@@ -160,6 +163,10 @@ class LigaSourceBase(PipelineServiceSource):
         self._entity_ids: LRUCache = LRUCache(maxsize=ENTITY_ID_CACHE_SIZE)
         self._properties_ready = False
         self._services_ready = False
+        # Containers of the storage service by folder path, read once per run (a lookup table of that
+        # service, not a cache), and the DSL container FQNs that resolved to one of them.
+        self._containers_by_path: dict[str, Any] | None = None
+        self._aliases: dict[str, str] = {}
 
     @classmethod
     def create(cls, config_dict: dict, metadata: OpenMetadata, pipeline_name: str | None = None):
@@ -273,7 +280,28 @@ class LigaSourceBase(PipelineServiceSource):
 
     def _fetch_asset(self, asset: LigaAsset) -> Any:
         fields = CONTAINER_FIELDS if asset.kind == CONTAINER else TABLE_FIELDS
-        return self.metadata.get_by_name(entity=entity_class(asset), fqn=asset.fqn, fields=fields)
+        existing = self.metadata.get_by_name(entity=entity_class(asset), fqn=asset.fqn, fields=fields)
+        if existing is None and asset.kind == CONTAINER and asset.location_path:
+            existing = self._container_at(asset.location_path)
+            if existing is not None:
+                self._aliases[asset.fqn] = model_str(existing.fullyQualifiedName)
+                logger.info(f"{asset.fqn} is {self._aliases[asset.fqn]} (same folder {asset.location_path})")
+        return existing
+
+    def _container_at(self, path: str) -> Any:
+        """The container of the storage service for a folder (its locationPath, else its prefix), e.g. Liga-HDFS's."""
+        if self._containers_by_path is None:
+            containers = self.metadata.list_all_entities(
+                entity=Container,
+                fields=CONTAINER_FIELDS,
+                params={"service": self.service_connection.publish.storageServiceName},
+            )
+            self._containers_by_path = {}
+            for container in containers:
+                key = extension_of(container).get(LOCATION_PATH) or normalize_location_path(container.prefix)
+                if key:
+                    self._containers_by_path.setdefault(key, container)
+        return self._containers_by_path.get(path)
 
     def _asset_record(self, asset: LigaAsset) -> Any:
         try:
@@ -319,6 +347,7 @@ class LigaSourceBase(PipelineServiceSource):
         )
 
     def _entity_id(self, entity_type: str, entity_fqn: str):
+        entity_fqn = self._aliases.get(entity_fqn, entity_fqn)
         key = (entity_type, entity_fqn)
         if key not in self._entity_ids:
             entity = self.metadata.get_by_name(entity=ENTITY_TYPES[entity_type], fqn=entity_fqn)

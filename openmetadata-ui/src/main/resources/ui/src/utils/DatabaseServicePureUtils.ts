@@ -12,6 +12,7 @@
  */
 
 import { cloneDeep } from 'lodash';
+import { LIGA_AMBARI_UI_SCHEMA } from '../constants/LigaSource.constants';
 import { COMMON_UI_SCHEMA } from '../constants/ServiceUISchema.constant';
 import { DatabaseServiceType } from '../generated/entity/services/databaseService';
 import { loadConnectionSchema } from './loadConnectionSchema';
@@ -156,6 +157,9 @@ export const getDatabaseConfig = async (type: DatabaseServiceType) => {
 
   if (type === DatabaseServiceType.Datalake) {
     Object.assign(uiSchema, CSV_ESCAPE_CHAR_UI_SCHEMA);
+  }
+  if (type === DatabaseServiceType.LigaHBase) {
+    Object.assign(uiSchema, LIGA_AMBARI_UI_SCHEMA);
   }
 
   return cloneDeep({ schema, uiSchema });

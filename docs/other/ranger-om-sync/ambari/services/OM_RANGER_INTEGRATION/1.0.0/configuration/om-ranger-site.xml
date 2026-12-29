@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<configuration supports_final="true">
+  <property><name>ranger.admin.url</name><value>https://ranger.example.com:6182</value><description>Ranger Admin HTTPS base</description></property>
+  <property><name>solr.audit.url</name><value>https://solr.example.com:8983/solr/ranger_audits</value><description>Audit collection HTTPS base</description></property>
+  <property><name>om.api.url</name><value>https://om.example.com</value><description>OM HTTPS origin, no /api suffix</description></property>
+  <property><name>kubernetes.namespace</name><value>ometadata</value><description>Job namespace</description></property>
+  <property><name>policy.principal</name><value></value><description>Ambari-managed host identity</description></property>
+  <property><name>policy.keytab</name><value></value><description>Host keytab path, not content</description></property>
+  <property><name>audit.principal</name><value></value><description>Ambari-managed host identity</description></property>
+  <property><name>audit.keytab</name><value></value><description>Host keytab path, not content</description></property>
+</configuration>

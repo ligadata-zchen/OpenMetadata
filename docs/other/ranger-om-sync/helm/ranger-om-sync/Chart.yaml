@@ -1,0 +1,6 @@
+apiVersion: v2
+name: ranger-om-sync
+description: Read-only Ranger policy and audit ingestion for OpenMetadata
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

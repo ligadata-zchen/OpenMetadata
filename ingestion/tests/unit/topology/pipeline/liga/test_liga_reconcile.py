@@ -12,6 +12,8 @@
 
 import uuid
 
+import pytest
+
 from metadata.generated.schema.api.data.createTable import CreateTableRequest
 from metadata.generated.schema.entity.data.table import Column, DataType, Table
 from metadata.generated.schema.type.entityReference import EntityReference
@@ -22,7 +24,12 @@ from metadata.ingestion.models.patch_request import (
     PatchRequest,
     build_patch,
 )
-from metadata.ingestion.source.pipeline.liga_common.om_mapper import TABLE, LigaAsset
+from metadata.ingestion.source.pipeline.liga_common.om_mapper import (
+    TABLE,
+    LigaAsset,
+    location_path_of,
+    normalize_location_path,
+)
 from metadata.ingestion.source.pipeline.liga_common.reconcile import (
     ReconcileOptions,
     follow_up_patch,
@@ -165,3 +172,39 @@ def test_follow_up_patch_is_skipped_when_the_create_kept_everything():
     )
 
     assert follow_up_patch(created, asset(), ReconcileOptions()) is None
+
+
+@pytest.mark.parametrize(
+    ("path", "expected"),
+    [
+        ("hdfs://ldpns/user/ldprod//cdr/", "/user/ldprod/cdr"),
+        ("/user/ldprod/cdr", "/user/ldprod/cdr"),
+        ("hdfs://nn1:8020/", "/"),
+        ("abfss://lz@acct.dfs.core.windows.net/raw/x", "/raw/x"),
+        ("${HDFS_OUTPUT}/x", None),
+        ("", None),
+    ],
+)
+def test_location_paths_drop_scheme_host_and_separators(path, expected):
+    assert normalize_location_path(path) == expected
+
+
+def test_only_a_single_folder_is_a_location_path():
+    assert location_path_of({"paths": ["hdfs://ns/lz/a/", "/lz/a"]}) == "/lz/a"
+    assert location_path_of({"paths": ["/lz/a", "/lz/b"]}) is None
+    assert location_path_of({}) is None
+
+
+def test_a_liga_hdfs_table_is_foreign_and_its_location_is_kept_without_a_warning(caplog):
+    table = existing(extension={"ligaSource": "Liga-HBase:hb", "locationId": 7, "locationPath": "/apps/hbase/data/t"})
+    current = LigaAsset(TABLE, FQN, asset().request, LOCATION_ID, LINE, "/apps/hbase/data/t")
+
+    record = reconcile(table, current, ReconcileOptions())
+
+    assert record.new_entity.columns == table.columns
+    assert record.new_entity.extension.root == {
+        "ligaSource": "Liga-HBase:hb",
+        "locationId": 7,
+        "locationPath": "/apps/hbase/data/t",
+    }
+    assert "keeps locationId" not in caplog.text

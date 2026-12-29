@@ -15,7 +15,9 @@ package org.openmetadata.service.secrets.converter;
 
 import java.util.Map;
 import org.openmetadata.schema.ServiceConnectionEntityInterface;
+import org.openmetadata.schema.api.services.DatabaseConnection;
 import org.openmetadata.schema.entity.automations.LigaSourceBrowseRequest;
+import org.openmetadata.schema.entity.services.MetadataConnection;
 import org.openmetadata.schema.entity.services.ServiceType;
 import org.openmetadata.schema.type.PipelineConnection;
 import org.openmetadata.schema.type.StorageConnection;
@@ -25,7 +27,7 @@ import org.openmetadata.service.util.ReflectionUtil;
 
 /**
  * Types the connection a Liga browse request carries (a pipeline connection for Liga-DI / Liga-BSL,
- * a storage connection for Liga-HDFS), so the password masker and the secrets manager can walk into
+ * a storage, database or metadata connection for Liga-HDFS, Liga-HBase and Liga-Ranger), so the password masker and the secrets manager can walk into
  * it. Only Liga connections are accepted: the runner executes the request with whatever credentials
  * it carries. The service category comes from the connection type, never from the client.
  */
@@ -35,7 +37,17 @@ public class LigaSourceBrowseRequestClassConverter extends ClassConverter {
       Map.of(
           "LigaDI", ServiceType.PIPELINE,
           "LigaBSL", ServiceType.PIPELINE,
-          "LigaHDFS", ServiceType.STORAGE);
+          "LigaHDFS", ServiceType.STORAGE,
+          "LigaHBase", ServiceType.DATABASE,
+          "LigaRanger", ServiceType.METADATA);
+
+  private static final Map<ServiceType, Class<? extends ServiceConnectionEntityInterface>>
+      CONNECTION_CLASSES =
+          Map.of(
+              ServiceType.PIPELINE, PipelineConnection.class,
+              ServiceType.STORAGE, StorageConnection.class,
+              ServiceType.DATABASE, DatabaseConnection.class,
+              ServiceType.METADATA, MetadataConnection.class);
 
   public LigaSourceBrowseRequestClassConverter() {
     super(LigaSourceBrowseRequest.class);
@@ -72,9 +84,7 @@ public class LigaSourceBrowseRequestClassConverter extends ClassConverter {
 
   private static ServiceConnectionEntityInterface typedConnection(
       Object connection, ServiceType serviceType) {
-    final Class<? extends ServiceConnectionEntityInterface> connectionClass =
-        serviceType == ServiceType.STORAGE ? StorageConnection.class : PipelineConnection.class;
-    return JsonUtils.convertValue(connection, connectionClass);
+    return JsonUtils.convertValue(connection, CONNECTION_CLASSES.get(serviceType));
   }
 
   private static Class<?> configClass(String connectionType, ServiceType serviceType) {
