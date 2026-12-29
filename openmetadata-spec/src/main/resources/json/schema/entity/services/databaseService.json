@@ -76,7 +76,8 @@
         "QuestDB",
         "Data360",
         "SapBw4Hana",
-        "Neo4j"
+        "Neo4j",
+        "LigaHBase"
       ],
       "javaEnums": [
         {
@@ -261,6 +262,9 @@
         },
         {
           "name": "Neo4j"
+        },
+        {
+          "name": "LigaHBase"
         }
       ]
     },
@@ -453,6 +457,9 @@
             },
             {
               "$ref": "./connections/database/neo4jConnection.json"
+            },
+            {
+              "$ref": "./connections/database/ligaHBaseConnection.json"
             }
           ]
         }

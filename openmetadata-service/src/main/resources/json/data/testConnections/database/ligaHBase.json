@@ -1,0 +1,27 @@
+{
+  "name": "LigaHBase",
+  "displayName": "Liga-HBase Test Connection",
+  "description": "Checks the Kerberos login, finds the HBase root (configured or from Ambari) and lists the HBase namespaces and tables from HDFS.",
+  "steps": [
+    {
+      "name": "CheckAccess",
+      "description": "Kerberos ticket for the principal and a WebHDFS listing of the HBase data folder.",
+      "errorMessage": "Failed to read the HBase root on HDFS. Check the principal, keytab, krb5.conf, the HBase root and the NameNode or Ambari settings.",
+      "shortCircuit": true,
+      "mandatory": true,
+      "category": "ConnectionGate"
+    },
+    {
+      "name": "GetNamespaces",
+      "description": "List the HBase namespaces.",
+      "errorMessage": "Failed to list the HBase namespaces.",
+      "mandatory": true
+    },
+    {
+      "name": "GetTables",
+      "description": "List the HBase tables of every namespace.",
+      "errorMessage": "Failed to list the HBase tables. Check that the principal may read the HBase root (Ranger HDFS policy).",
+      "mandatory": false
+    }
+  ]
+}

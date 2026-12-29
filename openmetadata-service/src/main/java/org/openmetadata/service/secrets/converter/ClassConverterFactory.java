@@ -67,6 +67,7 @@ import org.openmetadata.schema.services.connections.database.DremioConnection;
 import org.openmetadata.schema.services.connections.database.GreenplumConnection;
 import org.openmetadata.schema.services.connections.database.HiveConnection;
 import org.openmetadata.schema.services.connections.database.InformixConnection;
+import org.openmetadata.schema.services.connections.database.LigaHBaseConnection;
 import org.openmetadata.schema.services.connections.database.MicrosoftAccessConnection;
 import org.openmetadata.schema.services.connections.database.MicrosoftFabricConnection;
 import org.openmetadata.schema.services.connections.database.MongoDBConnection;
@@ -102,6 +103,7 @@ import org.openmetadata.schema.services.connections.messaging.nats.NatsNkeyAuth;
 import org.openmetadata.schema.services.connections.messaging.nats.NatsTokenAuth;
 import org.openmetadata.schema.services.connections.metadata.AlationConnection;
 import org.openmetadata.schema.services.connections.metadata.AlationSinkConnection;
+import org.openmetadata.schema.services.connections.metadata.LigaRangerConnection;
 import org.openmetadata.schema.services.connections.metadata.OpenMetadataConnection;
 import org.openmetadata.schema.services.connections.metadata.PurviewConnection;
 import org.openmetadata.schema.services.connections.mlmodel.LigaMLflowConnection;
@@ -295,6 +297,16 @@ public final class ClassConverterFactory {
               LigaJupyterHubConnection.class,
               new NestedConfigClassConverter(
                   LigaJupyterHubConnection.class,
+                  Map.of("sslConfig", List.of(ValidateSSLClientConfig.class)))),
+          Map.entry(
+              LigaHBaseConnection.class,
+              new NestedConfigClassConverter(
+                  LigaHBaseConnection.class,
+                  Map.of("sslConfig", List.of(ValidateSSLClientConfig.class)))),
+          Map.entry(
+              LigaRangerConnection.class,
+              new NestedConfigClassConverter(
+                  LigaRangerConnection.class,
                   Map.of("sslConfig", List.of(ValidateSSLClientConfig.class)))),
           Map.entry(
               LigaHDFSConnection.class,

@@ -203,6 +203,10 @@ export interface MetadataConnection {
  *
  * Microsoft Purview curated-metadata migration connection. Only governance objects and
  * curated fields on existing OpenMetadata assets are processed.
+ *
+ * Liga-Ranger: Apache Ranger policies of an Ambari-managed Hadoop cluster (LDP / ODP),
+ * read-only, attached to the Hive tables, HDFS containers and HBase tables they cover, with
+ * governance findings.
  */
 export interface Connection {
     /**
@@ -224,6 +228,9 @@ export interface Connection {
      * Host and port of the Alation service.
      *
      * Host and port of the Collibra service.
+     *
+     * Ranger Admin, e.g. http://ranger-host:6080 (Ambari: admin-properties
+     * policymgr_external_url).
      */
     hostPort?: string;
     /**
@@ -236,6 +243,8 @@ export interface Connection {
      * password to connect  to the Atlas.
      *
      * Password to connect to the Collibra.
+     *
+     * Password of the Ranger user.
      */
     password?: string;
     /**
@@ -259,6 +268,9 @@ export interface Connection {
      *
      * Username to connect to the Collibra. This user should have privileges to read all the
      * metadata in Collibra.
+     *
+     * Ranger user with the Auditor role, for a Ranger Admin without Kerberos (SPNEGO) login.
+     * Empty: log in with the Kerberos ticket.
      */
     username?: string;
     /**
@@ -545,6 +557,35 @@ export interface Connection {
     targetServices?:         TargetService[];
     tenantId?:               string;
     unifiedCatalogEndpoint?: string;
+    /**
+     * Report sensitive columns (PII tags) without a masking policy, and entities with no policy
+     * at all.
+     */
+    governanceChecks?: boolean;
+    /**
+     * OpenMetadata Liga-HBase database services whose tables Ranger `hbase` policies are
+     * matched to.
+     */
+    hbaseServiceNames?: string[];
+    /**
+     * OpenMetadata Liga-HDFS storage services whose containers Ranger `hdfs` path policies are
+     * matched to.
+     */
+    hdfsServiceNames?: string[];
+    /**
+     * OpenMetadata database services holding the Hive tables Ranger `hive` policies are matched
+     * to.
+     */
+    hiveServiceNames?: string[];
+    kerberos?:         Kerberos;
+    /**
+     * Regex to include or exclude Ranger services (repositories) by name.
+     */
+    rangerServiceFilterPattern?: FilterPattern;
+    /**
+     * HTTP timeout in seconds.
+     */
+    timeout?: number;
 }
 
 /**
@@ -1024,6 +1065,8 @@ export interface GCPImpersonateServiceAccountValues {
  * Regex to only include/exclude domains that match the pattern.
  *
  * Regex to only include/exclude glossaries that match the pattern.
+ *
+ * Regex to include or exclude Ranger services (repositories) by name.
  */
 export interface FilterPattern {
     /**
@@ -1100,6 +1143,27 @@ export interface ElasticsSearch {
      * Type of sink component ex: metadata
      */
     type: string;
+}
+
+/**
+ * Kerberos login of the Liga Hadoop connectors (always on). The keytab is a file mounted on
+ * the ingestion runner from a secret; it is never stored in OpenMetadata.
+ */
+export interface Kerberos {
+    /**
+     * Path of the principal's keytab on the ingestion runner (a mounted secret). Empty: use the
+     * runner's ticket cache, kept fresh by the Kerberos renewer sidecar.
+     */
+    keytabPath?: string;
+    /**
+     * Path of krb5.conf on the ingestion runner.
+     */
+    krb5ConfPath?: string;
+    /**
+     * Kerberos principal of the ingestion account, e.g. om_ingest@LDP.REALM or
+     * om_ingest/host@LDP.REALM.
+     */
+    principal: string;
 }
 
 /**
@@ -1205,6 +1269,7 @@ export enum MetadataServiceType {
     Amundsen = "Amundsen",
     Atlas = "Atlas",
     Collibra = "Collibra",
+    LigaRanger = "LigaRanger",
     MetadataES = "MetadataES",
     OpenMetadata = "OpenMetadata",
     Purview = "Purview",

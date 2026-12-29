@@ -38,6 +38,7 @@ export enum FormattedMetadataServiceType {
   AlationSink = 'AlationSink',
   Amundsen = 'Amundsen',
   Atlas = 'Atlas',
+  LigaRanger = 'Liga-Ranger',
   MetadataES = 'MetadataES',
   OpenMetadata = 'OpenMetadata',
 }
@@ -104,6 +105,7 @@ export enum FormattedDatabaseServiceType {
   MicrosoftAccess = 'Microsoft Access',
   MicrosoftFabric = 'Microsoft Fabric',
   MongoDB = 'Mongo DB',
+  LigaHBase = 'Liga-HBase',
   Mssql = 'MS SQL',
   Mysql = 'MySQL',
   Oracle = 'Oracle',

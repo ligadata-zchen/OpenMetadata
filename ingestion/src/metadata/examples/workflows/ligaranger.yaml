@@ -1,0 +1,29 @@
+source:
+  type: ligaranger
+  serviceName: ldp_ranger
+  serviceConnection:
+    config:
+      type: LigaRanger
+      hostPort: http://ranger-host:6080
+      kerberos:                                 # always on; the principal needs the Ranger Auditor role
+        principal: om_ingest@LDP.REALM
+        keytabPath: /opt/liga/kerberos/ldp.keytab
+      # username: ranger_auditor                # only for a Ranger Admin without Kerberos login
+      # password: ranger_password
+      hiveServiceNames: [Cato_Hive]
+      hdfsServiceNames: [ldp_hdfs]
+      hbaseServiceNames: [ldp_hbase]
+      governanceChecks: true
+  sourceConfig:
+    config:
+      type: DatabaseMetadata
+sink:
+  type: metadata-rest
+  config: { }
+workflowConfig:
+#  loggerLevel: INFO # DEBUG, INFO, WARN or ERROR
+  openMetadataServerConfig:
+    hostPort: http://localhost:8585/api
+    authProvider: openmetadata
+    securityConfig:
+      jwtToken: "<ingestion-bot JWT>"

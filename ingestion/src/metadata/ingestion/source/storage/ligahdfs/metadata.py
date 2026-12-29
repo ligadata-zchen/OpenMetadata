@@ -44,7 +44,7 @@ if TYPE_CHECKING:
 
     from metadata.generated.schema.api.data.createContainer import CreateContainerRequest
     from metadata.ingestion.ometa.ometa_api import OpenMetadata
-    from metadata.ingestion.source.storage.ligahdfs.connection import HdfsAccess
+    from metadata.ingestion.source.liga_hadoop.access import HdfsAccess
 
 logger = ingestion_logger()
 

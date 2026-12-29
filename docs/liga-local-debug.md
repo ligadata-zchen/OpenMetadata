@@ -138,6 +138,11 @@ Ambari URL / user / password = `AMBARI_URL` / `AMBARI_USER` / `AMBARI_PASSWORD`;
 `LDPCATO_KEY_PRINCIPAL`, Keytab Path `/opt/liga/kerberos/ldp.keytab`; **HDFS Folders → Browse** opens
 `/user/ldprod/`, **Preview** a dataset, **Select** folders. The agent creates the folder and dataset containers.
 
+**Liga-HBase** (Databases → Add → **Liga-HBase**): same Ambari and Kerberos values as Liga-HDFS; the HBase root comes
+from Ambari. **Liga-Ranger** (Metadata → Add → **Liga-Ranger**): Ranger Admin URL from Ambari (Ranger >
+`policymgr_external_url`), Kerberos as above (the principal needs the Ranger Auditor role) or a Ranger Auditor user;
+map the Hive, Liga-HDFS and Liga-HBase service names. Run it after those agents.
+
 Run Liga-JupyterHub first: Liga-MLflow links experiments to the environments it finds by image.
 Expected: one pipeline per spawn profile (with `ligaImages` when Kubernetes is on), the registered
 models under the ML model service, and the experiments under `<service>_experiments`, which the

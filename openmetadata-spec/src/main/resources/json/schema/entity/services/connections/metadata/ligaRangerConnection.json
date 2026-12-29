@@ -1,0 +1,104 @@
+{
+  "$id": "https://open-metadata.org/schema/entity/services/connections/metadata/ligaRangerConnection.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LigaRangerConnection",
+  "description": "Liga-Ranger: Apache Ranger policies of an Ambari-managed Hadoop cluster (LDP / ODP), read-only, attached to the Hive tables, HDFS containers and HBase tables they cover, with governance findings.",
+  "type": "object",
+  "javaType": "org.openmetadata.schema.services.connections.metadata.LigaRangerConnection",
+  "definitions": {
+    "ligaRangerType": {
+      "description": "Service type.",
+      "type": "string",
+      "enum": [
+        "LigaRanger"
+      ],
+      "default": "LigaRanger"
+    }
+  },
+  "properties": {
+    "type": {
+      "title": "Service Type",
+      "description": "Service Type",
+      "$ref": "#/definitions/ligaRangerType",
+      "default": "LigaRanger"
+    },
+    "hostPort": {
+      "title": "Ranger Admin URL",
+      "description": "Ranger Admin, e.g. http://ranger-host:6080 (Ambari: admin-properties policymgr_external_url).",
+      "type": "string",
+      "format": "uri"
+    },
+    "kerberos": {
+      "$ref": "../liga/kerberosAuth.json"
+    },
+    "username": {
+      "title": "Username",
+      "description": "Ranger user with the Auditor role, for a Ranger Admin without Kerberos (SPNEGO) login. Empty: log in with the Kerberos ticket.",
+      "type": "string"
+    },
+    "password": {
+      "title": "Password",
+      "description": "Password of the Ranger user.",
+      "type": "string",
+      "format": "password"
+    },
+    "hiveServiceNames": {
+      "title": "Hive Services",
+      "description": "OpenMetadata database services holding the Hive tables Ranger `hive` policies are matched to.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "hdfsServiceNames": {
+      "title": "HDFS Services",
+      "description": "OpenMetadata Liga-HDFS storage services whose containers Ranger `hdfs` path policies are matched to.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "hbaseServiceNames": {
+      "title": "HBase Services",
+      "description": "OpenMetadata Liga-HBase database services whose tables Ranger `hbase` policies are matched to.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rangerServiceFilterPattern": {
+      "title": "Ranger Service Filter Pattern",
+      "description": "Regex to include or exclude Ranger services (repositories) by name.",
+      "$ref": "../../../../type/filterPattern.json#/definitions/filterPattern"
+    },
+    "governanceChecks": {
+      "title": "Governance Checks",
+      "description": "Report sensitive columns (PII tags) without a masking policy, and entities with no policy at all.",
+      "type": "boolean",
+      "default": true
+    },
+    "timeout": {
+      "title": "Timeout",
+      "description": "HTTP timeout in seconds.",
+      "type": "integer",
+      "default": 30
+    },
+    "verifySSL": {
+      "$ref": "../../../../security/ssl/verifySSLConfig.json#/definitions/verifySSL",
+      "default": "no-ssl"
+    },
+    "sslConfig": {
+      "$ref": "../../../../security/ssl/verifySSLConfig.json#/definitions/sslConfig"
+    },
+    "supportsMetadataExtraction": {
+      "title": "Supports Metadata Extraction",
+      "$ref": "../connectionBasicType.json#/definitions/supportsMetadataExtraction"
+    }
+  },
+  "required": [
+    "type",
+    "hostPort",
+    "kerberos"
+  ],
+  "additionalProperties": false
+}

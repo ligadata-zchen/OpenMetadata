@@ -29,11 +29,12 @@ from metadata.ingestion.source.liga_hadoop import formats
 from metadata.ingestion.source.liga_hadoop.ambari import AmbariError
 from metadata.ingestion.source.liga_hadoop.kerberos import KerberosError
 from metadata.ingestion.source.liga_hadoop.webhdfs import HdfsError, normalize
-from metadata.ingestion.source.storage.ligahdfs.connection import HdfsAccess, connect
+from metadata.ingestion.source.storage.ligahdfs.connection import connect
 from metadata.ingestion.source.storage.ligahdfs.scan import DEFAULT_ROOT, Dataset, describe
 
 if TYPE_CHECKING:
     from metadata.generated.schema.entity.automations.ligaSourceBrowseRequest import LigaSourceBrowseRequest
+    from metadata.ingestion.source.liga_hadoop.access import HdfsAccess
     from metadata.ingestion.source.liga_hadoop.webhdfs import FileStatus, WebHdfsClient
 
 LIST_LIMIT = 500

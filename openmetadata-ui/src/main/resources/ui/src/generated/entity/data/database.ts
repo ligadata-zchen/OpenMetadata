@@ -697,6 +697,7 @@ export enum DatabaseServiceType {
     Impala = "Impala",
     Informix = "Informix",
     Iomete = "Iomete",
+    LigaHBase = "LigaHBase",
     MariaDB = "MariaDB",
     MicrosoftAccess = "MicrosoftAccess",
     MicrosoftFabric = "MicrosoftFabric",

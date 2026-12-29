@@ -9,26 +9,23 @@
 #  See the License for the specific language governing permissions and
 #  limitations under the License.
 """
-Liga-HDFS connection: Kerberos ticket, NameNodes (configured, else from Ambari), WebHDFS client,
-and the test-connection steps.
+Liga-HDFS connection: the cluster access (liga_hadoop.access) for the configured HDFS folders, and the
+test-connection steps.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from typing import TYPE_CHECKING
-from urllib.parse import urlsplit
 
 from metadata.core.connections.test_connection import ErrorPack, Evidence, Matchers, check, when
 from metadata.core.connections.test_connection.check import StepName
 from metadata.core.connections.test_connection.checks.rest import call_endpoint, fetch_list, verify_access
 from metadata.ingestion.connections.connection import BaseConnection
-from metadata.ingestion.source.liga_aifabric.http import verify_for
-from metadata.ingestion.source.liga_hadoop.ambari import AmbariClient, AmbariError, ClusterDiscovery
-from metadata.ingestion.source.liga_hadoop.kerberos import KerberosError, KerberosSettings, KerberosTicket, ticket_for
-from metadata.ingestion.source.liga_hadoop.webhdfs import HdfsError, WebHdfsClient, normalize
+from metadata.ingestion.source.liga_hadoop.access import HdfsAccess, connect_hadoop
+from metadata.ingestion.source.liga_hadoop.ambari import AmbariError
+from metadata.ingestion.source.liga_hadoop.kerberos import KerberosError
+from metadata.ingestion.source.liga_hadoop.webhdfs import HdfsError, normalize
 from metadata.ingestion.source.storage.ligahdfs.scan import DEFAULT_ROOT, first_dataset
-from metadata.utils.logger import ingestion_logger
 
 if TYPE_CHECKING:
     from metadata.core.connections.test_connection import ChecksProvider
@@ -37,70 +34,14 @@ if TYPE_CHECKING:
     )
     from metadata.ingestion.connections.connection import Borrowed
 
-logger = ingestion_logger()
-
-
-@dataclass
-class HdfsAccess:
-    """Everything a Liga-HDFS run or browse needs, built once per connection."""
-
-    client: WebHdfsClient
-    ticket: KerberosTicket
-    discovery: ClusterDiscovery | None
-    roots: list[str]
-
-    @property
-    def filesystem(self) -> str:
-        """`hdfs://<nameservice>` (HA) or `hdfs://<namenode host>`, the prefix of container full paths."""
-        nameservice = self.discovery.nameservice if self.discovery else None
-        host = nameservice or urlsplit(self.client.bases[0]).hostname or "hdfs"
-        return f"hdfs://{host}"
-
-    @property
-    def namenode_ui(self) -> str:
-        """The NameNode web UI of the active (or first) NameNode, for links to a folder."""
-        base = self.client.active_base or self.client.bases[0]
-        return base.removesuffix("/webhdfs/v1")
-
 
 def configured_roots(config: LigaHDFSConnectionConfig) -> list[str]:
     roots = [normalize(r) for r in (config.hdfsRoots or []) if r and r.strip()]
     return list(dict.fromkeys(roots)) or [normalize(DEFAULT_ROOT)]
 
 
-def _discover(config: LigaHDFSConnectionConfig, ticket: KerberosTicket, verify: bool | str) -> ClusterDiscovery:
-    ambari = config.ambari
-    if ambari.username:
-        password = ambari.password.get_secret_value() if ambari.password else ""
-        auth = (ambari.username, password)
-    else:
-        auth = ticket.http_auth()
-    client = AmbariClient(str(ambari.ambariUrl), ambari.clusterName, auth, verify, config.timeout or 30)
-    discovery = client.discover()
-    for problem in discovery.problems:
-        logger.warning(f"Liga-HDFS (Ambari {discovery.cluster}): {problem}")
-    return discovery
-
-
 def connect(config: LigaHDFSConnectionConfig) -> HdfsAccess:
-    """Ticket first (Kerberos is always on), then the NameNodes, then the WebHDFS client."""
-    ticket = ticket_for(KerberosSettings.from_config(config.kerberos))
-    ticket.ensure()
-    verify = verify_for(config.verifySSL, config.sslConfig)
-    discovery = _discover(config, ticket, verify) if config.ambari and config.ambari.ambariUrl else None
-    urls = [u for u in (config.namenodeUrls or []) if u and u.strip()] or (discovery.namenodes if discovery else [])
-    if not urls:
-        raise HdfsError("No NameNode: set the Ambari URL or the NameNode URLs", 400)
-    # A NameNode HTTP filter running `simple` never asks for SPNEGO: the principal's user name is sent instead.
-    spnego = discovery.webhdfs_spnego if discovery else True
-    client = WebHdfsClient(
-        urls,
-        auth=ticket.http_auth() if spnego else None,
-        verify=verify,
-        timeout=config.timeout or 30,
-        pseudo_user=None if spnego else ticket.settings.short_name,
-    )
-    return HdfsAccess(client=client, ticket=ticket, discovery=discovery, roots=configured_roots(config))
+    return connect_hadoop(config, configured_roots(config))
 
 
 class LigaHdfsStep(StepName):

@@ -1,0 +1,27 @@
+{
+  "name": "LigaRanger",
+  "displayName": "Liga-Ranger Test Connection",
+  "description": "Checks the Kerberos login, reads the Ranger services and the Hive / HDFS / HBase policies, and looks up the mapped OpenMetadata services.",
+  "steps": [
+    {
+      "name": "CheckAccess",
+      "description": "Log in to Ranger Admin and list its services.",
+      "errorMessage": "Failed to log in to Ranger Admin. Check the URL, the Kerberos login (or Ranger user) and that it has the Auditor role.",
+      "shortCircuit": true,
+      "mandatory": true,
+      "category": "ConnectionGate"
+    },
+    {
+      "name": "GetPolicies",
+      "description": "List the policies of the Ranger hive, hdfs and hbase services.",
+      "errorMessage": "Failed to list the Ranger policies.",
+      "mandatory": true
+    },
+    {
+      "name": "CheckServices",
+      "description": "The Hive, HDFS and HBase services of OpenMetadata the policies are matched to.",
+      "errorMessage": "No mapped service, or a mapped service does not exist in OpenMetadata.",
+      "mandatory": false
+    }
+  ]
+}

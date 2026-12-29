@@ -186,6 +186,10 @@ export interface DatabaseConnection {
  * SAP BW/4HANA Database Connection Config
  *
  * Neo4j Connection Config
+ *
+ * Liga-HBase: namespaces and tables of HBase on an Ambari-managed Hadoop cluster (LDP /
+ * ODP), read from the HBase layout on HDFS with WebHDFS and a Kerberos login (no HBase REST
+ * or Thrift server needed).
  */
 export interface Connection {
     /**
@@ -325,6 +329,8 @@ export interface Connection {
      * the pattern. In IOMETE, a database corresponds to an OpenMetadata schema.
      *
      * Regex to only include/exclude InfoAreas that match the pattern.
+     *
+     * Regex to include or exclude namespaces.
      */
     schemaFilterPattern?: FilterPattern;
     /**
@@ -373,6 +379,8 @@ export interface Connection {
      *
      * Regex to only include/exclude InfoProviders (ADSOs, CompositeProviders) that match the
      * pattern.
+     *
+     * Regex to include or exclude tables.
      */
     tableFilterPattern?: FilterPattern;
     /**
@@ -415,7 +423,10 @@ export interface Connection {
      * Optional name to give to the database in OpenMetadata. If left blank, we will use 'epic'
      * as the database name.
      *
-     * Neo4j database to extract metadata from. If left blank, the user's home database is used.
+     * Neo4j database to extract metadata from. If left blank, the user's home database is
+     * used.
+     *
+     * Name of the database HBase namespaces are cataloged under.
      */
     databaseName?: string;
     /**
@@ -1327,7 +1338,49 @@ export interface Connection {
      * pattern, e.g. properties written back by graph algorithms.
      */
     propertyFilterPattern?: FilterPattern;
+    ambari?:                Ambari;
+    /**
+     * hbase.rootdir, e.g. /apps/hbase/data. Empty: discovered from Ambari (hbase-site).
+     */
+    hbaseRootDir?: string;
+    /**
+     * Also catalog the `hbase` system namespace (meta, namespace tables).
+     */
+    includeSystemNamespace?: boolean;
+    kerberos?:               Kerberos;
+    /**
+     * WebHDFS endpoints, e.g. http://nn1:50070. Empty: discovered from Ambari.
+     */
+    namenodeUrls?: string[];
+    /**
+     * HTTP timeout in seconds.
+     */
+    timeout?: number;
     [property: string]: any;
+}
+
+/**
+ * Ambari of the Hadoop cluster, read-only: the source of NameNode, HBase, Ranger and
+ * Kerberos settings.
+ */
+export interface Ambari {
+    /**
+     * Ambari server, e.g. https://ambari-host:8443.
+     */
+    ambariUrl: string;
+    /**
+     * Ambari cluster name. Empty: the only cluster Ambari manages.
+     */
+    clusterName?: string;
+    /**
+     * Password of the Ambari user.
+     */
+    password?: string;
+    /**
+     * Ambari user with read access (Cluster User role). Empty: log in with the Kerberos ticket
+     * (Ambari SPNEGO).
+     */
+    username?: string;
 }
 
 /**
@@ -2025,6 +2078,10 @@ export interface AccessDatabaseLocationLocalPathOrS3 {
  *
  * Regex to only include/exclude node and relationship properties (columns) that match the
  * pattern, e.g. properties written back by graph algorithms.
+ *
+ * Regex to include or exclude namespaces.
+ *
+ * Regex to include or exclude tables.
  */
 export interface FilterPattern {
     /**
@@ -2053,6 +2110,27 @@ export enum FHIRVersion {
     Dstu2 = "DSTU2",
     R4 = "R4",
     Stu3 = "STU3",
+}
+
+/**
+ * Kerberos login of the Liga Hadoop connectors (always on). The keytab is a file mounted on
+ * the ingestion runner from a secret; it is never stored in OpenMetadata.
+ */
+export interface Kerberos {
+    /**
+     * Path of the principal's keytab on the ingestion runner (a mounted secret). Empty: use the
+     * runner's ticket cache, kept fresh by the Kerberos renewer sidecar.
+     */
+    keytabPath?: string;
+    /**
+     * Path of krb5.conf on the ingestion runner.
+     */
+    krb5ConfPath?: string;
+    /**
+     * Kerberos principal of the ingestion account, e.g. om_ingest@LDP.REALM or
+     * om_ingest/host@LDP.REALM.
+     */
+    principal: string;
 }
 
 /**
@@ -2442,6 +2520,7 @@ export enum ConfigType {
     Impala = "Impala",
     Informix = "Informix",
     Iomete = "Iomete",
+    LigaHBase = "LigaHBase",
     MariaDB = "MariaDB",
     MicrosoftAccess = "MicrosoftAccess",
     MicrosoftFabric = "MicrosoftFabric",
@@ -2615,6 +2694,7 @@ export enum DatabaseServiceType {
     Impala = "Impala",
     Informix = "Informix",
     Iomete = "Iomete",
+    LigaHBase = "LigaHBase",
     MariaDB = "MariaDB",
     MicrosoftAccess = "MicrosoftAccess",
     MicrosoftFabric = "MicrosoftFabric",

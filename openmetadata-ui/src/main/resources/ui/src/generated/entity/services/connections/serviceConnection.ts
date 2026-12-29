@@ -225,6 +225,10 @@ export interface ServiceConnectionClass {
  *
  * Neo4j Connection Config
  *
+ * Liga-HBase: namespaces and tables of HBase on an Ambari-managed Hadoop cluster (LDP /
+ * ODP), read from the HBase layout on HDFS with WebHDFS and a Kerberos login (no HBase REST
+ * or Thrift server needed).
+ *
  * Kafka Connection Config
  *
  * Redpanda Connection Config
@@ -254,6 +258,10 @@ export interface ServiceConnectionClass {
  *
  * Microsoft Purview curated-metadata migration connection. Only governance objects and
  * curated fields on existing OpenMetadata assets are processed.
+ *
+ * Liga-Ranger: Apache Ranger policies of an Ambari-managed Hadoop cluster (LDP / ODP),
+ * read-only, attached to the Hive tables, HDFS containers and HBase tables they cover, with
+ * governance findings.
  *
  * Airflow Metadata Database Connection Config
  *
@@ -664,6 +672,9 @@ export interface AirflowConnectionObject {
      *
      * Host and port of the Collibra service.
      *
+     * Ranger Admin, e.g. http://ranger-host:6080 (Ambari: admin-properties
+     * policymgr_external_url).
+     *
      * Pipeline Service Management/UI URI.
      *
      * Pipeline Service Management/UI URL.
@@ -793,6 +804,8 @@ export interface AirflowConnectionObject {
      * password to connect  to the Atlas.
      *
      * Password to connect to the Collibra.
+     *
+     * Password of the Ranger user.
      *
      * Password of the hub account.
      *
@@ -941,6 +954,9 @@ export interface AirflowConnectionObject {
      *
      * Username to connect to the Collibra. This user should have privileges to read all the
      * metadata in Collibra.
+     *
+     * Ranger user with the Auditor role, for a Ranger Admin without Kerberos (SPNEGO) login.
+     * Empty: log in with the Kerberos ticket.
      *
      * Hub account used to read the spawn page; an admin also lists users and servers.
      *
@@ -1283,6 +1299,8 @@ export interface AirflowConnectionObject {
      * the pattern. In IOMETE, a database corresponds to an OpenMetadata schema.
      *
      * Regex to only include/exclude InfoAreas that match the pattern.
+     *
+     * Regex to include or exclude namespaces.
      */
     schemaFilterPattern?: FilterPattern;
     /**
@@ -1326,6 +1344,8 @@ export interface AirflowConnectionObject {
      *
      * Regex to only include/exclude InfoProviders (ADSOs, CompositeProviders) that match the
      * pattern.
+     *
+     * Regex to include or exclude tables.
      */
     tableFilterPattern?: FilterPattern;
     /**
@@ -1361,7 +1381,10 @@ export interface AirflowConnectionObject {
      * Optional name to give to the database in OpenMetadata. If left blank, we will use 'epic'
      * as the database name.
      *
-     * Neo4j database to extract metadata from. If left blank, the user's home database is used.
+     * Neo4j database to extract metadata from. If left blank, the user's home database is
+     * used.
+     *
+     * Name of the database HBase namespaces are cataloged under.
      */
     databaseName?: string;
     /**
@@ -1998,6 +2021,29 @@ export interface AirflowConnectionObject {
      * pattern, e.g. properties written back by graph algorithms.
      */
     propertyFilterPattern?: FilterPattern;
+    ambari?:                Ambari;
+    /**
+     * hbase.rootdir, e.g. /apps/hbase/data. Empty: discovered from Ambari (hbase-site).
+     */
+    hbaseRootDir?: string;
+    /**
+     * Also catalog the `hbase` system namespace (meta, namespace tables).
+     */
+    includeSystemNamespace?: boolean;
+    kerberos?:               Kerberos;
+    /**
+     * WebHDFS endpoints, e.g. http://nn1:50070. Empty: discovered from Ambari.
+     *
+     * WebHDFS endpoints, e.g. http://nn1:50070 or a Knox / HttpFS URL ending in /webhdfs/v1.
+     * Empty: discovered from Ambari.
+     */
+    namenodeUrls?: string[];
+    /**
+     * HTTP timeout in seconds.
+     *
+     * Connection Time Limit Between OM and Dagster Graphql API in second
+     */
+    timeout?: number;
     /**
      * basic.auth.user.info schema registry config property, Client HTTP credentials in the form
      * of username:password.
@@ -2369,6 +2415,30 @@ export interface AirflowConnectionObject {
     targetServices?:         TargetService[];
     unifiedCatalogEndpoint?: string;
     /**
+     * Report sensitive columns (PII tags) without a masking policy, and entities with no policy
+     * at all.
+     */
+    governanceChecks?: boolean;
+    /**
+     * OpenMetadata Liga-HBase database services whose tables Ranger `hbase` policies are
+     * matched to.
+     */
+    hbaseServiceNames?: string[];
+    /**
+     * OpenMetadata Liga-HDFS storage services whose containers Ranger `hdfs` path policies are
+     * matched to.
+     */
+    hdfsServiceNames?: string[];
+    /**
+     * OpenMetadata database services holding the Hive tables Ranger `hive` policies are matched
+     * to.
+     */
+    hiveServiceNames?: string[];
+    /**
+     * Regex to include or exclude Ranger services (repositories) by name.
+     */
+    rangerServiceFilterPattern?: FilterPattern;
+    /**
      * Pipeline Service Number Of Status
      *
      * Number of past flow run statuses to ingest per flow.
@@ -2430,12 +2500,6 @@ export interface AirflowConnectionObject {
      * only need 'schema/table', set this to 2.
      */
     stripAssetKeyPrefixLength?: number;
-    /**
-     * Connection Time Limit Between OM and Dagster Graphql API in second
-     *
-     * HTTP timeout in seconds.
-     */
-    timeout?: number;
     /**
      * We support username/password or client certificate authentication
      */
@@ -2666,21 +2730,14 @@ export interface AirflowConnectionObject {
      * Container Name of the data source.
      */
     containerName?: string;
-    ambari?:        Ambari;
     /**
      * Folders to catalog. Use Browse to pick them; datasets are looked for under each one.
      */
     hdfsRoots?: string[];
-    kerberos?:  Kerberos;
     /**
      * How many folder levels under each HDFS folder are searched for datasets.
      */
     maxDepth?: number;
-    /**
-     * WebHDFS endpoints, e.g. http://nn1:50070 or a Knox / HttpFS URL ending in /webhdfs/v1.
-     * Empty: discovered from Ambari.
-     */
-    namenodeUrls?: string[];
     /**
      * Read the columns of Parquet / ORC datasets from one file's footer.
      */
@@ -2904,6 +2961,10 @@ export interface Ambari {
  * Regex to only include/exclude node and relationship properties (columns) that match the
  * pattern, e.g. properties written back by graph algorithms.
  *
+ * Regex to include or exclude namespaces.
+ *
+ * Regex to include or exclude tables.
+ *
  * Regex to only fetch topics that matches the pattern.
  *
  * Regex to only fetch subjects/streams that match the pattern.
@@ -2911,6 +2972,8 @@ export interface Ambari {
  * Regex to only include/exclude domains that match the pattern.
  *
  * Regex to only include/exclude glossaries that match the pattern.
+ *
+ * Regex to include or exclude Ranger services (repositories) by name.
  *
  * Regex exclude pipelines.
  *
@@ -5976,9 +6039,11 @@ export enum AirflowConnectionType {
     KinesisFirehose = "KinesisFirehose",
     LigaBSL = "LigaBSL",
     LigaDI = "LigaDI",
+    LigaHBase = "LigaHBase",
     LigaHDFS = "LigaHDFS",
     LigaJupyterHub = "LigaJupyterHub",
     LigaMLflow = "LigaMLflow",
+    LigaRanger = "LigaRanger",
     Lightdash = "Lightdash",
     Looker = "Looker",
     MCP = "Mcp",

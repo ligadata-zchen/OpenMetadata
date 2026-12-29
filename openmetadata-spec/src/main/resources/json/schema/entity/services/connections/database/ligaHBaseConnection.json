@@ -1,0 +1,82 @@
+{
+  "$id": "https://open-metadata.org/schema/entity/services/connections/database/ligaHBaseConnection.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LigaHBaseConnection",
+  "description": "Liga-HBase: namespaces and tables of HBase on an Ambari-managed Hadoop cluster (LDP / ODP), read from the HBase layout on HDFS with WebHDFS and a Kerberos login (no HBase REST or Thrift server needed).",
+  "type": "object",
+  "javaType": "org.openmetadata.schema.services.connections.database.LigaHBaseConnection",
+  "definitions": {
+    "ligaHBaseType": {
+      "description": "Service type.",
+      "type": "string",
+      "enum": ["LigaHBase"],
+      "default": "LigaHBase"
+    }
+  },
+  "properties": {
+    "type": {
+      "title": "Service Type",
+      "description": "Service Type",
+      "$ref": "#/definitions/ligaHBaseType",
+      "default": "LigaHBase"
+    },
+    "ambari": {
+      "$ref": "../liga/ambariConfig.json"
+    },
+    "namenodeUrls": {
+      "title": "NameNode URLs",
+      "description": "WebHDFS endpoints, e.g. http://nn1:50070. Empty: discovered from Ambari.",
+      "type": "array",
+      "items": {"type": "string"}
+    },
+    "kerberos": {
+      "$ref": "../liga/kerberosAuth.json"
+    },
+    "hbaseRootDir": {
+      "title": "HBase Root Directory",
+      "description": "hbase.rootdir, e.g. /apps/hbase/data. Empty: discovered from Ambari (hbase-site).",
+      "type": "string"
+    },
+    "databaseName": {
+      "title": "Database Name",
+      "description": "Name of the database HBase namespaces are cataloged under.",
+      "type": "string",
+      "default": "hbase"
+    },
+    "includeSystemNamespace": {
+      "title": "Include System Namespace",
+      "description": "Also catalog the `hbase` system namespace (meta, namespace tables).",
+      "type": "boolean",
+      "default": false
+    },
+    "timeout": {
+      "title": "Timeout",
+      "description": "HTTP timeout in seconds.",
+      "type": "integer",
+      "default": 30
+    },
+    "verifySSL": {
+      "$ref": "../../../../security/ssl/verifySSLConfig.json#/definitions/verifySSL",
+      "default": "no-ssl"
+    },
+    "sslConfig": {
+      "$ref": "../../../../security/ssl/verifySSLConfig.json#/definitions/sslConfig"
+    },
+    "schemaFilterPattern": {
+      "title": "Default Schema Filter Pattern",
+      "description": "Regex to include or exclude namespaces.",
+      "$ref": "../../../../type/filterPattern.json#/definitions/filterPattern"
+    },
+    "tableFilterPattern": {
+      "title": "Default Table Filter Pattern",
+      "description": "Regex to include or exclude tables.",
+      "$ref": "../../../../type/filterPattern.json#/definitions/filterPattern"
+    },
+    "supportsMetadataExtraction": {
+      "title": "Supports Metadata Extraction",
+      "$ref": "../connectionBasicType.json#/definitions/supportsMetadataExtraction"
+    }
+  },
+  "required": ["type", "kerberos"],
+  "additionalProperties": false
+}

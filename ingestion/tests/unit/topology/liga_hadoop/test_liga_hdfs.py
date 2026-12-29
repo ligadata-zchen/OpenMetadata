@@ -27,12 +27,14 @@ from metadata.generated.schema.type.customProperty import PropertyType
 from metadata.generated.schema.type.entityReference import EntityReference
 from metadata.ingestion.api.parser import get_connection_class
 from metadata.ingestion.ometa.utils import model_str
+from metadata.ingestion.source.liga_hadoop import access as hadoop_access
+from metadata.ingestion.source.liga_hadoop.access import HdfsAccess
 from metadata.ingestion.source.liga_hadoop.ambari import AmbariClient
 from metadata.ingestion.source.liga_hadoop.kerberos import KerberosSettings, KerberosTicket
 from metadata.ingestion.source.liga_hadoop.webhdfs import WebHdfsClient
 from metadata.ingestion.source.storage.ligahdfs import browse as hdfs_browse
 from metadata.ingestion.source.storage.ligahdfs import connection as hdfs_connection
-from metadata.ingestion.source.storage.ligahdfs.connection import HdfsAccess, LigaHdfsChecks
+from metadata.ingestion.source.storage.ligahdfs.connection import LigaHdfsChecks
 from metadata.ingestion.source.storage.ligahdfs.mapping import location_id
 from metadata.ingestion.source.storage.ligahdfs.metadata import LigaHdfsSource
 
@@ -225,8 +227,8 @@ class TestConnect:
             return AmbariClient(url, cluster, auth, verify, timeout, session=FakeAmbari())
 
         with (
-            patch.object(hdfs_connection, "ticket_for", lambda s: ticket),
-            patch.object(hdfs_connection, "AmbariClient", ambari),
+            patch.object(hadoop_access, "ticket_for", lambda s: ticket),
+            patch.object(hadoop_access, "AmbariClient", ambari),
         ):
             access = hdfs_connection.connect(config)
 
@@ -238,7 +240,7 @@ class TestConnect:
     def test_without_ambari_or_namenodes_the_fix_is_named(self):
         ticket = SimpleNamespace(ensure=lambda: None, settings=KerberosSettings(PRINCIPAL))
         with (
-            patch.object(hdfs_connection, "ticket_for", lambda s: ticket),
+            patch.object(hadoop_access, "ticket_for", lambda s: ticket),
             pytest.raises(Exception, match="No NameNode"),
         ):
             hdfs_connection.connect(connection_config(namenodeUrls=[]))

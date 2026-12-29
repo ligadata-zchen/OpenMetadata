@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | IN PROGRESS — scope confirmed 2026-12-29 (§4b); H0 and H1 implemented (§10) |
+| Status | IN PROGRESS — scope confirmed 2026-12-29 (§4b); H0, H1, H3, H4 implemented (§10); H2 open |
 | Date | 2026-12-29 |
 | Branch | `feature/liga-ldp`, based on `feature/liga-aifabric-mlflow` (OpenMetadata `2.1.2` + Liga) |
 | Reference | POC `ligameta-poc/ldp/` (`catoldp/`, `CATOLDP_HADOOP_DESIGN.md`, `Ambari_OpenMetadata_Design.md`), `ligameta-poc/pySpark/`, `ligameta/docs/LDP_INTEGRATION_DESIGN.md` |
@@ -56,7 +56,7 @@ the runner only as Kubernetes secrets (§5.1).
 | D2 | **HDFS folders become Containers** in a new `LigaHDFS` storage service, not Tables | In OpenMetadata a Container is a path in an object store, which is exactly what an HDFS folder is. It matches what Liga-DI/BSL already publish for landing zones (`fs`/`hdfs` → containers). The POC's table mapping was a workaround for the OpenLineage receiver, fixed in D4 |
 | D3 | **Kerberos via a ticket renewer, not a keytab in the connection** | The keytab is a file secret. A sidecar (or an init step in the Liga sources) runs `kinit -kt` from a mounted Kubernetes secret into a shared ticket cache, which also serves the native Hive, Impala and Kafka connectors. Connections name only the principal and keytab path |
 | D4 | **Small server patch: resolve `hdfs://` in OpenLineage** to Liga-HDFS containers (by `fullPath`, then `locationId`), keeping the Hive warehouse mapping | Spark lineage then lands on HDFS containers and Hive tables with no pre-registration; it's one set entry plus a lookup in `OpenLineageDatasetNameNormalizer` / `EntityResolver` |
-| D5 | **Ranger: a `LigaRanger` security service**, leaving the native `Ranger` type untouched | Native Ranger is a stub (no source, basic auth only). A Liga type matches the Liga-* pattern, adds Kerberos/SPNEGO, and survives upstream upgrades. If upstream later ships a Ranger source, we compare and migrate |
+| D5 | **Ranger: a `LigaRanger` metadata service** (like Atlas), leaving the native `Ranger` security type untouched — *revised 2026-12-29: OpenMetadata 2.1.2 runs no agent for security services (no Agents tab, no workflow source config for `SecurityMetadata`)* | Native Ranger is a stub (no source, basic auth only). A Liga type matches the Liga-* pattern, adds Kerberos/SPNEGO, and survives upstream upgrades. If upstream later ships a Ranger source, we compare and migrate |
 | D6 | **Ranger is read-only first** (Observe, then Govern via tags); no policy writes | Policies stay owned by Ranger admins. Writing policies needs approvals and race handling (POC target design, mode 3), which is later work |
 | D7 | **One owner per entity** | Hive tables belong to the native Hive connector. Liga-HDFS owns HDFS containers. Liga-Ranger only adds properties, tags and lineage-free evidence. Atlas is used only where a customer has no direct Hive access, and never together with the Hive connector on the same tables |
 
@@ -114,7 +114,7 @@ no cataloged entity (stale).
 - Mapping: namespace → schema, table → Table (`tableType` Regular), column families → columns (type `MAP`/`BINARY`). Qualifiers become child columns only when declared in a configured schema file (dynamic qualifiers are never guessed). Size and region count in properties.
 - Resolves the AI Fabric `hbase:ns:table` references and Hive-over-HBase tables (Hive storage handler → lineage edge).
 
-### 5.5 Liga-Ranger — security service `LigaRanger` (H4)
+### 5.5 Liga-Ranger — metadata service `LigaRanger` (H4)
 - Connection: Ranger Admin URL (or from Ambari discovery), Kerberos/SPNEGO as an Auditor principal (A3), Ranger service → OM service mapping, policy types (access, masking, rowfilter, tag), zone filter, governance checks on/off.
 - Reads, read-only: `/service/public/v2/api/service`, `/service/public/v2/api/policy?serviceName=`, tag service definitions and tag-based policies; Ranger version.
 - Writes to OpenMetadata (§4a): custom properties `rangerPolicies` (JSON string, managed wholly by the agent) and `rangerFindings` on tables, columns, containers and HBase tables; tags `Ranger.Masked`, `Ranger.RowFiltered`, `RangerTag.<name>`; policy counts on the security service. It never edits descriptions, owners or user tags.
@@ -227,3 +227,33 @@ Type names follow the `<type>Connection` rule found on 2026-12-29: type `LigaHDF
   (4 datasets); Parquet preview with columns and rows. Not yet: an agent run on an image with this branch.
 - Open: Liga-DI/BSL reuse of Liga-HDFS containers by path (their `locationId` includes the DSL connection name,
   which Liga-HDFS cannot know); Ambari **Discover** button to prefill the form.
+
+### H3 — Liga-HBase (2026-12-29)
+
+- Database service type `LigaHBase` (`connections/database/ligaHBaseConnection.json`): Ambari or NameNode URLs, Kerberos,
+  `hbaseRootDir` (default from Ambari `hbase.rootdir`, `hdfs://` URIs accepted), `databaseName` (`hbase`),
+  `includeSystemNamespace` (false). Test connection: CheckAccess, GetNamespaces, GetTables.
+- Source `database/ligahbase/` on `CommonNoSQLSource`: reads `<rootdir>/data/<ns>/<table>/<region>/<family>` over WebHDFS
+  (no HBase REST/Thrift); namespace → schema, table → table with `rowkey` (BINARY) + one MAP column per column family,
+  region count / size / HDFS folder in the description, `locationId` (FNV-1a of `hdfs::<table folder>`), `ligaSource`.
+- The cluster connection (ticket, Ambari, NameNodes, WebHDFS) moved to `liga_hadoop/access.py`, shared with Liga-HDFS.
+- Tests: 8 (layout, source, connect, checks). **Live (LDP-4.1.4)**: root from Ambari, 2 namespaces, 5 tables, 12 column
+  families in 4.5 s.
+
+### H4 — Liga-Ranger (2026-12-29)
+
+- **Metadata** service type `LigaRanger` (`connections/metadata/ligaRangerConnection.json`; see D5): Ranger Admin URL
+  (`hostPort`), Kerberos (SPNEGO) or an Auditor user, `hiveServiceNames` / `hdfsServiceNames` / `hbaseServiceNames`,
+  `rangerServiceFilterPattern`, `governanceChecks`. Test connection: CheckAccess, GetPolicies, CheckServices.
+- Source `metadata/ligaranger/` (a plain `Source`, like Atlas): enabled policies of the Ranger hive / hdfs / hbase services
+  → matched (`matching.py`: Hive db/table/column globs with excludes, HBase `ns:table` / column families, recursive HDFS
+  paths; url / udf / tag policies match nothing; no cap — a `*` policy covers the whole catalog) → per entity one
+  `PatchRequest` only when its Ranger state changed: `rangerPolicies` / `rangerFindings` (markdown custom properties on
+  Table and Container), `Ranger.Masked` (columns) / `Ranger.RowFiltered` (tables); other tags, descriptions and owners kept;
+  state written by an earlier run is removed when no policy covers the entity any more. Sensitive = `PII.Sensitive`,
+  `PersonalData.*`.
+- Tests: 16 (client, matching, evidence incl. idempotency and clean-up, source, connection).
+- **Not verified live**: Ranger Admin rejects the Ranger user in `.env.local` (401/403; the POC also left Ranger
+  credentials pending), and SPNEGO needs `gssapi`, which builds only in the image (no Kerberos headers on this machine).
+  Next: an Auditor account, or a test from an image built from this branch.
+- Open: tag-based policies (Ranger tag service) are read but not mapped; Ranger Discover from Ambari.

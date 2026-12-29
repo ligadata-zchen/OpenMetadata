@@ -15979,6 +15979,93 @@
                         "username",
                         "password"
                       ]
+                    },
+                    {
+                      "title": "LigaHBaseConnection",
+                      "description": "Liga-HBase: namespaces and tables of HBase on an Ambari-managed Hadoop cluster (LDP / ODP), read from the HBase layout on HDFS with WebHDFS and a Kerberos login (no HBase REST or Thrift server needed).",
+                      "type": "object",
+                      "javaType": "org.openmetadata.schema.services.connections.database.LigaHBaseConnection",
+                      "definitions": {
+                        "ligaHBaseType": {
+                          "description": "Service type.",
+                          "type": "string",
+                          "enum": [
+                            "LigaHBase"
+                          ],
+                          "default": "LigaHBase"
+                        }
+                      },
+                      "properties": {
+                        "type": {
+                          "title": "Service Type",
+                          "description": "Service Type",
+                          "$ref": "#/definitions/source/properties/serviceConnection/oneOf/2/properties/config/oneOf/60/definitions/ligaHBaseType",
+                          "default": "LigaHBase"
+                        },
+                        "ambari": {
+                          "$ref": "#/definitions/source/properties/serviceConnection/oneOf/7/properties/config/oneOf/4/properties/ambari"
+                        },
+                        "namenodeUrls": {
+                          "title": "NameNode URLs",
+                          "description": "WebHDFS endpoints, e.g. http://nn1:50070. Empty: discovered from Ambari.",
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "kerberos": {
+                          "$ref": "#/definitions/source/properties/serviceConnection/oneOf/4/properties/config/oneOf/8/properties/kerberos"
+                        },
+                        "hbaseRootDir": {
+                          "title": "HBase Root Directory",
+                          "description": "hbase.rootdir, e.g. /apps/hbase/data. Empty: discovered from Ambari (hbase-site).",
+                          "type": "string"
+                        },
+                        "databaseName": {
+                          "title": "Database Name",
+                          "description": "Name of the database HBase namespaces are cataloged under.",
+                          "type": "string",
+                          "default": "hbase"
+                        },
+                        "includeSystemNamespace": {
+                          "title": "Include System Namespace",
+                          "description": "Also catalog the `hbase` system namespace (meta, namespace tables).",
+                          "type": "boolean",
+                          "default": false
+                        },
+                        "timeout": {
+                          "title": "Timeout",
+                          "description": "HTTP timeout in seconds.",
+                          "type": "integer",
+                          "default": 30
+                        },
+                        "verifySSL": {
+                          "$ref": "#/definitions/workflowConfig/properties/openMetadataServerConfig/properties/verifySSL",
+                          "default": "no-ssl"
+                        },
+                        "sslConfig": {
+                          "$ref": "#/definitions/source/properties/serviceConnection/oneOf/0/properties/config/oneOf/0/properties/sslConfig"
+                        },
+                        "schemaFilterPattern": {
+                          "title": "Default Schema Filter Pattern",
+                          "description": "Regex to include or exclude namespaces.",
+                          "$ref": "#/definitions/workflowConfig/properties/openMetadataServerConfig/properties/tableFilterPattern"
+                        },
+                        "tableFilterPattern": {
+                          "title": "Default Table Filter Pattern",
+                          "description": "Regex to include or exclude tables.",
+                          "$ref": "#/definitions/workflowConfig/properties/openMetadataServerConfig/properties/tableFilterPattern"
+                        },
+                        "supportsMetadataExtraction": {
+                          "title": "Supports Metadata Extraction",
+                          "$ref": "#/definitions/source/properties/serviceConnection/oneOf/4/properties/config/oneOf/0/properties/supportsMetadataExtraction"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "kerberos"
+                      ],
+                      "additionalProperties": false
                     }
                   ]
                 }
@@ -17643,6 +17730,133 @@
                         "tenantId",
                         "clientId",
                         "authType"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "title": "LigaRangerConnection",
+                      "description": "Liga-Ranger: Apache Ranger policies of an Ambari-managed Hadoop cluster (LDP / ODP), read-only, attached to the Hive tables, HDFS containers and HBase tables they cover, with governance findings.",
+                      "type": "object",
+                      "javaType": "org.openmetadata.schema.services.connections.metadata.LigaRangerConnection",
+                      "definitions": {
+                        "ligaRangerType": {
+                          "description": "Service type.",
+                          "type": "string",
+                          "enum": [
+                            "LigaRanger"
+                          ],
+                          "default": "LigaRanger"
+                        }
+                      },
+                      "properties": {
+                        "type": {
+                          "title": "Service Type",
+                          "description": "Service Type",
+                          "$ref": "#/definitions/source/properties/serviceConnection/oneOf/4/properties/config/oneOf/8/definitions/ligaRangerType",
+                          "default": "LigaRanger"
+                        },
+                        "hostPort": {
+                          "title": "Ranger Admin URL",
+                          "description": "Ranger Admin, e.g. http://ranger-host:6080 (Ambari: admin-properties policymgr_external_url).",
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "kerberos": {
+                          "title": "Kerberos",
+                          "description": "Kerberos login of the Liga Hadoop connectors (always on). The keytab is a file mounted on the ingestion runner from a secret; it is never stored in OpenMetadata.",
+                          "javaType": "org.openmetadata.schema.services.connections.liga.LigaKerberosAuth",
+                          "type": "object",
+                          "properties": {
+                            "principal": {
+                              "title": "Principal",
+                              "description": "Kerberos principal of the ingestion account, e.g. om_ingest@LDP.REALM or om_ingest/host@LDP.REALM.",
+                              "type": "string"
+                            },
+                            "keytabPath": {
+                              "title": "Keytab Path",
+                              "description": "Path of the principal's keytab on the ingestion runner (a mounted secret). Empty: use the runner's ticket cache, kept fresh by the Kerberos renewer sidecar.",
+                              "type": "string"
+                            },
+                            "krb5ConfPath": {
+                              "title": "krb5.conf Path",
+                              "description": "Path of krb5.conf on the ingestion runner.",
+                              "type": "string",
+                              "default": "/etc/krb5.conf"
+                            }
+                          },
+                          "required": [
+                            "principal"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "username": {
+                          "title": "Username",
+                          "description": "Ranger user with the Auditor role, for a Ranger Admin without Kerberos (SPNEGO) login. Empty: log in with the Kerberos ticket.",
+                          "type": "string"
+                        },
+                        "password": {
+                          "title": "Password",
+                          "description": "Password of the Ranger user.",
+                          "type": "string",
+                          "format": "password"
+                        },
+                        "hiveServiceNames": {
+                          "title": "Hive Services",
+                          "description": "OpenMetadata database services holding the Hive tables Ranger `hive` policies are matched to.",
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "hdfsServiceNames": {
+                          "title": "HDFS Services",
+                          "description": "OpenMetadata Liga-HDFS storage services whose containers Ranger `hdfs` path policies are matched to.",
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "hbaseServiceNames": {
+                          "title": "HBase Services",
+                          "description": "OpenMetadata Liga-HBase database services whose tables Ranger `hbase` policies are matched to.",
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "rangerServiceFilterPattern": {
+                          "title": "Ranger Service Filter Pattern",
+                          "description": "Regex to include or exclude Ranger services (repositories) by name.",
+                          "$ref": "#/definitions/workflowConfig/properties/openMetadataServerConfig/properties/tableFilterPattern"
+                        },
+                        "governanceChecks": {
+                          "title": "Governance Checks",
+                          "description": "Report sensitive columns (PII tags) without a masking policy, and entities with no policy at all.",
+                          "type": "boolean",
+                          "default": true
+                        },
+                        "timeout": {
+                          "title": "Timeout",
+                          "description": "HTTP timeout in seconds.",
+                          "type": "integer",
+                          "default": 30
+                        },
+                        "verifySSL": {
+                          "$ref": "#/definitions/workflowConfig/properties/openMetadataServerConfig/properties/verifySSL",
+                          "default": "no-ssl"
+                        },
+                        "sslConfig": {
+                          "$ref": "#/definitions/source/properties/serviceConnection/oneOf/0/properties/config/oneOf/0/properties/sslConfig"
+                        },
+                        "supportsMetadataExtraction": {
+                          "title": "Supports Metadata Extraction",
+                          "$ref": "#/definitions/source/properties/serviceConnection/oneOf/4/properties/config/oneOf/0/properties/supportsMetadataExtraction"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "hostPort",
+                        "kerberos"
                       ],
                       "additionalProperties": false
                     }
@@ -21283,32 +21497,7 @@
                           }
                         },
                         "kerberos": {
-                          "title": "Kerberos",
-                          "description": "Kerberos login of the Liga Hadoop connectors (always on). The keytab is a file mounted on the ingestion runner from a secret; it is never stored in OpenMetadata.",
-                          "javaType": "org.openmetadata.schema.services.connections.liga.LigaKerberosAuth",
-                          "type": "object",
-                          "properties": {
-                            "principal": {
-                              "title": "Principal",
-                              "description": "Kerberos principal of the ingestion account, e.g. om_ingest@LDP.REALM or om_ingest/host@LDP.REALM.",
-                              "type": "string"
-                            },
-                            "keytabPath": {
-                              "title": "Keytab Path",
-                              "description": "Path of the principal's keytab on the ingestion runner (a mounted secret). Empty: use the runner's ticket cache, kept fresh by the Kerberos renewer sidecar.",
-                              "type": "string"
-                            },
-                            "krb5ConfPath": {
-                              "title": "krb5.conf Path",
-                              "description": "Path of krb5.conf on the ingestion runner.",
-                              "type": "string",
-                              "default": "/etc/krb5.conf"
-                            }
-                          },
-                          "required": [
-                            "principal"
-                          ],
-                          "additionalProperties": false
+                          "$ref": "#/definitions/source/properties/serviceConnection/oneOf/4/properties/config/oneOf/8/properties/kerberos"
                         },
                         "hdfsRoots": {
                           "title": "HDFS Folders",

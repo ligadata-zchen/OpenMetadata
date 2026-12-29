@@ -22,8 +22,11 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.openmetadata.schema.entity.services.ServiceType;
 import org.openmetadata.schema.security.ssl.ValidateSSLClientConfig;
+import org.openmetadata.schema.services.connections.database.LigaHBaseConnection;
+import org.openmetadata.schema.services.connections.metadata.LigaRangerConnection;
 import org.openmetadata.schema.services.connections.mlmodel.LigaMLflowConnection;
 import org.openmetadata.schema.services.connections.pipeline.LigaJupyterHubConnection;
+import org.openmetadata.schema.services.connections.storage.LigaHDFSConnection;
 import org.openmetadata.schema.utils.JsonUtils;
 import org.openmetadata.service.util.ReflectionUtil;
 
@@ -74,6 +77,32 @@ class LigaAiFabricConnectionClassConverterTest {
     assertSame(
         LigaJupyterHubConnection.class,
         ReflectionUtil.createConnectionConfigClass("LigaJupyterHub", ServiceType.PIPELINE));
+  }
+
+  /** The Liga Hadoop connections resolve the same way, each in its service category. */
+  @Test
+  void findsTheLigaHadoopConnectionClassesFromTheirServiceType() throws ClassNotFoundException {
+    assertSame(
+        LigaHDFSConnection.class,
+        ReflectionUtil.createConnectionConfigClass("LigaHDFS", ServiceType.STORAGE));
+    assertSame(
+        LigaHBaseConnection.class,
+        ReflectionUtil.createConnectionConfigClass("LigaHBase", ServiceType.DATABASE));
+    assertSame(
+        LigaRangerConnection.class,
+        ReflectionUtil.createConnectionConfigClass("LigaRanger", ServiceType.METADATA));
+  }
+
+  @Test
+  void typesTheSslConfigOfLigaRanger() {
+    LigaRangerConnection input =
+        new LigaRangerConnection()
+            .withHostPort(URI.create("http://ranger:6080"))
+            .withSslConfig(SSL_CONFIG);
+
+    LigaRangerConnection result = (LigaRangerConnection) convert(LigaRangerConnection.class, input);
+
+    assertInstanceOf(ValidateSSLClientConfig.class, result.getSslConfig());
   }
 
   private static Object convert(Class<?> connectionClass, Object connection) {

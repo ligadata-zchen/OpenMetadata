@@ -95,9 +95,11 @@ import fivetran from '../assets/img/service-icon-fivetran.webp';
 import flink from '../assets/img/service-icon-flink.webp';
 import ligaBsl from '../assets/img/service-icon-liga-bsl.svg';
 import ligaDi from '../assets/img/service-icon-liga-di.svg';
+import ligaHbase from '../assets/img/service-icon-liga-hbase.svg';
 import ligaHdfs from '../assets/img/service-icon-liga-hdfs.svg';
 import ligaJupyterHub from '../assets/img/service-icon-liga-jupyterhub.svg';
 import ligaMlflow from '../assets/img/service-icon-liga-mlflow.svg';
+import ligaRanger from '../assets/img/service-icon-liga-ranger.svg';
 import nifi from '../assets/img/service-icon-nifi.webp';
 import openlineage from '../assets/img/service-icon-openlineage.svg';
 import prefect from '../assets/img/service-icon-prefect.svg';
@@ -195,6 +197,7 @@ const SERVICE_ICON_LOADERS: Record<string, string> = {
   sas: sas,
   iomete: iomete,
   neo4j: neo4j,
+  ligahbase: ligaHbase,
   questdb: questdb,
   domodatabase: domo,
   customdatabase: databasedefault,
@@ -270,6 +273,7 @@ const SERVICE_ICON_LOADERS: Record<string, string> = {
   amundsen: amundsen,
   atlas: atlas,
   alationsink: alationsink,
+  ligaranger: ligaRanger,
   openmetadata: openMetadataLogo,
   purview: purview,
 

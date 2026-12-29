@@ -34,6 +34,8 @@ const metadataSchemaLoaders: Partial<
     loadConnectionSchema('connections/metadata/alationSinkConnection.json'),
   [MetadataServiceType.Purview]: () =>
     loadConnectionSchema('connections/metadata/purviewConnection.json'),
+  [MetadataServiceType.LigaRanger]: () =>
+    loadConnectionSchema('connections/metadata/ligaRangerConnection.json'),
 };
 
 const resolveSchemaModule = (mod: SchemaModule): Record<string, unknown> => {
