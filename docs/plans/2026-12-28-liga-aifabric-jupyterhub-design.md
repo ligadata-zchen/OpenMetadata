@@ -86,7 +86,23 @@ is the point of tracking them:
 | ML Model | Holds models only. |
 | LLM / MCP | For AI models and tool servers; no ingestion support in OSS 2.1.2. |
 | Metadata | For other catalogs (Atlas, Amundsen), not shown as entities. |
-| Storage | Object storage containers. |
+| Storage (Container) | Object storage paths, not runtime containers (see below). |
+
+**Why not Container (reviewed 2026-12-29, after the first live run).** A JupyterHub environment
+resembles a Docker container, but an OpenMetadata *Container* is a storage asset, not a runtime
+container: `entity/data/container.json` defines it as "an abstraction for any path (including the
+top level eg. bucket in S3) storing data in an Object store such as S3, GCP, Azure". It belongs to a
+storage service (S3, ADLS, GCS, CustomStorage) and its fields describe stored data (`prefix`,
+`fullPath`, `fileFormats`, `numberOfObjects`, `size`, `dataModel`), with nothing for an image,
+resources or instances. As Containers, environments would:
+
+- be listed under Storage and in Explore as data assets, next to buckets;
+- lose the run history (user server starts), which only pipelines have;
+- share a category with the landing zones Liga-DI / Liga-BSL publish as Containers (where data sits),
+  mixing compute with data locations;
+- gain nothing in lineage: pipeline → pipeline edges (environment → experiment) already work.
+
+Pipeline stays; task type and description can say "notebook environment" more explicitly if wanted.
 
 Considered and rejected: putting the environments into the same pipeline service as the MLflow
 experiments — two source systems and two agents writing into one service blurs ownership.
@@ -271,3 +287,7 @@ Differences from the plan above, found while building against the live hub (Jupy
 - **Servers**: a server belongs to its `user_options.profile`, else to the profile whose image it runs; any other server is logged and not recorded.
 - **Secrets**: `sslConfig` is registered with `NestedConfigClassConverter`, as for Liga-MLflow.
 - 31 unit tests: parsing, client (form login, session renewal, XSRF header, token, non-admin), mapping, source, test-connection checks.
+- **First live run (2026-12-29, images `2.1.2-liga.8`, service `AIFabric_conn`)**: successful in 4.5 s.
+  Source step 12 records, sink 18 written, 0 errors. Six environment pipelines, one per spawn profile,
+  with description, CPU / memory and `ligaSource`. No `ligaImages` (Kubernetes access off, and the
+  profiles offer no image choice) and no runs (no active user server at the time).

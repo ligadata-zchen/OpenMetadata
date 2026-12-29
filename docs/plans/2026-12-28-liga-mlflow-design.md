@@ -247,3 +247,9 @@ openmetadata-ui/.../src/generated/**, public/jsons/** (regenerated)
 - Built as designed; 20 unit tests against a fake MLflow shaped like 2.16.2 (`api/2.0`, `--static-prefix`) and 3.x (`logged-models`).
 - `sslConfig` is registered with the server's `NestedConfigClassConverter` (`ClassConverterFactory`), so a client key is masked and stored in the secrets manager.
 - The notebook helper (`aifabric_lineage`) lives in `liga_aifabric/notebook/`; a test proves the tags it writes are read back as data references.
+- **Connection class name (fixed 2026-12-29, `1e73bac`)**: the server (`ReflectionUtil.createConnectionConfigClass`)
+  and the ingestion framework (`get_connection_class`) derive the connection class from the service type,
+  `<type>Connection` in module `<type>Connection`. Type `LigaMLflow` therefore needs
+  `ligaMLflowConnection.json` titled `LigaMLflowConnection`. The first version (`LigaMlflowConnection`)
+  failed Test Connection with "the connection could not be converted" (`ClassNotFoundException`).
+  Tests on both sides now check the type resolves to its class; the service type itself is unchanged.
