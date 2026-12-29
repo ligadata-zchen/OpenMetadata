@@ -58,7 +58,6 @@ import org.openmetadata.schema.type.EntityHistory;
 import org.openmetadata.schema.type.EntityReference;
 import org.openmetadata.schema.type.Include;
 import org.openmetadata.schema.type.MetadataOperation;
-import org.openmetadata.schema.type.PipelineConnection;
 import org.openmetadata.schema.utils.ResultList;
 import org.openmetadata.sdk.PipelineServiceClientInterface;
 import org.openmetadata.service.Entity;
@@ -74,6 +73,7 @@ import org.openmetadata.service.resources.EntityResource;
 import org.openmetadata.service.secrets.SecretsManager;
 import org.openmetadata.service.secrets.SecretsManagerFactory;
 import org.openmetadata.service.secrets.converter.ClassConverterFactory;
+import org.openmetadata.service.secrets.converter.LigaSourceBrowseRequestClassConverter;
 import org.openmetadata.service.secrets.masker.ConnectionSecretsGuard;
 import org.openmetadata.service.secrets.masker.EntityMaskerFactory;
 import org.openmetadata.service.security.AuthRequest;
@@ -790,7 +790,8 @@ public class WorkflowResource extends EntityResource<Workflow, WorkflowRepositor
     if (!(typedRequest(workflow) instanceof LigaSourceBrowseRequest browseRequest)) {
       throw unauthorizableTrigger(workflow, "request is not a valid LigaSourceBrowseRequest");
     }
-    authorizeConnectionUse(securityContext, browseRequest.getServiceName(), ServiceType.PIPELINE);
+    authorizeConnectionUse(
+        securityContext, browseRequest.getServiceName(), browseRequest.getServiceType());
   }
 
   private void authorizeConnectionUse(
@@ -936,7 +937,7 @@ public class WorkflowResource extends EntityResource<Workflow, WorkflowRepositor
     if (request instanceof TestServiceConnectionRequest testRequest) {
       ((ServiceConnectionEntityInterface) testRequest.getConnection()).setConfig(null);
     } else if (request instanceof LigaSourceBrowseRequest browseRequest) {
-      browseRequest.getConnection().setConfig(null);
+      LigaSourceBrowseRequestClassConverter.connectionOf(browseRequest).setConfig(null);
     }
   }
 
@@ -951,7 +952,7 @@ public class WorkflowResource extends EntityResource<Workflow, WorkflowRepositor
     if (originalWorkflow.getRequest() instanceof LigaSourceBrowseRequest browseRequest
         && browseRequest.getServiceName() != null) {
       final EntityRepository<? extends EntityInterface<?>> serviceRepository =
-          Entity.getServiceEntityRepository(ServiceType.PIPELINE);
+          Entity.getServiceEntityRepository(browseRequest.getServiceType());
       final ServiceEntityInterface storedService =
           (ServiceEntityInterface)
               serviceRepository.findByNameOrNull(
@@ -961,7 +962,7 @@ public class WorkflowResource extends EntityResource<Workflow, WorkflowRepositor
             securityContext,
             new OperationContext(serviceRepository.getEntityType(), MetadataOperation.EDIT_ALL),
             new ResourceContext<>(serviceRepository.getEntityType(), storedService.getId(), null));
-        browseRequest.setConnection((PipelineConnection) storedService.getConnection());
+        browseRequest.setConnection(storedService.getConnection());
       }
     }
     return originalWorkflow;
@@ -976,10 +977,10 @@ public class WorkflowResource extends EntityResource<Workflow, WorkflowRepositor
         && request.getConnection() != null
         && stored.getConnection() != null) {
       ConnectionSecretsGuard.requireSecretsReenteredOnRetarget(
-          request.getConnection().getConfig(),
-          stored.getConnection().getConfig(),
+          LigaSourceBrowseRequestClassConverter.connectionOf(request).getConfig(),
+          LigaSourceBrowseRequestClassConverter.connectionOf(stored).getConfig(),
           request.getConnectionType(),
-          ServiceType.PIPELINE);
+          request.getServiceType());
     }
   }
 }

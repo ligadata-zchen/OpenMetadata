@@ -22,7 +22,14 @@
         "kind": {
           "description": "Item kind.",
           "type": "string",
-          "enum": ["environment", "pipeline", "folder", "file", "bsl"]
+          "enum": [
+            "environment",
+            "pipeline",
+            "folder",
+            "file",
+            "bsl",
+            "dataset"
+          ]
         },
         "path": {
           "description": "Path relative to the volume root path.",
@@ -43,9 +50,24 @@
         "description": {
           "description": "Description reported by the source.",
           "type": "string"
+        },
+        "format": {
+          "description": "HDFS dataset: file format detected from the data (parquet, orc, text, ...).",
+          "type": "string"
+        },
+        "partitionKeys": {
+          "description": "HDFS dataset: partition keys (key=value folders).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       },
-      "required": ["id", "name", "kind"],
+      "required": [
+        "id",
+        "name",
+        "kind"
+      ],
       "additionalProperties": false
     }
   },
@@ -58,7 +80,7 @@
       }
     },
     "content": {
-      "description": "PREVIEW: the DSL text as stored, with ${VAR} placeholders unresolved.",
+      "description": "PREVIEW: the DSL text as stored (${VAR} placeholders unresolved), or an HDFS dataset's schema and first rows.",
       "type": "string"
     },
     "truncated": {

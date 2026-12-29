@@ -20,7 +20,8 @@
         "S3",
         "ADLS",
         "GCS",
-        "CustomStorage"
+        "CustomStorage",
+        "LigaHDFS"
       ],
       "javaEnums": [
         {
@@ -34,6 +35,9 @@
         },
         {
           "name": "CustomStorage"
+        },
+        {
+          "name": "LigaHDFS"
         }
       ]
     },
@@ -59,6 +63,9 @@
             },
             {
               "$ref": "connections/storage/customStorageConnection.json"
+            },
+            {
+              "$ref": "connections/storage/ligaHDFSConnection.json"
             }
           ]
         }

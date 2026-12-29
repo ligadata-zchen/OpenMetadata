@@ -1,0 +1,27 @@
+{
+  "name": "LigaHDFS",
+  "displayName": "Liga-HDFS Test Connection",
+  "description": "Checks the Kerberos login, finds the NameNodes (Ambari or the configured URLs), lists the HDFS folders and reads one dataset schema.",
+  "steps": [
+    {
+      "name": "CheckAccess",
+      "description": "Kerberos ticket for the principal and a WebHDFS listing of the first HDFS folder.",
+      "errorMessage": "Failed to log in to HDFS. Check the principal, keytab, krb5.conf and the NameNode or Ambari settings.",
+      "shortCircuit": true,
+      "mandatory": true,
+      "category": "ConnectionGate"
+    },
+    {
+      "name": "ListFolders",
+      "description": "List every configured HDFS folder.",
+      "errorMessage": "Failed to list an HDFS folder. Check the path and that the principal may read it (Ranger HDFS policy).",
+      "mandatory": true
+    },
+    {
+      "name": "ReadSchema",
+      "description": "Read the schema of one Parquet / ORC dataset from its footer.",
+      "errorMessage": "Failed to read a dataset schema.",
+      "mandatory": false
+    }
+  ]
+}

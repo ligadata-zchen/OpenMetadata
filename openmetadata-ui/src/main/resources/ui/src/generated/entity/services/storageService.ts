@@ -202,6 +202,9 @@ export interface StorageConnection {
  *
  * Custom Storage Service connection to build a source that is not supported by OpenMetadata
  * yet.
+ *
+ * Liga-HDFS: datasets in HDFS folders of an Ambari-managed Hadoop cluster (LDP / ODP), read
+ * with WebHDFS and a Kerberos login.
  */
 export interface Connection {
     awsConfig?: AWSCredentials;
@@ -217,6 +220,8 @@ export interface Connection {
     consoleEndpointURL?: string;
     /**
      * Regex to only fetch containers that matches the pattern.
+     *
+     * Regex to include or exclude datasets by HDFS path.
      */
     containerFilterPattern?:     FilterPattern;
     supportsMetadataExtraction?: boolean;
@@ -241,7 +246,56 @@ export interface Connection {
      * Source Python Class Name to instantiated by the ingestion workflow
      */
     sourcePythonClass?: string;
+    ambari?:            Ambari;
+    /**
+     * Folders to catalog. Use Browse to pick them; datasets are looked for under each one.
+     */
+    hdfsRoots?: string[];
+    kerberos?:  Kerberos;
+    /**
+     * How many folder levels under each HDFS folder are searched for datasets.
+     */
+    maxDepth?: number;
+    /**
+     * WebHDFS endpoints, e.g. http://nn1:50070 or a Knox / HttpFS URL ending in /webhdfs/v1.
+     * Empty: discovered from Ambari.
+     */
+    namenodeUrls?: string[];
+    /**
+     * Read the columns of Parquet / ORC datasets from one file's footer.
+     */
+    readSchema?: boolean;
+    sslConfig?:  Config;
+    /**
+     * HTTP timeout in seconds.
+     */
+    timeout?:   number;
+    verifySSL?: VerifySSL;
     [property: string]: any;
+}
+
+/**
+ * Ambari of the Hadoop cluster, read-only: the source of NameNode, HBase, Ranger and
+ * Kerberos settings.
+ */
+export interface Ambari {
+    /**
+     * Ambari server, e.g. https://ambari-host:8443.
+     */
+    ambariUrl: string;
+    /**
+     * Ambari cluster name. Empty: the only cluster Ambari manages.
+     */
+    clusterName?: string;
+    /**
+     * Password of the Ambari user.
+     */
+    password?: string;
+    /**
+     * Ambari user with read access (Cluster User role). Empty: log in with the Kerberos ticket
+     * (Ambari SPNEGO).
+     */
+    username?: string;
 }
 
 /**
@@ -300,6 +354,8 @@ export interface AWSCredentials {
  * Regex to only fetch containers that matches the pattern.
  *
  * Regex to only fetch entities that matches the pattern.
+ *
+ * Regex to include or exclude datasets by HDFS path.
  */
 export interface FilterPattern {
     /**
@@ -465,6 +521,47 @@ export interface GCPImpersonateServiceAccountValues {
 }
 
 /**
+ * Kerberos login of the Liga Hadoop connectors (always on). The keytab is a file mounted on
+ * the ingestion runner from a secret; it is never stored in OpenMetadata.
+ */
+export interface Kerberos {
+    /**
+     * Path of the principal's keytab on the ingestion runner (a mounted secret). Empty: use the
+     * runner's ticket cache, kept fresh by the Kerberos renewer sidecar.
+     */
+    keytabPath?: string;
+    /**
+     * Path of krb5.conf on the ingestion runner.
+     */
+    krb5ConfPath?: string;
+    /**
+     * Kerberos principal of the ingestion account, e.g. om_ingest@LDP.REALM or
+     * om_ingest/host@LDP.REALM.
+     */
+    principal: string;
+}
+
+/**
+ * Client SSL configuration
+ *
+ * OpenMetadata Client configured to validate SSL certificates.
+ */
+export interface Config {
+    /**
+     * The CA certificate used for SSL validation.
+     */
+    caCertificate?: string;
+    /**
+     * The SSL certificate used for client authentication.
+     */
+    sslCertificate?: string;
+    /**
+     * The private key associated with the SSL certificate.
+     */
+    sslKey?: string;
+}
+
+/**
  * Service Type
  *
  * S3 service type
@@ -475,6 +572,8 @@ export interface GCPImpersonateServiceAccountValues {
  *
  * Custom storage service type
  *
+ * Service type.
+ *
  * Type of storage service such as S3, GCS, AZURE...
  *
  * Type of storage service such as S3, GFS, AZURE...
@@ -483,7 +582,17 @@ export enum StorageServiceType {
     Adls = "ADLS",
     CustomStorage = "CustomStorage",
     Gcs = "GCS",
+    LigaHDFS = "LigaHDFS",
     S3 = "S3",
+}
+
+/**
+ * Client SSL verification. Make sure to configure the SSLConfig if enabled.
+ */
+export enum VerifySSL {
+    Ignore = "ignore",
+    NoSSL = "no-ssl",
+    Validate = "validate",
 }
 
 /**

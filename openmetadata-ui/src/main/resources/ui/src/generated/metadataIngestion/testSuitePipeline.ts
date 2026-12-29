@@ -436,6 +436,9 @@ export interface ServiceConnection {
  * Custom Storage Service connection to build a source that is not supported by OpenMetadata
  * yet.
  *
+ * Liga-HDFS: datasets in HDFS folders of an Ambari-managed Hadoop cluster (LDP / ODP), read
+ * with WebHDFS and a Kerberos login.
+ *
  * ElasticSearch Connection.
  *
  * OpenSearch Connection Config
@@ -2753,12 +2756,33 @@ export interface AirflowConnectionObject {
     consoleEndpointURL?: string;
     /**
      * Regex to only fetch containers that matches the pattern.
+     *
+     * Regex to include or exclude datasets by HDFS path.
      */
     containerFilterPattern?: FilterPattern;
     /**
      * Container Name of the data source.
      */
     containerName?: string;
+    ambari?:        Ambari;
+    /**
+     * Folders to catalog. Use Browse to pick them; datasets are looked for under each one.
+     */
+    hdfsRoots?: string[];
+    kerberos?:  Kerberos;
+    /**
+     * How many folder levels under each HDFS folder are searched for datasets.
+     */
+    maxDepth?: number;
+    /**
+     * WebHDFS endpoints, e.g. http://nn1:50070 or a Knox / HttpFS URL ending in /webhdfs/v1.
+     * Empty: discovered from Ambari.
+     */
+    namenodeUrls?: string[];
+    /**
+     * Read the columns of Parquet / ORC datasets from one file's footer.
+     */
+    readSchema?: boolean;
     /**
      * Connection Timeout in Seconds
      */
@@ -2885,6 +2909,30 @@ export interface UsernamePasswordAuthentication {
 }
 
 /**
+ * Ambari of the Hadoop cluster, read-only: the source of NameNode, HBase, Ranger and
+ * Kerberos settings.
+ */
+export interface Ambari {
+    /**
+     * Ambari server, e.g. https://ambari-host:8443.
+     */
+    ambariUrl: string;
+    /**
+     * Ambari cluster name. Empty: the only cluster Ambari manages.
+     */
+    clusterName?: string;
+    /**
+     * Password of the Ambari user.
+     */
+    password?: string;
+    /**
+     * Ambari user with read access (Cluster User role). Empty: log in with the Kerberos ticket
+     * (Ambari SPNEGO).
+     */
+    username?: string;
+}
+
+/**
  * Regex to only fetch api collections with names matching the pattern.
  *
  * Regex to only fetch entities that matches the pattern.
@@ -2981,6 +3029,8 @@ export interface UsernamePasswordAuthentication {
  * Regex to only fetch experiments with names matching the pattern.
  *
  * Regex to only fetch ML models with names matching the pattern.
+ *
+ * Regex to include or exclude datasets by HDFS path.
  *
  * Regex to only fetch search indexes that matches the pattern.
  *
@@ -5077,6 +5127,27 @@ export enum IdentityType {
 }
 
 /**
+ * Kerberos login of the Liga Hadoop connectors (always on). The keytab is a file mounted on
+ * the ingestion runner from a secret; it is never stored in OpenMetadata.
+ */
+export interface Kerberos {
+    /**
+     * Path of the principal's keytab on the ingestion runner (a mounted secret). Empty: use the
+     * runner's ticket cache, kept fresh by the Kerberos renewer sidecar.
+     */
+    keytabPath?: string;
+    /**
+     * Path of krb5.conf on the ingestion runner.
+     */
+    krb5ConfPath?: string;
+    /**
+     * Kerberos principal of the ingestion account, e.g. om_ingest@LDP.REALM or
+     * om_ingest/host@LDP.REALM.
+     */
+    principal: string;
+}
+
+/**
  * Optional read-only access to the hub's Kubernetes namespace, for the profile images.
  */
 export interface Kubernetes {
@@ -6003,6 +6074,7 @@ export enum AirflowConnectionType {
     KinesisFirehose = "KinesisFirehose",
     LigaBSL = "LigaBSL",
     LigaDI = "LigaDI",
+    LigaHDFS = "LigaHDFS",
     LigaJupyterHub = "LigaJupyterHub",
     LigaMLflow = "LigaMLflow",
     Lightdash = "Lightdash",

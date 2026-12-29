@@ -132,6 +132,12 @@ the service types are new schema, so older images and the live-code overlay alon
 | Liga-JupyterHub | Settings → Services → Pipelines → Add | JupyterHub URL = `AI_FABARIC_URL` (root, `/hub` or `/hub/spawn` all work), Username / Password = `AI_FABARIC_USER` / `AI_FABARIC_PASSWORD` (an admin also lists user servers). Kubernetes off unless the runner can read namespace `jphub` |
 | Liga-MLflow | Settings → Services → ML Models → Add | MLflow API URL = `MLFLOW_API_URL`, Username / Password = `MLFLOW_TRACKING_USERNAME` / `MLFLOW_TRACKING_PASSWORD`; Environment Service = the Liga-JupyterHub service name |
 
+**Liga-HDFS** (images from `feature/liga-ldp` or later; start with `LIGA_KERBEROS=1`, see
+[the Kerberos guide](liga-ldp-kerberos.md)): Settings → Services → Storages → Add → **Liga-HDFS**.
+Ambari URL / user / password = `AMBARI_URL` / `AMBARI_USER` / `AMBARI_PASSWORD`; Kerberos principal =
+`LDPCATO_KEY_PRINCIPAL`, Keytab Path `/opt/liga/kerberos/ldp.keytab`; **HDFS Folders → Browse** opens
+`/user/ldprod/`, **Preview** a dataset, **Select** folders. The agent creates the folder and dataset containers.
+
 Run Liga-JupyterHub first: Liga-MLflow links experiments to the environments it finds by image.
 Expected: one pipeline per spawn profile (with `ligaImages` when Kubernetes is on), the registered
 models under the ML model service, and the experiments under `<service>_experiments`, which the

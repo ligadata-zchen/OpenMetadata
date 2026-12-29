@@ -480,6 +480,8 @@ export enum AuthProvider {
  *
  * Regex to only include/exclude glossaries that match the pattern.
  *
+ * Regex to include or exclude datasets by HDFS path.
+ *
  * Regex to only fetch search indexes that matches the pattern.
  *
  * Regex to only include/exclude directories that matches the pattern.
@@ -643,8 +645,8 @@ export enum VerifySSL {
  *
  * Test Spark Engine Connection to test user provided configuration is valid or not.
  *
- * List what a Liga-DI / Liga-BSL source offers (Flare environments, deployed pipelines,
- * folders of the mounted volume, BSL Designer BSLs) or preview one DSL, run on the
+ * List what a Liga source offers (Flare environments, deployed pipelines, folders of the
+ * mounted volume, BSL Designer BSLs, HDFS folders) or preview one item, run on the
  * ingestion runner.
  */
 export interface TestServiceConnectionRequest {
@@ -657,7 +659,7 @@ export interface TestServiceConnectionRequest {
     /**
      * Type of the connection to test such as Snowflake, MySQL, Looker, etc.
      *
-     * Pipeline service type of the connection: LigaDI or LigaBSL.
+     * Service type of the connection: LigaDI, LigaBSL (pipeline) or LigaHDFS (storage).
      */
     connectionType?: string;
     /**
@@ -680,6 +682,8 @@ export interface TestServiceConnectionRequest {
     serviceName?: string;
     /**
      * Type of service such as Database, Dashboard, Messaging, etc.
+     *
+     * Service category of the connection: Pipeline or Storage.
      */
     serviceType?: ServiceType;
     /**
@@ -806,7 +810,8 @@ export interface TestServiceConnectionRequest {
     /**
      * LIST_FOLDER: folder relative to the volume root path; empty lists the root. PREVIEW: DSL
      * file relative to the volume root path, the deployed pipeline name for a Flare source, or
-     * the top-level BSL name for a BSL Designer source.
+     * the top-level BSL name for a BSL Designer source. HDFS: an absolute folder path
+     * (LIST_FOLDER, empty lists /user/ldprod/) or dataset folder (PREVIEW).
      */
     path?: string;
 }
@@ -1137,6 +1142,9 @@ export interface RequestConnection {
  * Custom Storage Service connection to build a source that is not supported by OpenMetadata
  * yet.
  *
+ * Liga-HDFS: datasets in HDFS folders of an Ambari-managed Hadoop cluster (LDP / ODP), read
+ * with WebHDFS and a Kerberos login.
+ *
  * ElasticSearch Connection.
  *
  * OpenSearch Connection Config
@@ -1282,7 +1290,7 @@ export interface AirflowConnectionObject {
      *
      * GCP Credentials for Google Drive API
      */
-    credentials?: PurpleGCPCredentials;
+    credentials?: CredentialsClass;
     /**
      * Regex to only include/exclude databases that matches the pattern.
      *
@@ -2877,7 +2885,7 @@ export interface AirflowConnectionObject {
     /**
      * GCP credentials configuration for authenticating with Pub/Sub.
      */
-    gcpConfig?: GcpConfigClass;
+    gcpConfig?: GCPCredentials;
     /**
      * Include dead letter topics in metadata extraction.
      */
@@ -3449,12 +3457,33 @@ export interface AirflowConnectionObject {
     consoleEndpointURL?: string;
     /**
      * Regex to only fetch containers that matches the pattern.
+     *
+     * Regex to include or exclude datasets by HDFS path.
      */
     containerFilterPattern?: FilterPattern;
     /**
      * Container Name of the data source.
      */
     containerName?: string;
+    ambari?:        Ambari;
+    /**
+     * Folders to catalog. Use Browse to pick them; datasets are looked for under each one.
+     */
+    hdfsRoots?: string[];
+    kerberos?:  Kerberos;
+    /**
+     * How many folder levels under each HDFS folder are searched for datasets.
+     */
+    maxDepth?: number;
+    /**
+     * WebHDFS endpoints, e.g. http://nn1:50070 or a Knox / HttpFS URL ending in /webhdfs/v1.
+     * Empty: discovered from Ambari.
+     */
+    namenodeUrls?: string[];
+    /**
+     * Read the columns of Parquet / ORC datasets from one file's footer.
+     */
+    readSchema?: boolean;
     /**
      * Connection Timeout in Seconds
      */
@@ -3539,6 +3568,30 @@ export interface UsernamePasswordAuthentication {
     password?: string;
     /**
      * KafkaConnect user to authenticate to the API.
+     */
+    username?: string;
+}
+
+/**
+ * Ambari of the Hadoop cluster, read-only: the source of NameNode, HBase, Ranger and
+ * Kerberos settings.
+ */
+export interface Ambari {
+    /**
+     * Ambari server, e.g. https://ambari-host:8443.
+     */
+    ambariUrl: string;
+    /**
+     * Ambari cluster name. Empty: the only cluster Ambari manages.
+     */
+    clusterName?: string;
+    /**
+     * Password of the Ambari user.
+     */
+    password?: string;
+    /**
+     * Ambari user with read access (Cluster User role). Empty: log in with the Kerberos ticket
+     * (Ambari SPNEGO).
      */
     username?: string;
 }
@@ -3815,7 +3868,7 @@ export interface AuthenticationType {
     /**
      * GCP credentials to use. If not provided, Application Default Credentials will be used.
      */
-    gcpConfig?: GcpConfigClass;
+    gcpConfig?: GCPCredentials;
     /**
      * JWT to connect to source.
      */
@@ -4124,7 +4177,7 @@ export interface DataStaxAstraDBConfiguration {
  *
  * GCP Credentials for Google Drive API
  */
-export interface GcpConfigClass {
+export interface GCPCredentials {
     /**
      * We support two ways of authenticating to GCP i.e via GCP Credentials Values or GCP
      * Credentials Path
@@ -4934,7 +4987,7 @@ export interface AuthenticationConfiguration {
     /**
      * GCP credentials configuration.
      */
-    credentials?: GcpConfigClass;
+    credentials?: GCPCredentials;
     /**
      * MWAA credentials and environment configuration.
      */
@@ -4982,7 +5035,7 @@ export interface AuthTypeClass {
     /**
      * GCP credentials to use. If not provided, Application Default Credentials will be used.
      */
-    gcpConfig?: GcpConfigClass;
+    gcpConfig?: GCPCredentials;
 }
 
 /**
@@ -5158,7 +5211,7 @@ export interface ConsumerConfig {
  *
  * Available sources to fetch metadata.
  */
-export interface PurpleGCPCredentials {
+export interface CredentialsClass {
     /**
      * We support two ways of authenticating to GCP i.e via GCP Credentials Values or GCP
      * Credentials Path
@@ -5516,6 +5569,27 @@ export enum IdentityType {
     Anonymous = "ANONYMOUS",
     Iam = "IAM",
     Quicksight = "QUICKSIGHT",
+}
+
+/**
+ * Kerberos login of the Liga Hadoop connectors (always on). The keytab is a file mounted on
+ * the ingestion runner from a secret; it is never stored in OpenMetadata.
+ */
+export interface Kerberos {
+    /**
+     * Path of the principal's keytab on the ingestion runner (a mounted secret). Empty: use the
+     * runner's ticket cache, kept fresh by the Kerberos renewer sidecar.
+     */
+    keytabPath?: string;
+    /**
+     * Path of krb5.conf on the ingestion runner.
+     */
+    krb5ConfPath?: string;
+    /**
+     * Kerberos principal of the ingestion account, e.g. om_ingest@LDP.REALM or
+     * om_ingest/host@LDP.REALM.
+     */
+    principal: string;
 }
 
 /**
@@ -6356,6 +6430,7 @@ export enum AirflowConnectionType {
     KinesisFirehose = "KinesisFirehose",
     LigaBSL = "LigaBSL",
     LigaDI = "LigaDI",
+    LigaHDFS = "LigaHDFS",
     LigaJupyterHub = "LigaJupyterHub",
     LigaMLflow = "LigaMLflow",
     Lightdash = "Lightdash",
@@ -6748,6 +6823,8 @@ export enum OperationType {
  * Type of service such as Database, Dashboard, Messaging, etc.
  *
  * This schema defines the service types entities which requires a connection.
+ *
+ * Service category of the connection: Pipeline or Storage.
  */
 export enum ServiceType {
     API = "Api",
@@ -6970,7 +7047,8 @@ export interface TestConnectionResult {
      */
     resultPath?: string;
     /**
-     * PREVIEW: the DSL text as stored, with ${VAR} placeholders unresolved.
+     * PREVIEW: the DSL text as stored (${VAR} placeholders unresolved), or an HDFS dataset's
+     * schema and first rows.
      */
     content?: string;
     /**
@@ -7001,6 +7079,10 @@ export interface BrowseItem {
      */
     dslFileCount?: number;
     /**
+     * HDFS dataset: file format detected from the data (parquet, orc, text, ...).
+     */
+    format?: string;
+    /**
      * Identifier of the item: environment id, pipeline name, relative path or BSL id.
      */
     id: string;
@@ -7012,6 +7094,10 @@ export interface BrowseItem {
      * Display name.
      */
     name: string;
+    /**
+     * HDFS dataset: partition keys (key=value folders).
+     */
+    partitionKeys?: string[];
     /**
      * Path relative to the volume root path.
      */
@@ -7031,6 +7117,7 @@ export interface BrowseItem {
  */
 export enum Kind {
     Bsl = "bsl",
+    Dataset = "dataset",
     Environment = "environment",
     File = "file",
     Folder = "folder",

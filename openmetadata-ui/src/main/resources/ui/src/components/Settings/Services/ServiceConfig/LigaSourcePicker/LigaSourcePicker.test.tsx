@@ -16,6 +16,7 @@ import { BrowseAction } from '../../../../../generated/entity/automations/ligaSo
 import { Kind } from '../../../../../generated/entity/automations/response/ligaSourceBrowseResponse';
 import { browseLigaSource } from '../../../../../rest/ligaSourceAPI';
 import LigaSourcePicker from './LigaSourcePicker';
+import { parentPath } from './LigaSourcePicker.utils';
 
 jest.mock('../../../../../rest/ligaSourceAPI', () => ({
   browseLigaSource: jest.fn(),
@@ -327,6 +328,55 @@ describe('LigaSourcePicker', () => {
       }),
       expect.any(AbortSignal)
     );
+  });
+
+  it('marks HDFS datasets, previews them and goes up to the HDFS root', async () => {
+    (browseLigaSource as jest.Mock)
+      .mockResolvedValueOnce({
+        items: [
+          {
+            id: '/user/ldprod/cdr',
+            name: 'cdr',
+            kind: Kind.Dataset,
+            path: '/user/ldprod/cdr',
+            description: 'dataset, partitioned by date_key',
+          },
+          {
+            id: '/user/ldprod/raw',
+            name: 'raw',
+            kind: Kind.Folder,
+            path: '/user/ldprod/raw',
+          },
+        ],
+      })
+      .mockResolvedValueOnce({ items: [], content: 'Columns (4):' })
+      .mockResolvedValue({ items: [] });
+    renderPicker(BrowseAction.ListFolder, {
+      schema: { type: 'array', items: { type: 'string' } },
+    } as Partial<FieldProps>);
+
+    fireEvent.click(
+      screen.getByTestId(`liga-source-browse-${BrowseAction.ListFolder}`)
+    );
+
+    expect(
+      await screen.findByText('dataset, partitioned by date_key')
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByTestId('liga-source-open-/user/ldprod/cdr')
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/label.file-plural/)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('liga-source-preview-/user/ldprod/cdr'));
+
+    expect(await screen.findByText('Columns (4):')).toBeInTheDocument();
+  });
+
+  it('finds the parent of HDFS and volume paths', () => {
+    expect(parentPath('/user/ldprod')).toBe('/user');
+    expect(parentPath('/user')).toBe('/');
+    expect(parentPath('bsls/vas')).toBe('bsls');
+    expect(parentPath('bsls')).toBe('');
   });
 
   it('cannot browse outside a Liga service form', () => {

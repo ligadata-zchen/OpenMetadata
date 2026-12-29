@@ -12,4 +12,6 @@ services:
       - ../../ingestion/src/metadata/ingestion/source/liga_aifabric:/home/airflow/.local/lib/python3.12/site-packages/metadata/ingestion/source/liga_aifabric:ro
       - ../../ingestion/src/metadata/ingestion/source/mlmodel/ligamlflow:/home/airflow/.local/lib/python3.12/site-packages/metadata/ingestion/source/mlmodel/ligamlflow:ro
       - ../../ingestion/src/metadata/ingestion/source/pipeline/ligajupyterhub:/home/airflow/.local/lib/python3.12/site-packages/metadata/ingestion/source/pipeline/ligajupyterhub:ro
+      - ../../ingestion/src/metadata/ingestion/source/liga_hadoop:/home/airflow/.local/lib/python3.12/site-packages/metadata/ingestion/source/liga_hadoop:ro
+      - ../../ingestion/src/metadata/ingestion/source/storage/ligahdfs:/home/airflow/.local/lib/python3.12/site-packages/metadata/ingestion/source/storage/ligahdfs:ro
       - ../../ingestion/src/metadata/automations/liga_browse.py:/home/airflow/.local/lib/python3.12/site-packages/metadata/automations/liga_browse.py:ro

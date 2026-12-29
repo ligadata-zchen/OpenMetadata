@@ -132,6 +132,7 @@ import org.openmetadata.schema.services.connections.search.ElasticSearchConnecti
 import org.openmetadata.schema.services.connections.search.OpenSearchConnection;
 import org.openmetadata.schema.services.connections.security.RangerConnection;
 import org.openmetadata.schema.services.connections.storage.GCSConnection;
+import org.openmetadata.schema.services.connections.storage.LigaHDFSConnection;
 import org.openmetadata.schema.services.connections.storage.S3Connection;
 
 /** Factory class to get a `ClassConverter` based on the service class. */
@@ -294,6 +295,11 @@ public final class ClassConverterFactory {
               LigaJupyterHubConnection.class,
               new NestedConfigClassConverter(
                   LigaJupyterHubConnection.class,
+                  Map.of("sslConfig", List.of(ValidateSSLClientConfig.class)))),
+          Map.entry(
+              LigaHDFSConnection.class,
+              new NestedConfigClassConverter(
+                  LigaHDFSConnection.class,
                   Map.of("sslConfig", List.of(ValidateSSLClientConfig.class)))),
           Map.entry(
               LigaMLflowConnection.class,

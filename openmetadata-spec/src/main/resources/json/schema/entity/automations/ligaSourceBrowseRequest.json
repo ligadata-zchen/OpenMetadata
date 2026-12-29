@@ -3,14 +3,20 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "LigaSourceBrowseRequest",
   "javaType": "org.openmetadata.schema.entity.automations.LigaSourceBrowseRequest",
-  "description": "List what a Liga-DI / Liga-BSL source offers (Flare environments, deployed pipelines, folders of the mounted volume, BSL Designer BSLs) or preview one DSL, run on the ingestion runner.",
+  "description": "List what a Liga source offers (Flare environments, deployed pipelines, folders of the mounted volume, BSL Designer BSLs, HDFS folders) or preview one item, run on the ingestion runner.",
   "type": "object",
   "definitions": {
     "browseAction": {
       "javaType": "org.openmetadata.schema.entity.automations.LigaSourceBrowseAction",
       "description": "What to list, or PREVIEW to read one DSL.",
       "type": "string",
-      "enum": ["LIST_ENVIRONMENTS", "LIST_PIPELINES", "LIST_FOLDER", "LIST_BSLS", "PREVIEW"]
+      "enum": [
+        "LIST_ENVIRONMENTS",
+        "LIST_PIPELINES",
+        "LIST_FOLDER",
+        "LIST_BSLS",
+        "PREVIEW"
+      ]
     }
   },
   "properties": {
@@ -19,12 +25,24 @@
       "$ref": "#/definitions/browseAction"
     },
     "connectionType": {
-      "description": "Pipeline service type of the connection: LigaDI or LigaBSL.",
+      "description": "Service type of the connection: LigaDI, LigaBSL (pipeline) or LigaHDFS (storage).",
       "type": "string"
+    },
+    "serviceType": {
+      "description": "Service category of the connection: Pipeline or Storage.",
+      "$ref": "../services/serviceType.json",
+      "default": "Pipeline"
     },
     "connection": {
       "description": "Connection as entered in the service form.",
-      "$ref": "../services/pipelineService.json#/definitions/pipelineConnection"
+      "oneOf": [
+        {
+          "$ref": "../services/pipelineService.json#/definitions/pipelineConnection"
+        },
+        {
+          "$ref": "../services/storageService.json#/definitions/storageConnection"
+        }
+      ]
     },
     "serviceName": {
       "description": "Name of the existing service the form edits, to reuse its stored secrets.",
@@ -32,7 +50,7 @@
       "default": null
     },
     "path": {
-      "description": "LIST_FOLDER: folder relative to the volume root path; empty lists the root. PREVIEW: DSL file relative to the volume root path, the deployed pipeline name for a Flare source, or the top-level BSL name for a BSL Designer source.",
+      "description": "LIST_FOLDER: folder relative to the volume root path; empty lists the root. PREVIEW: DSL file relative to the volume root path, the deployed pipeline name for a Flare source, or the top-level BSL name for a BSL Designer source. HDFS: an absolute folder path (LIST_FOLDER, empty lists /user/ldprod/) or dataset folder (PREVIEW).",
       "type": "string",
       "default": ""
     },
@@ -46,6 +64,10 @@
       "type": "string"
     }
   },
-  "required": ["action", "connectionType", "connection"],
+  "required": [
+    "action",
+    "connectionType",
+    "connection"
+  ],
   "additionalProperties": false
 }

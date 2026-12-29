@@ -1,0 +1,33 @@
+source:
+  type: ligahdfs
+  serviceName: ldp_hdfs
+  serviceConnection:
+    config:
+      type: LigaHDFS
+      ambari:                                   # NameNodes (HA), nameservice, WebHDFS auth
+        ambariUrl: https://ambari-host:8443
+        # clusterName: ldprod                   # empty: the only cluster
+        username: ambari_viewer                 # empty: log in to Ambari with the Kerberos ticket
+        password: ambari_password
+      # namenodeUrls: [http://nn1:50070, http://nn2:50070]   # instead of Ambari
+      kerberos:                                 # always on
+        principal: om_ingest@LDP.REALM
+        keytabPath: /opt/liga/kerberos/ldp.keytab   # empty: the runner's ticket (Airflow Kerberos sidecar)
+        krb5ConfPath: /etc/krb5.conf
+      hdfsRoots: ["/user/ldprod/"]
+      maxDepth: 3
+      readSchema: true
+  sourceConfig:
+    config:
+      type: StorageMetadata
+      markDeletedContainers: true
+sink:
+  type: metadata-rest
+  config: { }
+workflowConfig:
+#  loggerLevel: INFO # DEBUG, INFO, WARN or ERROR
+  openMetadataServerConfig:
+    hostPort: http://localhost:8585/api
+    authProvider: openmetadata
+    securityConfig:
+      jwtToken: "<ingestion-bot JWT>"

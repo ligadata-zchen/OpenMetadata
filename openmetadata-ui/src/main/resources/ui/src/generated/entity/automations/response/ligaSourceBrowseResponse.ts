@@ -16,7 +16,8 @@
  */
 export interface LigaSourceBrowseResponse {
     /**
-     * PREVIEW: the DSL text as stored, with ${VAR} placeholders unresolved.
+     * PREVIEW: the DSL text as stored (${VAR} placeholders unresolved), or an HDFS dataset's
+     * schema and first rows.
      */
     content?: string;
     /**
@@ -47,6 +48,10 @@ export interface BrowseItem {
      */
     dslFileCount?: number;
     /**
+     * HDFS dataset: file format detected from the data (parquet, orc, text, ...).
+     */
+    format?: string;
+    /**
      * Identifier of the item: environment id, pipeline name, relative path or BSL id.
      */
     id: string;
@@ -58,6 +63,10 @@ export interface BrowseItem {
      * Display name.
      */
     name: string;
+    /**
+     * HDFS dataset: partition keys (key=value folders).
+     */
+    partitionKeys?: string[];
     /**
      * Path relative to the volume root path.
      */
@@ -77,6 +86,7 @@ export interface BrowseItem {
  */
 export enum Kind {
     Bsl = "bsl",
+    Dataset = "dataset",
     Environment = "environment",
     File = "file",
     Folder = "folder",

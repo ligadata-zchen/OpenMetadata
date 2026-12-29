@@ -399,7 +399,8 @@ plugins: dict[str, set[str]] = {
     },
     "kafka": {*COMMONS["kafka"]},
     # Liga Hadoop connectors (Ambari-managed LDP / ODP): SPNEGO for WebHDFS, Ranger and Ambari, and
-    # Parquet / ORC footers. gssapi has no wheels: it compiles against libkrb5-dev in the image build.
+    # Parquet / ORC footers. gssapi has no wheels: it compiles against libkrb5-dev in the image build,
+    # so it stays out of all-dev-env and slim (the unit tests never import it).
     "liga-hadoop": {
         "requests-gssapi~=1.3",
         VERSIONS["pyarrow"],
@@ -688,7 +689,7 @@ setup(
         # FIXME: all-dev-env is a temporary solution to install all dependencies except
         #   those that might conflict with each other or cause issues in the dev environment
         #   This covers all development cases where none of the plugins are used
-        "all-dev-env": filter_requirements({"airflow", "db2", "great-expectations", "pymssql"}),
+        "all-dev-env": filter_requirements({"airflow", "db2", "great-expectations", "pymssql", "liga-hadoop"}),
         # enf-of-fixme
         "all": filter_requirements({"airflow", "db2", "great-expectations"}),
         "playwright": list(playwright_dependencies),
@@ -698,6 +699,7 @@ setup(
                 "db2",
                 "great-expectations",
                 "sklearn",
+                "liga-hadoop",
             }
         ),
         "docs": docs,

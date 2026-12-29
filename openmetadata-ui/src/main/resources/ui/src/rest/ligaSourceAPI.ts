@@ -11,7 +11,10 @@
  *  limitations under the License.
  */
 import cryptoRandomString from 'crypto-random-string-with-promisify-polyfill';
-import { LIGA_BROWSE_TIMEOUT_MS } from '../constants/LigaSource.constants';
+import {
+  isLigaStorageServiceType,
+  LIGA_BROWSE_TIMEOUT_MS,
+} from '../constants/LigaSource.constants';
 import {
   FETCH_INTERVAL,
   WORKFLOW_COMPLETE_STATUS,
@@ -20,7 +23,10 @@ import {
   CreateWorkflow,
   WorkflowType,
 } from '../generated/api/automations/createWorkflow';
-import { BrowseAction } from '../generated/entity/automations/ligaSourceBrowseRequest';
+import {
+  BrowseAction,
+  ServiceType,
+} from '../generated/entity/automations/ligaSourceBrowseRequest';
 import { LigaSourceBrowseResponse } from '../generated/entity/automations/response/ligaSourceBrowseResponse';
 import {
   Workflow,
@@ -72,8 +78,15 @@ type ConfigSection = Record<string, unknown>;
  * is how the form gets filled: the Flare environment is picked from LIST_ENVIRONMENTS and
  * the publish targets are never read. Blank values satisfy those required fields; the
  * runner still answers LIST_PIPELINES without an environment with "Pick an environment".
+ * A storage connection (Liga-HDFS) has neither, and is sent as entered.
  */
-const browsableConfig = (config: ConfigSection): ConfigSection => {
+const browsableConfig = (
+  connectionType: string,
+  config: ConfigSection
+): ConfigSection => {
+  if (isLigaStorageServiceType(connectionType)) {
+    return config;
+  }
   const dslSource = config.dslSource as ConfigSection | undefined;
   const publish = (config.publish ?? {}) as ConfigSection;
 
@@ -102,7 +115,12 @@ const browseWorkflow = (params: LigaBrowseParams): CreateWorkflow => ({
   request: {
     action: params.action,
     connectionType: params.connectionType,
-    connection: { config: browsableConfig(params.config) },
+    serviceType: isLigaStorageServiceType(params.connectionType)
+      ? ServiceType.Storage
+      : ServiceType.Pipeline,
+    connection: {
+      config: browsableConfig(params.connectionType, params.config),
+    },
     path: params.path ?? '',
     ...(params.serviceName && { serviceName: params.serviceName }),
     ...(params.ingestionRunner && { ingestionRunner: params.ingestionRunner }),

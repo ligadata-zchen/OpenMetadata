@@ -12,6 +12,7 @@
  */
 import { BrowseAction } from '../generated/entity/automations/ligaSourceBrowseRequest';
 import { PipelineServiceType } from '../generated/entity/services/pipelineService';
+import { StorageServiceType } from '../generated/entity/services/storageService';
 
 export const LIGA_SOURCE_PICKER_FIELD = 'LigaSourcePicker';
 
@@ -21,7 +22,16 @@ export const LIGA_BROWSE_TIMEOUT_MS = 60_000;
 const LIGA_SERVICE_TYPES = new Set<string>([
   PipelineServiceType.LigaDI,
   PipelineServiceType.LigaBSL,
+  StorageServiceType.LigaHDFS,
 ]);
+
+const LIGA_STORAGE_SERVICE_TYPES = new Set<string>([
+  StorageServiceType.LigaHDFS,
+]);
+
+/** Whether a Liga connection belongs to a storage service (Liga-HDFS) rather than a pipeline service. */
+export const isLigaStorageServiceType = (serviceType: string) =>
+  LIGA_STORAGE_SERVICE_TYPES.has(serviceType);
 
 export const isLigaServiceType = (serviceType: string) =>
   LIGA_SERVICE_TYPES.has(serviceType);
@@ -41,4 +51,9 @@ export const LIGA_SOURCE_UI_SCHEMA = {
     selections: pickerFor(BrowseAction.ListFolder),
     bsls: pickerFor(BrowseAction.ListBsls),
   },
+};
+
+/** Binds the HDFS folder picker to the Liga-HDFS connection form. */
+export const LIGA_HDFS_UI_SCHEMA = {
+  hdfsRoots: pickerFor(BrowseAction.ListFolder),
 };

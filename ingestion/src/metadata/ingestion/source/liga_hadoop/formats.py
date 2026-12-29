@@ -33,6 +33,7 @@ HEAD_BYTES = 4096
 PARTITION = re.compile(r"^([^=/]+)=(.*)$")
 MARKERS = re.compile(r"^(_SUCCESS|_temporary|_committed_.*|_started_.*|_metadata|_common_metadata)$")
 TEXT_RATIO = 0.95
+TAR_MAGIC, TAR_MAGIC_OFFSET = b"ustar", 257
 SCHEMA_FORMATS = ("parquet", "orc")
 
 
@@ -56,7 +57,7 @@ class FolderKind:
 
 
 def detect_format(head: bytes) -> str:
-    """parquet | orc | avro | sequence | gzip | text | binary, from a file's first bytes."""
+    """parquet | orc | avro | sequence | gzip | tar | text | binary, from a file's first bytes."""
     signatures = (
         (b"PAR1", "parquet"),
         (b"ORC", "orc"),
@@ -65,6 +66,8 @@ def detect_format(head: bytes) -> str:
         (b"\x1f\x8b", "gzip"),
     )
     detected = next((fmt for magic, fmt in signatures if head.startswith(magic)), None)
+    if detected is None and head[TAR_MAGIC_OFFSET : TAR_MAGIC_OFFSET + len(TAR_MAGIC)] == TAR_MAGIC:
+        detected = "tar"
     if detected is None:
         sample = head[:2048]
         printable = sum(1 for byte in sample if byte in (9, 10, 13) or byte >= 32)

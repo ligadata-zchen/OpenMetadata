@@ -16,9 +16,15 @@ import {
   Kind,
 } from '../../../../../generated/entity/automations/response/ligaSourceBrowseResponse';
 
-/** The parent of a volume path; the root's parent is the root. */
-export const parentPath = (path: string) =>
-  path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
+/** The parent of a volume path (relative) or an HDFS path (absolute); the root's parent is the root. */
+export const parentPath = (path: string) => {
+  const cut = path.lastIndexOf('/');
+  if (cut < 0) {
+    return '';
+  }
+
+  return cut === 0 && path.length > 1 ? '/' : path.slice(0, cut);
+};
 
 /** The values a picker field currently holds: one (a string field) or many (a list field). */
 export const selectedValues = (value: unknown, isMultiple: boolean) => {
@@ -34,9 +40,14 @@ export const withSelection = (
   id: string
 ) => (isMultiple ? uniq([...((value as string[] | undefined) ?? []), id]) : id);
 
-const PREVIEWABLE_KINDS = new Set([Kind.File, Kind.Pipeline, Kind.Bsl]);
+const PREVIEWABLE_KINDS = new Set([
+  Kind.File,
+  Kind.Pipeline,
+  Kind.Bsl,
+  Kind.Dataset,
+]);
 
-/** Volume DSL files, deployed Flare pipelines and BSL Designer BSLs have DSL text to preview. */
+/** DSL files, deployed Flare pipelines, BSLs, and HDFS files and datasets have something to preview. */
 export const isPreviewable = (item: BrowseItem) =>
   PREVIEWABLE_KINDS.has(item.kind);
 

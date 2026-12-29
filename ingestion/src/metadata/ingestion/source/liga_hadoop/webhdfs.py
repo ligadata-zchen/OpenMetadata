@@ -117,6 +117,10 @@ class WebHdfsClient:
         self.http.verify = verify
         self._active: str | None = None
 
+    @property
+    def active_base(self) -> str | None:
+        return self._active
+
     def _order(self) -> list[str]:
         return ([self._active] if self._active else []) + [b for b in self.bases if b != self._active]
 

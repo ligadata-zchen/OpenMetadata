@@ -160,6 +160,7 @@ export enum FormattedStorageServiceType {
   Adls = 'ADLS',
   CustomStorage = 'CustomStorage',
   Gcs = 'GCS',
+  LigaHDFS = 'Liga-HDFS',
   S3 = 'S3',
 }
 

@@ -1,0 +1,79 @@
+{
+  "$id": "https://open-metadata.org/schema/entity/services/connections/storage/ligaHDFSConnection.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LigaHDFSConnection",
+  "description": "Liga-HDFS: datasets in HDFS folders of an Ambari-managed Hadoop cluster (LDP / ODP), read with WebHDFS and a Kerberos login.",
+  "type": "object",
+  "javaType": "org.openmetadata.schema.services.connections.storage.LigaHDFSConnection",
+  "definitions": {
+    "ligaHDFSType": {
+      "description": "Service type.",
+      "type": "string",
+      "enum": ["LigaHDFS"],
+      "default": "LigaHDFS"
+    }
+  },
+  "properties": {
+    "type": {
+      "title": "Service Type",
+      "description": "Service Type",
+      "$ref": "#/definitions/ligaHDFSType",
+      "default": "LigaHDFS"
+    },
+    "ambari": {
+      "$ref": "../liga/ambariConfig.json"
+    },
+    "namenodeUrls": {
+      "title": "NameNode URLs",
+      "description": "WebHDFS endpoints, e.g. http://nn1:50070 or a Knox / HttpFS URL ending in /webhdfs/v1. Empty: discovered from Ambari.",
+      "type": "array",
+      "items": {"type": "string"}
+    },
+    "kerberos": {
+      "$ref": "../liga/kerberosAuth.json"
+    },
+    "hdfsRoots": {
+      "title": "HDFS Folders",
+      "description": "Folders to catalog. Use Browse to pick them; datasets are looked for under each one.",
+      "type": "array",
+      "items": {"type": "string"},
+      "default": ["/user/ldprod/"]
+    },
+    "maxDepth": {
+      "title": "Max Depth",
+      "description": "How many folder levels under each HDFS folder are searched for datasets.",
+      "type": "integer",
+      "default": 3
+    },
+    "readSchema": {
+      "title": "Read Schema",
+      "description": "Read the columns of Parquet / ORC datasets from one file's footer.",
+      "type": "boolean",
+      "default": true
+    },
+    "timeout": {
+      "title": "Timeout",
+      "description": "HTTP timeout in seconds.",
+      "type": "integer",
+      "default": 30
+    },
+    "verifySSL": {
+      "$ref": "../../../../security/ssl/verifySSLConfig.json#/definitions/verifySSL",
+      "default": "no-ssl"
+    },
+    "sslConfig": {
+      "$ref": "../../../../security/ssl/verifySSLConfig.json#/definitions/sslConfig"
+    },
+    "containerFilterPattern": {
+      "title": "Default Storage Container Filter Pattern",
+      "description": "Regex to include or exclude datasets by HDFS path.",
+      "$ref": "../../../../type/filterPattern.json#/definitions/filterPattern"
+    },
+    "supportsMetadataExtraction": {
+      "title": "Supports Metadata Extraction",
+      "$ref": "../connectionBasicType.json#/definitions/supportsMetadataExtraction"
+    }
+  },
+  "required": ["type", "kerberos"],
+  "additionalProperties": false
+}

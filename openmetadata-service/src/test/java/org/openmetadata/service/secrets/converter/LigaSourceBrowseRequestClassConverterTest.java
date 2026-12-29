@@ -8,11 +8,15 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.openmetadata.schema.entity.automations.LigaSourceBrowseRequest;
 import org.openmetadata.schema.entity.automations.Workflow;
+import org.openmetadata.schema.entity.services.ServiceType;
+import org.openmetadata.schema.security.ssl.ValidateSSLClientConfig;
 import org.openmetadata.schema.services.connections.pipeline.LigaBSLConnection;
 import org.openmetadata.schema.services.connections.pipeline.LigaDIConnection;
 import org.openmetadata.schema.services.connections.pipeline.liga.BslApiSource;
 import org.openmetadata.schema.services.connections.pipeline.liga.FlareSource;
 import org.openmetadata.schema.services.connections.pipeline.liga.VolumeSource;
+import org.openmetadata.schema.services.connections.storage.LigaHDFSConnection;
+import org.openmetadata.schema.type.StorageConnection;
 import org.openmetadata.service.exception.InvalidServiceConnectionException;
 
 class LigaSourceBrowseRequestClassConverterTest {
@@ -56,7 +60,9 @@ class LigaSourceBrowseRequestClassConverterTest {
         (LigaSourceBrowseRequest) converter.convert(browseRequest("LigaDI", flareSource()));
 
     LigaDIConnection config =
-        assertInstanceOf(LigaDIConnection.class, request.getConnection().getConfig());
+        assertInstanceOf(
+            LigaDIConnection.class,
+            LigaSourceBrowseRequestClassConverter.connectionOf(request).getConfig());
     FlareSource source = assertInstanceOf(FlareSource.class, config.getDslSource());
     assertEquals("s3cret", source.getPassword());
   }
@@ -69,7 +75,9 @@ class LigaSourceBrowseRequestClassConverterTest {
                 browseRequest("LigaBSL", Map.of("sourceType", "Volume", "rootPath", "/opt/bsl")));
 
     LigaBSLConnection config =
-        assertInstanceOf(LigaBSLConnection.class, request.getConnection().getConfig());
+        assertInstanceOf(
+            LigaBSLConnection.class,
+            LigaSourceBrowseRequestClassConverter.connectionOf(request).getConfig());
     VolumeSource source = assertInstanceOf(VolumeSource.class, config.getDslSource());
     assertEquals("/opt/bsl", source.getRootPath());
   }
@@ -92,9 +100,54 @@ class LigaSourceBrowseRequestClassConverterTest {
                         "s3cret")));
 
     LigaBSLConnection config =
-        assertInstanceOf(LigaBSLConnection.class, request.getConnection().getConfig());
+        assertInstanceOf(
+            LigaBSLConnection.class,
+            LigaSourceBrowseRequestClassConverter.connectionOf(request).getConfig());
     BslApiSource source = assertInstanceOf(BslApiSource.class, config.getDslSource());
     assertEquals("s3cret", source.getPassword());
+  }
+
+  /** Liga-HDFS is a storage service: its connection is typed as one, whatever the client says. */
+  @Test
+  void hdfsConnectionIsATypedStorageConnection() {
+    Map<String, Object> request =
+        Map.of(
+            "action",
+            "LIST_FOLDER",
+            "connectionType",
+            "LigaHDFS",
+            "serviceType",
+            "Pipeline",
+            "connection",
+            Map.of(
+                "config",
+                Map.of(
+                    "type",
+                    "LigaHDFS",
+                    "kerberos",
+                    Map.of("principal", "om_ingest@LDP.TEST"),
+                    "ambari",
+                    Map.of(
+                        "ambariUrl",
+                        "http://ambari:8080",
+                        "username",
+                        "viewer",
+                        "password",
+                        "s3cret"),
+                    "sslConfig",
+                    Map.of("caCertificate", "-----BEGIN CERTIFICATE-----"))));
+
+    LigaSourceBrowseRequest converted = (LigaSourceBrowseRequest) converter.convert(request);
+
+    assertEquals(ServiceType.STORAGE, converted.getServiceType());
+    assertInstanceOf(
+        StorageConnection.class, LigaSourceBrowseRequestClassConverter.connectionOf(converted));
+    LigaHDFSConnection config =
+        assertInstanceOf(
+            LigaHDFSConnection.class,
+            LigaSourceBrowseRequestClassConverter.connectionOf(converted).getConfig());
+    assertEquals("s3cret", config.getAmbari().getPassword());
+    assertInstanceOf(ValidateSSLClientConfig.class, config.getSslConfig());
   }
 
   /** The runner executes the request with its credentials, so only Liga connections pass. */
@@ -132,6 +185,8 @@ class LigaSourceBrowseRequestClassConverterTest {
 
     LigaSourceBrowseRequest request =
         assertInstanceOf(LigaSourceBrowseRequest.class, converted.getRequest());
-    assertInstanceOf(LigaDIConnection.class, request.getConnection().getConfig());
+    assertInstanceOf(
+        LigaDIConnection.class,
+        LigaSourceBrowseRequestClassConverter.connectionOf(request).getConfig());
   }
 }

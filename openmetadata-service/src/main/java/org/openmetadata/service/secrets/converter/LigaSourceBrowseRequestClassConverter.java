@@ -13,22 +13,29 @@
 
 package org.openmetadata.service.secrets.converter;
 
-import java.util.Set;
+import java.util.Map;
+import org.openmetadata.schema.ServiceConnectionEntityInterface;
 import org.openmetadata.schema.entity.automations.LigaSourceBrowseRequest;
 import org.openmetadata.schema.entity.services.ServiceType;
 import org.openmetadata.schema.type.PipelineConnection;
+import org.openmetadata.schema.type.StorageConnection;
 import org.openmetadata.schema.utils.JsonUtils;
 import org.openmetadata.service.exception.InvalidServiceConnectionException;
 import org.openmetadata.service.util.ReflectionUtil;
 
 /**
- * Types the pipeline connection a Liga browse request carries, so the password masker and the
- * secrets manager can walk into it. Only Liga connections are accepted: the runner executes the
- * request with whatever credentials it carries.
+ * Types the connection a Liga browse request carries (a pipeline connection for Liga-DI / Liga-BSL,
+ * a storage connection for Liga-HDFS), so the password masker and the secrets manager can walk into
+ * it. Only Liga connections are accepted: the runner executes the request with whatever credentials
+ * it carries. The service category comes from the connection type, never from the client.
  */
 public class LigaSourceBrowseRequestClassConverter extends ClassConverter {
 
-  static final Set<String> LIGA_CONNECTION_TYPES = Set.of("LigaDI", "LigaBSL");
+  static final Map<String, ServiceType> LIGA_CONNECTION_TYPES =
+      Map.of(
+          "LigaDI", ServiceType.PIPELINE,
+          "LigaBSL", ServiceType.PIPELINE,
+          "LigaHDFS", ServiceType.STORAGE);
 
   public LigaSourceBrowseRequestClassConverter() {
     super(LigaSourceBrowseRequest.class);
@@ -36,24 +43,43 @@ public class LigaSourceBrowseRequestClassConverter extends ClassConverter {
 
   @Override
   public Object convert(Object object) {
-    LigaSourceBrowseRequest request =
+    final LigaSourceBrowseRequest request =
         (LigaSourceBrowseRequest) JsonUtils.convertValue(object, this.clazz);
-    if (!LIGA_CONNECTION_TYPES.contains(request.getConnectionType())) {
-      throw new InvalidServiceConnectionException(
-          String.format(
-              "Liga browse requests need a Liga connection, not [%s]",
-              request.getConnectionType()));
-    }
-    final PipelineConnection connection = request.getConnection();
+    final ServiceType serviceType = serviceTypeOf(request.getConnectionType());
+    final ServiceConnectionEntityInterface connection =
+        typedConnection(request.getConnection(), serviceType);
     connection.setConfig(
-        ClassConverterFactory.getConverter(configClass(request.getConnectionType()))
+        ClassConverterFactory.getConverter(configClass(request.getConnectionType(), serviceType))
             .convert(connection.getConfig()));
+    request.setServiceType(serviceType);
+    request.setConnection(connection);
     return request;
   }
 
-  private static Class<?> configClass(String connectionType) {
+  /** The connection of a converted request. */
+  public static ServiceConnectionEntityInterface connectionOf(LigaSourceBrowseRequest request) {
+    return (ServiceConnectionEntityInterface) request.getConnection();
+  }
+
+  static ServiceType serviceTypeOf(String connectionType) {
+    final ServiceType serviceType = LIGA_CONNECTION_TYPES.get(connectionType);
+    if (serviceType == null) {
+      throw new InvalidServiceConnectionException(
+          String.format("Liga browse requests need a Liga connection, not [%s]", connectionType));
+    }
+    return serviceType;
+  }
+
+  private static ServiceConnectionEntityInterface typedConnection(
+      Object connection, ServiceType serviceType) {
+    final Class<? extends ServiceConnectionEntityInterface> connectionClass =
+        serviceType == ServiceType.STORAGE ? StorageConnection.class : PipelineConnection.class;
+    return JsonUtils.convertValue(connection, connectionClass);
+  }
+
+  private static Class<?> configClass(String connectionType, ServiceType serviceType) {
     try {
-      return ReflectionUtil.createConnectionConfigClass(connectionType, ServiceType.PIPELINE);
+      return ReflectionUtil.createConnectionConfigClass(connectionType, serviceType);
     } catch (ClassNotFoundException e) {
       throw new InvalidServiceConnectionException(
           String.format("Unknown Liga connection type [%s]", connectionType));

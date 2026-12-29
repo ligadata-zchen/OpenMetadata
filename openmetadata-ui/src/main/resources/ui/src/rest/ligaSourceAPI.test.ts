@@ -12,7 +12,10 @@
  */
 import { FETCH_INTERVAL } from '../constants/ServiceType.constant';
 import { WorkflowType } from '../generated/api/automations/createWorkflow';
-import { BrowseAction } from '../generated/entity/automations/ligaSourceBrowseRequest';
+import {
+  BrowseAction,
+  ServiceType,
+} from '../generated/entity/automations/ligaSourceBrowseRequest';
 import { WorkflowStatus } from '../generated/entity/automations/workflow';
 import { browseLigaSource } from './ligaSourceAPI';
 import {
@@ -65,6 +68,7 @@ describe('browseLigaSource', () => {
         request: {
           action: BrowseAction.ListFolder,
           connectionType: 'LigaBSL',
+          serviceType: ServiceType.Pipeline,
           connection: {
             config: {
               type: 'LigaBSL',
@@ -116,6 +120,40 @@ describe('browseLigaSource', () => {
               },
             },
           },
+        }),
+      }),
+      expect.any(AbortSignal)
+    );
+  });
+
+  it('sends a Liga-HDFS connection as entered, as a storage connection', async () => {
+    (getWorkflowById as jest.Mock).mockResolvedValue({
+      status: WorkflowStatus.Successful,
+      response: RESPONSE,
+    });
+    const config = {
+      type: 'LigaHDFS',
+      kerberos: { principal: 'om_ingest@LDP.TEST' },
+      hdfsRoots: ['/user/ldprod/'],
+    };
+
+    await browseLigaSource(
+      {
+        action: BrowseAction.ListFolder,
+        connectionType: 'LigaHDFS',
+        config,
+        path: '/user/ldprod',
+      },
+      new AbortController().signal
+    );
+
+    expect(addWorkflow).toHaveBeenCalledWith(
+      expect.objectContaining({
+        request: expect.objectContaining({
+          connectionType: 'LigaHDFS',
+          serviceType: ServiceType.Storage,
+          connection: { config },
+          path: '/user/ldprod',
         }),
       }),
       expect.any(AbortSignal)

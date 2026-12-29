@@ -63,10 +63,14 @@ const LigaSourceItem = ({
   onSelect,
 }: LigaSourceItemProps) => {
   const { t } = useTranslation();
+  const folderDetail =
+    item.dslFileCount === undefined
+      ? undefined
+      : `${t('label.file-plural')}: ${item.dslFileCount}`;
   const detail =
     item.kind === Kind.Folder
-      ? `${t('label.file-plural')}: ${item.dslFileCount ?? 0}`
-      : item.version ?? item.status;
+      ? folderDetail
+      : item.version ?? item.status ?? item.description;
 
   return (
     <li data-testid={`liga-source-item-${item.id}`}>

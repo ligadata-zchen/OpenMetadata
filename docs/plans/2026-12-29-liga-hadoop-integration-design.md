@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | IN PROGRESS — scope confirmed 2026-12-29 (§4b); H0 implemented (§10) |
+| Status | IN PROGRESS — scope confirmed 2026-12-29 (§4b); H0 and H1 implemented (§10) |
 | Date | 2026-12-29 |
 | Branch | `feature/liga-ldp`, based on `feature/liga-aifabric-mlflow` (OpenMetadata `2.1.2` + Liga) |
 | Reference | POC `ligameta-poc/ldp/` (`catoldp/`, `CATOLDP_HADOOP_DESIGN.md`, `Ambari_OpenMetadata_Design.md`), `ligameta-poc/pySpark/`, `ligameta/docs/LDP_INTEGRATION_DESIGN.md` |
@@ -199,3 +199,31 @@ Type names follow the `<type>Connection` rule found on 2026-12-29: type `LigaHDF
   Spark), 2 NameNodes, nameservice, HBase root, Ranger URL, realm; WebHDFS HTTP auth `simple` (flagged).
   `/user/ldprod/`: 17 folders → 4 datasets (3 CSV, 1 Parquet: 58 columns from the footer), 9 plain folders.
   Not yet live: SPNEGO itself (needs an image with `gssapi`; LDP's HTTP filter is `simple` today) and kinit with the keytab.
+
+### H1 — Liga-HDFS (2026-12-29)
+
+- Storage service type `LigaHDFS` (`connections/storage/ligaHDFSConnection.json` → `LigaHDFSConnection`): Ambari or
+  NameNode URLs, Kerberos (required), `hdfsRoots` (default `/user/ldprod/`), `maxDepth` (3), `readSchema`, SSL,
+  `containerFilterPattern`. Test connection: CheckAccess (ticket + listing), ListFolders, ReadSchema.
+- Source `storage/ligahdfs/`: breadth-first scan per root (datasets = folders with data files, or only `key=value`
+  sub-folders; at most 5000 per root); containers for the root, the folders on the way, and each dataset — format,
+  Parquet/ORC columns from one footer, partition keys as columns, size and file count, `fullPath`
+  `hdfs://<nameservice>/<path>`, NameNode UI link, `locationId` = FNV-1a of `hdfs::<path>`, `ligaSource`.
+  An unreadable folder marks the listing incomplete, so no container is deleted that run. Tar archives are
+  recognised (`ustar`) and cataloged without a schema.
+- **Folder picker**: the Liga browse automation now carries storage connections — request `serviceType`, `connection`
+  oneOf pipeline | storage (the server types it from the connection type, never trusting the client), item kind
+  `dataset` with `partitionKeys`. `LIST_FOLDER` starts at the first configured folder (`/user/ldprod/`), marks
+  datasets; `PREVIEW` shows format, columns and the first rows (row groups over 16 MB are not read); nothing stored.
+  UI: `hdfsRoots` uses the existing `LigaSourcePicker`; HDFS paths navigate up to `/`.
+- Server: browse converter and `WorkflowResource` take the service category from the request (secrets of a stored
+  storage service supplied like a pipeline's); `LigaHDFSConnection.sslConfig` in `NestedConfigClassConverter`.
+- `uv.lock` updated for the `liga-hadoop` extra (H0 left it stale); `liga-hadoop` stays out of `all-dev-env` / `slim`,
+  so only the image build compiles `gssapi`.
+- Tests: Python 15 Liga-HDFS (source, picker, connect, checks) + shared fakes; Java 38 converter tests (new: an HDFS
+  browse request is a typed storage connection whatever `serviceType` the client sends); UI 3 new picker/API tests.
+- **Live, read-only (LDP-4.1.4)**: kinit with the real keytab + Ambari in 1.6 s; `/user/ldprod/` depth 3 → 60 datasets
+  in 14 s, 0 errors (8 Parquet with schemas up to 58 columns, 10 text, 40 tar archives); picker lists 13 items
+  (4 datasets); Parquet preview with columns and rows. Not yet: an agent run on an image with this branch.
+- Open: Liga-DI/BSL reuse of Liga-HDFS containers by path (their `locationId` includes the DSL connection name,
+  which Liga-HDFS cannot know); Ambari **Discover** button to prefill the form.

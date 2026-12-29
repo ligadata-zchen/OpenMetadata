@@ -95,6 +95,7 @@ import fivetran from '../assets/img/service-icon-fivetran.webp';
 import flink from '../assets/img/service-icon-flink.webp';
 import ligaBsl from '../assets/img/service-icon-liga-bsl.svg';
 import ligaDi from '../assets/img/service-icon-liga-di.svg';
+import ligaHdfs from '../assets/img/service-icon-liga-hdfs.svg';
 import ligaJupyterHub from '../assets/img/service-icon-liga-jupyterhub.svg';
 import ligaMlflow from '../assets/img/service-icon-liga-mlflow.svg';
 import nifi from '../assets/img/service-icon-nifi.webp';
@@ -259,6 +260,7 @@ const SERVICE_ICON_LOADERS: Record<string, string> = {
   // Storage services
   s3: amazons3,
   gcs: gcs,
+  ligahdfs: ligaHdfs,
 
   // Search services
   elasticsearch: elasticsearch,

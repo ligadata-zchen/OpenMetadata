@@ -1059,6 +1059,7 @@ export enum StorageServiceType {
     Adls = "ADLS",
     CustomStorage = "CustomStorage",
     Gcs = "GCS",
+    LigaHDFS = "LigaHDFS",
     S3 = "S3",
 }
 

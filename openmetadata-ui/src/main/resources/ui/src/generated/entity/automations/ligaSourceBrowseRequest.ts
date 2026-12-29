@@ -11,8 +11,8 @@
  *  limitations under the License.
  */
 /**
- * List what a Liga-DI / Liga-BSL source offers (Flare environments, deployed pipelines,
- * folders of the mounted volume, BSL Designer BSLs) or preview one DSL, run on the
+ * List what a Liga source offers (Flare environments, deployed pipelines, folders of the
+ * mounted volume, BSL Designer BSLs, HDFS folders) or preview one item, run on the
  * ingestion runner.
  */
 export interface LigaSourceBrowseRequest {
@@ -23,9 +23,9 @@ export interface LigaSourceBrowseRequest {
     /**
      * Connection as entered in the service form.
      */
-    connection: PipelineConnection;
+    connection: EConnection;
     /**
-     * Pipeline service type of the connection: LigaDI or LigaBSL.
+     * Service type of the connection: LigaDI, LigaBSL (pipeline) or LigaHDFS (storage).
      */
     connectionType: string;
     /**
@@ -35,7 +35,8 @@ export interface LigaSourceBrowseRequest {
     /**
      * LIST_FOLDER: folder relative to the volume root path; empty lists the root. PREVIEW: DSL
      * file relative to the volume root path, the deployed pipeline name for a Flare source, or
-     * the top-level BSL name for a BSL Designer source.
+     * the top-level BSL name for a BSL Designer source. HDFS: an absolute folder path
+     * (LIST_FOLDER, empty lists /user/ldprod/) or dataset folder (PREVIEW).
      */
     path?: string;
     /**
@@ -46,6 +47,10 @@ export interface LigaSourceBrowseRequest {
      * Name of the existing service the form edits, to reuse its stored secrets.
      */
     serviceName?: string;
+    /**
+     * Service category of the connection: Pipeline or Storage.
+     */
+    serviceType?: ServiceType;
 }
 
 /**
@@ -63,8 +68,10 @@ export enum BrowseAction {
  * Connection as entered in the service form.
  *
  * Pipeline Connection.
+ *
+ * Storage Connection.
  */
-export interface PipelineConnection {
+export interface EConnection {
     config?: any[] | boolean | number | null | AirflowConnectionObject | string;
 }
 
@@ -130,6 +137,18 @@ export interface PipelineConnection {
  *
  * Liga-JupyterHub: notebook environments (spawn profiles with image and resources) and user
  * servers of a JupyterHub.
+ *
+ * S3 Connection.
+ *
+ * ADLS Connection.
+ *
+ * GCS Connection.
+ *
+ * Custom Storage Service connection to build a source that is not supported by OpenMetadata
+ * yet.
+ *
+ * Liga-HDFS: datasets in HDFS folders of an Ambari-managed Hadoop cluster (LDP / ODP), read
+ * with WebHDFS and a Kerberos login.
  */
 export interface AirflowConnectionObject {
     /**
@@ -196,6 +215,8 @@ export interface AirflowConnectionObject {
      * Service Type
      *
      * Custom pipeline service type
+     *
+     * Custom storage service type
      */
     type?: AirflowConnectionType;
     /**
@@ -566,6 +587,50 @@ export interface AirflowConnectionObject {
      */
     includeServers?: boolean;
     kubernetes?:     Kubernetes;
+    /**
+     * Bucket Names of the data source.
+     */
+    bucketNames?: string[];
+    /**
+     * Console EndPoint URL for S3-compatible services
+     */
+    consoleEndpointURL?: string;
+    /**
+     * Regex to only fetch containers that matches the pattern.
+     *
+     * Regex to include or exclude datasets by HDFS path.
+     */
+    containerFilterPattern?: FilterPattern;
+    supportsProfiler?:       boolean;
+    /**
+     * Container Name of the data source.
+     */
+    containerName?: string;
+    /**
+     * Azure Credentials
+     *
+     * GCP Credentials
+     */
+    credentials?: Credentials;
+    ambari?:      Ambari;
+    /**
+     * Folders to catalog. Use Browse to pick them; datasets are looked for under each one.
+     */
+    hdfsRoots?: string[];
+    kerberos?:  Kerberos;
+    /**
+     * How many folder levels under each HDFS folder are searched for datasets.
+     */
+    maxDepth?: number;
+    /**
+     * WebHDFS endpoints, e.g. http://nn1:50070 or a Knox / HttpFS URL ending in /webhdfs/v1.
+     * Empty: discovered from Ambari.
+     */
+    namenodeUrls?: string[];
+    /**
+     * Read the columns of Parquet / ORC datasets from one file's footer.
+     */
+    readSchema?: boolean;
     [property: string]: any;
 }
 
@@ -581,6 +646,30 @@ export interface UsernamePasswordAuthentication {
     password?: string;
     /**
      * KafkaConnect user to authenticate to the API.
+     */
+    username?: string;
+}
+
+/**
+ * Ambari of the Hadoop cluster, read-only: the source of NameNode, HBase, Ranger and
+ * Kerberos settings.
+ */
+export interface Ambari {
+    /**
+     * Ambari server, e.g. https://ambari-host:8443.
+     */
+    ambariUrl: string;
+    /**
+     * Ambari cluster name. Empty: the only cluster Ambari manages.
+     */
+    clusterName?: string;
+    /**
+     * Password of the Ambari user.
+     */
+    password?: string;
+    /**
+     * Ambari user with read access (Cluster User role). Empty: log in with the Kerberos ticket
+     * (Ambari SPNEGO).
      */
     username?: string;
 }
@@ -1219,6 +1308,8 @@ export interface AuthenticationConfiguration {
  * GCP credentials configs.
  *
  * GCP credentials to use. If not provided, Application Default Credentials will be used.
+ *
+ * GCP Credentials
  */
 export interface GCPCredentials {
     /**
@@ -1409,6 +1500,8 @@ export interface AuthConfigurationType {
  * Regex to only include/exclude modules that matches the pattern.
  *
  * Regex to only include or exclude environments by name.
+ *
+ * Regex to include or exclude datasets by HDFS path.
  */
 export interface FilterPattern {
     /**
@@ -1464,6 +1557,57 @@ export enum ConnectionType {
     Postgres = "Postgres",
     RESTAPI = "RestAPI",
     SQLite = "SQLite",
+}
+
+/**
+ * Azure Cloud Credentials
+ *
+ * Azure Credentials
+ *
+ * Available sources to fetch metadata.
+ *
+ * GCP credentials configuration.
+ *
+ * GCP credentials configs.
+ *
+ * GCP credentials to use. If not provided, Application Default Credentials will be used.
+ *
+ * GCP Credentials
+ */
+export interface Credentials {
+    /**
+     * Account Name of your storage account
+     */
+    accountName?: string;
+    /**
+     * Your Service Principal App ID (Client ID)
+     */
+    clientId?: string;
+    /**
+     * Your Service Principal Password (Client Secret)
+     */
+    clientSecret?: string;
+    /**
+     * Scopes to get access token, for e.g. api://6dfX33ab-XXXX-49df-XXXX-3459eX817d3e/.default
+     */
+    scopes?: string;
+    /**
+     * Tenant ID of your Azure Subscription
+     */
+    tenantId?: string;
+    /**
+     * Key Vault Name
+     */
+    vaultName?: string;
+    /**
+     * We support two ways of authenticating to GCP i.e via GCP Credentials Values or GCP
+     * Credentials Path
+     */
+    gcpConfig?: GCPCredentialsConfiguration;
+    /**
+     * we enable the authenticated service account to impersonate another service account
+     */
+    gcpImpersonateServiceAccount?: GCPImpersonateServiceAccountValues;
 }
 
 /**
@@ -1724,6 +1868,27 @@ export enum VerifySSL {
 }
 
 /**
+ * Kerberos login of the Liga Hadoop connectors (always on). The keytab is a file mounted on
+ * the ingestion runner from a secret; it is never stored in OpenMetadata.
+ */
+export interface Kerberos {
+    /**
+     * Path of the principal's keytab on the ingestion runner (a mounted secret). Empty: use the
+     * runner's ticket cache, kept fresh by the Kerberos renewer sidecar.
+     */
+    keytabPath?: string;
+    /**
+     * Path of krb5.conf on the ingestion runner.
+     */
+    krb5ConfPath?: string;
+    /**
+     * Kerberos principal of the ingestion account, e.g. om_ingest@LDP.REALM or
+     * om_ingest/host@LDP.REALM.
+     */
+    principal: string;
+}
+
+/**
  * Optional read-only access to the hub's Kubernetes namespace, for the profile images.
  */
 export interface Kubernetes {
@@ -1888,11 +2053,21 @@ export interface PublishOptions {
  * Custom pipeline service type
  *
  * SAP BW/4HANA pipeline service type.
+ *
+ * S3 service type
+ *
+ * ADLS service type
+ *
+ * Gcs service type
+ *
+ * Custom storage service type
  */
 export enum AirflowConnectionType {
+    Adls = "ADLS",
     Airbyte = "Airbyte",
     Airflow = "Airflow",
     CustomPipeline = "CustomPipeline",
+    CustomStorage = "CustomStorage",
     DBTCloud = "DBTCloud",
     Dagster = "Dagster",
     Data360Pipeline = "Data360Pipeline",
@@ -1901,11 +2076,13 @@ export enum AirflowConnectionType {
     DomoPipeline = "DomoPipeline",
     Fivetran = "Fivetran",
     Flink = "Flink",
+    Gcs = "GCS",
     GluePipeline = "GluePipeline",
     KafkaConnect = "KafkaConnect",
     KinesisFirehose = "KinesisFirehose",
     LigaBSL = "LigaBSL",
     LigaDI = "LigaDI",
+    LigaHDFS = "LigaHDFS",
     LigaJupyterHub = "LigaJupyterHub",
     Matillion = "Matillion",
     MicrosoftFabricPipeline = "MicrosoftFabricPipeline",
@@ -1913,6 +2090,7 @@ export enum AirflowConnectionType {
     Nifi = "Nifi",
     OpenLineage = "OpenLineage",
     Prefect = "Prefect",
+    S3 = "S3",
     SapBw4HanaPipeline = "SapBw4HanaPipeline",
     Snowplow = "Snowplow",
     Spark = "Spark",
@@ -1940,4 +2118,25 @@ export enum SecretsManagerProvider {
     ManagedAws = "managed-aws",
     ManagedAwsSsm = "managed-aws-ssm",
     ManagedAzureKv = "managed-azure-kv",
+}
+
+/**
+ * Service category of the connection: Pipeline or Storage.
+ *
+ * This schema defines the service types entities which requires a connection.
+ */
+export enum ServiceType {
+    API = "Api",
+    Dashboard = "Dashboard",
+    Database = "Database",
+    Drive = "Drive",
+    Llm = "LLM",
+    MCP = "Mcp",
+    Messaging = "Messaging",
+    Metadata = "Metadata",
+    MlModel = "MlModel",
+    Pipeline = "Pipeline",
+    Search = "Search",
+    Security = "Security",
+    Storage = "Storage",
 }

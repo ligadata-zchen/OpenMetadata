@@ -21217,6 +21217,150 @@
                       "required": [
                         "type"
                       ]
+                    },
+                    {
+                      "title": "LigaHDFSConnection",
+                      "description": "Liga-HDFS: datasets in HDFS folders of an Ambari-managed Hadoop cluster (LDP / ODP), read with WebHDFS and a Kerberos login.",
+                      "type": "object",
+                      "javaType": "org.openmetadata.schema.services.connections.storage.LigaHDFSConnection",
+                      "definitions": {
+                        "ligaHDFSType": {
+                          "description": "Service type.",
+                          "type": "string",
+                          "enum": [
+                            "LigaHDFS"
+                          ],
+                          "default": "LigaHDFS"
+                        }
+                      },
+                      "properties": {
+                        "type": {
+                          "title": "Service Type",
+                          "description": "Service Type",
+                          "$ref": "#/definitions/source/properties/serviceConnection/oneOf/7/properties/config/oneOf/4/definitions/ligaHDFSType",
+                          "default": "LigaHDFS"
+                        },
+                        "ambari": {
+                          "title": "Ambari",
+                          "description": "Ambari of the Hadoop cluster, read-only: the source of NameNode, HBase, Ranger and Kerberos settings.",
+                          "javaType": "org.openmetadata.schema.services.connections.liga.LigaAmbariConfig",
+                          "type": "object",
+                          "properties": {
+                            "ambariUrl": {
+                              "title": "Ambari URL",
+                              "description": "Ambari server, e.g. https://ambari-host:8443.",
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            "clusterName": {
+                              "title": "Cluster Name",
+                              "description": "Ambari cluster name. Empty: the only cluster Ambari manages.",
+                              "type": "string"
+                            },
+                            "username": {
+                              "title": "Username",
+                              "description": "Ambari user with read access (Cluster User role). Empty: log in with the Kerberos ticket (Ambari SPNEGO).",
+                              "type": "string"
+                            },
+                            "password": {
+                              "title": "Password",
+                              "description": "Password of the Ambari user.",
+                              "type": "string",
+                              "format": "password"
+                            }
+                          },
+                          "required": [
+                            "ambariUrl"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "namenodeUrls": {
+                          "title": "NameNode URLs",
+                          "description": "WebHDFS endpoints, e.g. http://nn1:50070 or a Knox / HttpFS URL ending in /webhdfs/v1. Empty: discovered from Ambari.",
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "kerberos": {
+                          "title": "Kerberos",
+                          "description": "Kerberos login of the Liga Hadoop connectors (always on). The keytab is a file mounted on the ingestion runner from a secret; it is never stored in OpenMetadata.",
+                          "javaType": "org.openmetadata.schema.services.connections.liga.LigaKerberosAuth",
+                          "type": "object",
+                          "properties": {
+                            "principal": {
+                              "title": "Principal",
+                              "description": "Kerberos principal of the ingestion account, e.g. om_ingest@LDP.REALM or om_ingest/host@LDP.REALM.",
+                              "type": "string"
+                            },
+                            "keytabPath": {
+                              "title": "Keytab Path",
+                              "description": "Path of the principal's keytab on the ingestion runner (a mounted secret). Empty: use the runner's ticket cache, kept fresh by the Kerberos renewer sidecar.",
+                              "type": "string"
+                            },
+                            "krb5ConfPath": {
+                              "title": "krb5.conf Path",
+                              "description": "Path of krb5.conf on the ingestion runner.",
+                              "type": "string",
+                              "default": "/etc/krb5.conf"
+                            }
+                          },
+                          "required": [
+                            "principal"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "hdfsRoots": {
+                          "title": "HDFS Folders",
+                          "description": "Folders to catalog. Use Browse to pick them; datasets are looked for under each one.",
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "default": [
+                            "/user/ldprod/"
+                          ]
+                        },
+                        "maxDepth": {
+                          "title": "Max Depth",
+                          "description": "How many folder levels under each HDFS folder are searched for datasets.",
+                          "type": "integer",
+                          "default": 3
+                        },
+                        "readSchema": {
+                          "title": "Read Schema",
+                          "description": "Read the columns of Parquet / ORC datasets from one file's footer.",
+                          "type": "boolean",
+                          "default": true
+                        },
+                        "timeout": {
+                          "title": "Timeout",
+                          "description": "HTTP timeout in seconds.",
+                          "type": "integer",
+                          "default": 30
+                        },
+                        "verifySSL": {
+                          "$ref": "#/definitions/workflowConfig/properties/openMetadataServerConfig/properties/verifySSL",
+                          "default": "no-ssl"
+                        },
+                        "sslConfig": {
+                          "$ref": "#/definitions/source/properties/serviceConnection/oneOf/0/properties/config/oneOf/0/properties/sslConfig"
+                        },
+                        "containerFilterPattern": {
+                          "title": "Default Storage Container Filter Pattern",
+                          "description": "Regex to include or exclude datasets by HDFS path.",
+                          "$ref": "#/definitions/workflowConfig/properties/openMetadataServerConfig/properties/tableFilterPattern"
+                        },
+                        "supportsMetadataExtraction": {
+                          "title": "Supports Metadata Extraction",
+                          "$ref": "#/definitions/source/properties/serviceConnection/oneOf/4/properties/config/oneOf/0/properties/supportsMetadataExtraction"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "kerberos"
+                      ],
+                      "additionalProperties": false
                     }
                   ]
                 }

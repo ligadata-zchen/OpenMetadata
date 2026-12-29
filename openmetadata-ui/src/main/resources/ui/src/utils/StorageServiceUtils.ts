@@ -12,6 +12,7 @@
  */
 
 import { cloneDeep } from 'lodash';
+import { LIGA_HDFS_UI_SCHEMA } from '../constants/LigaSource.constants';
 import { COMMON_UI_SCHEMA } from '../constants/Services.constant';
 import { StorageServiceType } from '../generated/entity/services/storageService';
 import { loadConnectionSchema } from './loadConnectionSchema';
@@ -29,6 +30,8 @@ const storageSchemaLoaders: Partial<Record<StorageServiceType, SchemaLoader>> =
       loadConnectionSchema('connections/storage/gcsConnection.json'),
     [StorageServiceType.CustomStorage]: () =>
       loadConnectionSchema('connections/storage/customStorageConnection.json'),
+    [StorageServiceType.LigaHDFS]: () =>
+      loadConnectionSchema('connections/storage/ligaHDFSConnection.json'),
   };
 
 const resolveSchemaModule = (mod: SchemaModule): Record<string, unknown> => {
@@ -40,7 +43,10 @@ const resolveSchemaModule = (mod: SchemaModule): Record<string, unknown> => {
 export const getStorageConfig = async (type: StorageServiceType) => {
   const loader = storageSchemaLoaders[type];
   let schema: Record<string, unknown> = {};
-  const uiSchema = { ...COMMON_UI_SCHEMA };
+  const uiSchema = {
+    ...COMMON_UI_SCHEMA,
+    ...(type === StorageServiceType.LigaHDFS && LIGA_HDFS_UI_SCHEMA),
+  };
 
   if (loader) {
     const mod = await loader();
