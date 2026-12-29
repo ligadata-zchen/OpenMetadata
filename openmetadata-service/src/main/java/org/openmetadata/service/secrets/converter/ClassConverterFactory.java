@@ -104,6 +104,7 @@ import org.openmetadata.schema.services.connections.metadata.AlationConnection;
 import org.openmetadata.schema.services.connections.metadata.AlationSinkConnection;
 import org.openmetadata.schema.services.connections.metadata.OpenMetadataConnection;
 import org.openmetadata.schema.services.connections.metadata.PurviewConnection;
+import org.openmetadata.schema.services.connections.mlmodel.LigaMLflowConnection;
 import org.openmetadata.schema.services.connections.mlmodel.VertexAIConnection;
 import org.openmetadata.schema.services.connections.pipeline.AirbyteConnection;
 import org.openmetadata.schema.services.connections.pipeline.AirflowConnection;
@@ -113,6 +114,7 @@ import org.openmetadata.schema.services.connections.pipeline.FivetranConnection;
 import org.openmetadata.schema.services.connections.pipeline.FlinkConnection;
 import org.openmetadata.schema.services.connections.pipeline.LigaBSLConnection;
 import org.openmetadata.schema.services.connections.pipeline.LigaDIConnection;
+import org.openmetadata.schema.services.connections.pipeline.LigaJupyterHubConnection;
 import org.openmetadata.schema.services.connections.pipeline.MatillionConnection;
 import org.openmetadata.schema.services.connections.pipeline.MulesoftConnection;
 import org.openmetadata.schema.services.connections.pipeline.NifiConnection;
@@ -288,6 +290,16 @@ public final class ClassConverterFactory {
               new NestedConfigClassConverter(
                   LigaDIConnection.class,
                   Map.of("dslSource", List.of(FlareSource.class, VolumeSource.class)))),
+          Map.entry(
+              LigaJupyterHubConnection.class,
+              new NestedConfigClassConverter(
+                  LigaJupyterHubConnection.class,
+                  Map.of("sslConfig", List.of(ValidateSSLClientConfig.class)))),
+          Map.entry(
+              LigaMLflowConnection.class,
+              new NestedConfigClassConverter(
+                  LigaMLflowConnection.class,
+                  Map.of("sslConfig", List.of(ValidateSSLClientConfig.class)))),
           Map.entry(
               QlikCertificateValues.class,
               new NestedConfigClassConverter(

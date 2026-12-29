@@ -20502,6 +20502,115 @@
                         "dslSource",
                         "publish"
                       ]
+                    },
+                    {
+                      "title": "LigaJupyterHubConnection",
+                      "description": "Liga-JupyterHub: notebook environments (spawn profiles with image and resources) and user servers of a JupyterHub.",
+                      "type": "object",
+                      "javaType": "org.openmetadata.schema.services.connections.pipeline.LigaJupyterHubConnection",
+                      "definitions": {
+                        "ligaJupyterHubType": {
+                          "description": "Service type.",
+                          "type": "string",
+                          "enum": [
+                            "LigaJupyterHub"
+                          ],
+                          "default": "LigaJupyterHub"
+                        },
+                        "kubernetesConfig": {
+                          "title": "Kubernetes",
+                          "description": "Optional read-only access to the hub's Kubernetes namespace, for the profile images.",
+                          "type": "object",
+                          "properties": {
+                            "enabled": {
+                              "title": "Enabled",
+                              "description": "Read the profile images from the image-puller DaemonSet (in-cluster service account, else the runner's kubeconfig).",
+                              "type": "boolean",
+                              "default": false
+                            },
+                            "namespace": {
+                              "title": "Namespace",
+                              "description": "Namespace of the JupyterHub deployment.",
+                              "type": "string",
+                              "default": "jphub"
+                            },
+                            "imagePullerName": {
+                              "title": "Image Puller DaemonSet",
+                              "description": "Name of the continuous image-puller DaemonSet.",
+                              "type": "string",
+                              "default": "continuous-image-puller"
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "properties": {
+                        "type": {
+                          "title": "Service Type",
+                          "description": "Service Type",
+                          "$ref": "#/definitions/source/properties/serviceConnection/oneOf/5/properties/config/oneOf/30/definitions/ligaJupyterHubType",
+                          "default": "LigaJupyterHub"
+                        },
+                        "hubUrl": {
+                          "title": "JupyterHub URL",
+                          "description": "Hub base, e.g. http://aifabric:8686 (the /hub prefix is added).",
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "username": {
+                          "title": "Username",
+                          "description": "Hub account used to read the spawn page; an admin also lists users and servers.",
+                          "type": "string"
+                        },
+                        "password": {
+                          "title": "Password",
+                          "description": "Password of the hub account.",
+                          "type": "string",
+                          "format": "password"
+                        },
+                        "apiToken": {
+                          "title": "API Token",
+                          "description": "Hub API token (scopes read:users, read:servers) for users and servers, instead of the login.",
+                          "type": "string",
+                          "format": "password"
+                        },
+                        "kubernetes": {
+                          "$ref": "#/definitions/source/properties/serviceConnection/oneOf/5/properties/config/oneOf/30/definitions/kubernetesConfig"
+                        },
+                        "includeServers": {
+                          "title": "Include User Servers",
+                          "description": "Record user server starts as pipeline runs of their environment.",
+                          "type": "boolean",
+                          "default": true
+                        },
+                        "timeout": {
+                          "title": "Timeout",
+                          "description": "HTTP timeout in seconds.",
+                          "type": "integer",
+                          "default": 30
+                        },
+                        "verifySSL": {
+                          "$ref": "#/definitions/workflowConfig/properties/openMetadataServerConfig/properties/verifySSL",
+                          "default": "no-ssl"
+                        },
+                        "sslConfig": {
+                          "$ref": "#/definitions/source/properties/serviceConnection/oneOf/0/properties/config/oneOf/0/properties/sslConfig"
+                        },
+                        "pipelineFilterPattern": {
+                          "title": "Default Pipeline Filter Pattern",
+                          "description": "Regex to only include or exclude environments by name.",
+                          "$ref": "#/definitions/workflowConfig/properties/openMetadataServerConfig/properties/tableFilterPattern"
+                        },
+                        "supportsMetadataExtraction": {
+                          "title": "Supports Metadata Extraction",
+                          "$ref": "#/definitions/source/properties/serviceConnection/oneOf/4/properties/config/oneOf/0/properties/supportsMetadataExtraction"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "hubUrl"
+                      ],
+                      "additionalProperties": false
                     }
                   ]
                 }
@@ -20737,6 +20846,113 @@
                         "credentials",
                         "location"
                       ]
+                    },
+                    {
+                      "title": "LigaMLflowConnection",
+                      "description": "Liga-MLflow: ML models, experiments and runs of an MLflow 2.x or 3.x server, read over its REST API.",
+                      "type": "object",
+                      "javaType": "org.openmetadata.schema.services.connections.mlmodel.LigaMLflowConnection",
+                      "definitions": {
+                        "ligaMLflowType": {
+                          "description": "Service type.",
+                          "type": "string",
+                          "enum": [
+                            "LigaMLflow"
+                          ],
+                          "default": "LigaMLflow"
+                        }
+                      },
+                      "properties": {
+                        "type": {
+                          "title": "Service Type",
+                          "description": "Service Type",
+                          "$ref": "#/definitions/source/properties/serviceConnection/oneOf/6/properties/config/oneOf/5/definitions/ligaMLflowType",
+                          "default": "LigaMLflow"
+                        },
+                        "apiUrl": {
+                          "title": "MLflow API URL",
+                          "description": "MLflow server base, e.g. http://mlflowapi:8686. /api/2.0/mlflow is appended; a base under --static-prefix falls back to ajax-api/2.0.",
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "uiUrl": {
+                          "title": "MLflow UI URL",
+                          "description": "MLflow UI base for links to models, experiments and runs, e.g. http://mlflow:8686/mlflow. Defaults to the API URL.",
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "username": {
+                          "title": "Username",
+                          "description": "MLflow user (basic auth).",
+                          "type": "string"
+                        },
+                        "password": {
+                          "title": "Password",
+                          "description": "MLflow password (basic auth).",
+                          "type": "string",
+                          "format": "password"
+                        },
+                        "token": {
+                          "title": "Token",
+                          "description": "Bearer token, instead of username and password.",
+                          "type": "string",
+                          "format": "password"
+                        },
+                        "timeout": {
+                          "title": "Timeout",
+                          "description": "HTTP timeout in seconds.",
+                          "type": "integer",
+                          "default": 30
+                        },
+                        "verifySSL": {
+                          "$ref": "#/definitions/workflowConfig/properties/openMetadataServerConfig/properties/verifySSL",
+                          "default": "no-ssl"
+                        },
+                        "sslConfig": {
+                          "$ref": "#/definitions/source/properties/serviceConnection/oneOf/0/properties/config/oneOf/0/properties/sslConfig"
+                        },
+                        "includeExperiments": {
+                          "title": "Include Experiments",
+                          "description": "Publish experiments as pipelines with their recent runs, and the lineage between them and the models.",
+                          "type": "boolean",
+                          "default": true
+                        },
+                        "experimentPipelineServiceName": {
+                          "title": "Experiments Pipeline Service",
+                          "description": "Pipeline service the experiments are published into; created as CustomPipeline (no connection, no agent) when missing. Empty: <this service name>_experiments.",
+                          "type": "string"
+                        },
+                        "maxRunsPerExperiment": {
+                          "title": "Runs Per Experiment",
+                          "description": "Most recent runs of each experiment recorded as pipeline runs.",
+                          "type": "integer",
+                          "default": 50
+                        },
+                        "environmentServiceName": {
+                          "title": "Environment Service",
+                          "description": "Liga-JupyterHub service whose environments the runs' notebook images are matched to (environment to experiment lineage). Empty: no environment lineage.",
+                          "type": "string"
+                        },
+                        "mlModelFilterPattern": {
+                          "title": "Default ML Model Filter Pattern",
+                          "description": "Regex to only fetch ML models with names matching the pattern.",
+                          "$ref": "#/definitions/workflowConfig/properties/openMetadataServerConfig/properties/tableFilterPattern"
+                        },
+                        "experimentFilterPattern": {
+                          "title": "Default Experiment Filter Pattern",
+                          "description": "Regex to only fetch experiments with names matching the pattern.",
+                          "$ref": "#/definitions/workflowConfig/properties/openMetadataServerConfig/properties/tableFilterPattern"
+                        },
+                        "supportsMetadataExtraction": {
+                          "title": "Supports Metadata Extraction",
+                          "$ref": "#/definitions/source/properties/serviceConnection/oneOf/4/properties/config/oneOf/0/properties/supportsMetadataExtraction"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "apiUrl"
+                      ],
+                      "additionalProperties": false
                     }
                   ]
                 }

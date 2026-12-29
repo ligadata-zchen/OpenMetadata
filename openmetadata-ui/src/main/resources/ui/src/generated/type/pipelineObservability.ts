@@ -133,6 +133,7 @@ export enum PipelineServiceType {
     KinesisFirehose = "KinesisFirehose",
     LigaBSL = "LigaBSL",
     LigaDI = "LigaDI",
+    LigaJupyterHub = "LigaJupyterHub",
     Matillion = "Matillion",
     MicrosoftFabricPipeline = "MicrosoftFabricPipeline",
     Mulesoft = "Mulesoft",

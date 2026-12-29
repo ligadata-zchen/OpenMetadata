@@ -699,6 +699,7 @@ export interface MlStore {
  */
 export enum MlModelServiceType {
     CustomMlModel = "CustomMlModel",
+    LigaMLflow = "LigaMLflow",
     Mlflow = "Mlflow",
     SageMaker = "SageMaker",
     Sklearn = "Sklearn",

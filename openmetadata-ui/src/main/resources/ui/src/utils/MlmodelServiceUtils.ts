@@ -31,6 +31,8 @@ const mlmodelSchemaLoaders: Partial<Record<MlModelServiceType, SchemaLoader>> =
       loadConnectionSchema('connections/mlmodel/customMlModelConnection.json'),
     [MlModelServiceType.SageMaker]: () =>
       loadConnectionSchema('connections/mlmodel/sageMakerConnection.json'),
+    [MlModelServiceType.LigaMLflow]: () =>
+      loadConnectionSchema('connections/mlmodel/ligaMLflowConnection.json'),
   };
 
 const resolveSchemaModule = (mod: SchemaModule): Record<string, unknown> => {

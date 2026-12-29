@@ -1,0 +1,106 @@
+{
+  "$id": "https://open-metadata.org/schema/entity/services/connections/pipeline/ligaJupyterHubConnection.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LigaJupyterHubConnection",
+  "description": "Liga-JupyterHub: notebook environments (spawn profiles with image and resources) and user servers of a JupyterHub.",
+  "type": "object",
+  "javaType": "org.openmetadata.schema.services.connections.pipeline.LigaJupyterHubConnection",
+  "definitions": {
+    "ligaJupyterHubType": {
+      "description": "Service type.",
+      "type": "string",
+      "enum": ["LigaJupyterHub"],
+      "default": "LigaJupyterHub"
+    },
+    "kubernetesConfig": {
+      "title": "Kubernetes",
+      "description": "Optional read-only access to the hub's Kubernetes namespace, for the profile images.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "title": "Enabled",
+          "description": "Read the profile images from the image-puller DaemonSet (in-cluster service account, else the runner's kubeconfig).",
+          "type": "boolean",
+          "default": false
+        },
+        "namespace": {
+          "title": "Namespace",
+          "description": "Namespace of the JupyterHub deployment.",
+          "type": "string",
+          "default": "jphub"
+        },
+        "imagePullerName": {
+          "title": "Image Puller DaemonSet",
+          "description": "Name of the continuous image-puller DaemonSet.",
+          "type": "string",
+          "default": "continuous-image-puller"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "type": {
+      "title": "Service Type",
+      "description": "Service Type",
+      "$ref": "#/definitions/ligaJupyterHubType",
+      "default": "LigaJupyterHub"
+    },
+    "hubUrl": {
+      "title": "JupyterHub URL",
+      "description": "Hub base, e.g. http://aifabric:8686 (the /hub prefix is added).",
+      "type": "string",
+      "format": "uri"
+    },
+    "username": {
+      "title": "Username",
+      "description": "Hub account used to read the spawn page; an admin also lists users and servers.",
+      "type": "string"
+    },
+    "password": {
+      "title": "Password",
+      "description": "Password of the hub account.",
+      "type": "string",
+      "format": "password"
+    },
+    "apiToken": {
+      "title": "API Token",
+      "description": "Hub API token (scopes read:users, read:servers) for users and servers, instead of the login.",
+      "type": "string",
+      "format": "password"
+    },
+    "kubernetes": {
+      "$ref": "#/definitions/kubernetesConfig"
+    },
+    "includeServers": {
+      "title": "Include User Servers",
+      "description": "Record user server starts as pipeline runs of their environment.",
+      "type": "boolean",
+      "default": true
+    },
+    "timeout": {
+      "title": "Timeout",
+      "description": "HTTP timeout in seconds.",
+      "type": "integer",
+      "default": 30
+    },
+    "verifySSL": {
+      "$ref": "../../../../security/ssl/verifySSLConfig.json#/definitions/verifySSL",
+      "default": "no-ssl"
+    },
+    "sslConfig": {
+      "$ref": "../../../../security/ssl/verifySSLConfig.json#/definitions/sslConfig"
+    },
+    "pipelineFilterPattern": {
+      "title": "Default Pipeline Filter Pattern",
+      "description": "Regex to only include or exclude environments by name.",
+      "$ref": "../../../../type/filterPattern.json#/definitions/filterPattern"
+    },
+    "supportsMetadataExtraction": {
+      "title": "Supports Metadata Extraction",
+      "$ref": "../connectionBasicType.json#/definitions/supportsMetadataExtraction"
+    }
+  },
+  "required": ["type", "hubUrl"],
+  "additionalProperties": false
+}

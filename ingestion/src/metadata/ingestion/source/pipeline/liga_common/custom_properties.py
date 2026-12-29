@@ -70,11 +70,11 @@ def _defined(metadata: OpenMetadata, entity_type: type) -> dict[str, str | None]
     }
 
 
-def ensure_liga_properties(metadata: OpenMetadata) -> list[str]:
-    """Register the missing Liga properties; returns what could not be registered."""
+def ensure_liga_properties(metadata: OpenMetadata, properties=LIGA_PROPERTIES) -> list[str]:
+    """Register the missing properties (Liga's by default); returns what could not be registered."""
     problems = []
     defined_by_type: dict[type, dict[str, str | None]] = {}
-    for name, data_type, entity_types, description in LIGA_PROPERTIES:
+    for name, data_type, entity_types, description in properties:
         for entity_type in entity_types:
             try:
                 defined = defined_by_type.setdefault(entity_type, _defined(metadata, entity_type))

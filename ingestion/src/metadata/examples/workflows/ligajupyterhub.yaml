@@ -1,0 +1,29 @@
+source:
+  type: ligajupyterhub
+  serviceName: aifabric_jupyterhub
+  serviceConnection:
+    config:
+      type: LigaJupyterHub
+      hubUrl: http://aifabric-host:8686/hub   # root, /hub or /hub/spawn
+      username: hub_user                      # reads the spawn page; an admin also lists user servers
+      password: hub_password
+      # apiToken: <hub token with read:users, read:servers>   # user servers without an admin login
+      includeServers: true
+      # kubernetes:                           # profile images from the image-puller DaemonSet (read-only)
+      #   enabled: true
+      #   namespace: jphub
+      #   imagePullerName: continuous-image-puller
+  sourceConfig:
+    config:
+      type: PipelineMetadata
+      markDeletedPipelines: true
+sink:
+  type: metadata-rest
+  config: { }
+workflowConfig:
+#  loggerLevel: INFO # DEBUG, INFO, WARN or ERROR
+  openMetadataServerConfig:
+    hostPort: http://localhost:8585/api
+    authProvider: openmetadata
+    securityConfig:
+      jwtToken: "<ingestion-bot JWT>"

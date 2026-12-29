@@ -198,6 +198,8 @@ export const BETA_SERVICES = [
   PipelineServiceType.TableauPipeline,
   PipelineServiceType.LigaDI,
   PipelineServiceType.LigaBSL,
+  PipelineServiceType.LigaJupyterHub,
+  MlModelServiceType.LigaMLflow,
   DatabaseServiceType.Iomete,
   DatabaseServiceType.Clickzetta,
   DatabaseServiceType.Databend,

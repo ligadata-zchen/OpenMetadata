@@ -124,6 +124,19 @@ admin@open-metadata.org / admin, then Settings → Services → Pipelines → Ad
 | Containers | Each sub-BSL is analysed on its own. A destination name that sub-BSLs use for different paths (e.g. `CustomerEntityDest1`) becomes one container per sub-BSL, named `<sub-BSL>_<name>` with the original as display name |
 | `${VAR}` values | Only from **Environment Variable Overrides** in the form |
 
+**AI Fabric: Liga-MLflow and Liga-JupyterHub** (need images built from `feat/liga-aifabric` or later:
+the service types are new schema, so older images and the live-code overlay alone cannot run them):
+
+| Service | Where | Values |
+|---|---|---|
+| Liga-JupyterHub | Settings → Services → Pipelines → Add | JupyterHub URL = `AI_FABARIC_URL` (root, `/hub` or `/hub/spawn` all work), Username / Password = `AI_FABARIC_USER` / `AI_FABARIC_PASSWORD` (an admin also lists user servers). Kubernetes off unless the runner can read namespace `jphub` |
+| Liga-MLflow | Settings → Services → ML Models → Add | MLflow API URL = `MLFLOW_API_URL`, Username / Password = `MLFLOW_TRACKING_USERNAME` / `MLFLOW_TRACKING_PASSWORD`; Environment Service = the Liga-JupyterHub service name |
+
+Run Liga-JupyterHub first: Liga-MLflow links experiments to the environments it finds by image.
+Expected: one pipeline per spawn profile (with `ligaImages` when Kubernetes is on), the registered
+models under the ML model service, and the experiments under `<service>_experiments`, which the
+first Liga-MLflow run creates.
+
 Watch an agent run in the Airflow UI (http://localhost:8080) or with `dev-stack.sh logs ingestion`.
 Expected result: pipelines under the Liga service, tables/containers under the target services,
 `locationId` / `ligaSource` custom properties, and lineage. A second run with an unchanged DSL
@@ -133,7 +146,7 @@ creates no new entity versions.
 
 | Change | What to do |
 |---|---|
-| Liga connector Python (`liga_common`, `ligadi`, `ligabsl`, `automations/liga_browse.py`) | Start with `LIGA_LIVE_CODE=1`. Agent runs pick it up immediately; Test Connection / Browse need `restart-runner` |
+| Liga connector Python (`liga_common`, `ligadi`, `ligabsl`, `liga_aifabric`, `ligamlflow`, `ligajupyterhub`, `automations/liga_browse.py`) | Start with `LIGA_LIVE_CODE=1`. Agent runs pick it up immediately; Test Connection / Browse need `restart-runner` |
 | UI | `dev-stack.sh ui` and use http://localhost:3000 (hot reload); see §7 for breakpoints. Restart it after any change under `public/` (e.g. `yarn parse-schema`) |
 | Java server | Run the server on the host from VS Code (§7), or build a new server image |
 | JSON schemas / generated models | Regenerate everything derived from the schema: `make generate ARGS=--python-only` (Python), `json2ts.sh <schema>` + `yarn license-header-fix` (TS types), `yarn parse-schema` (bundled form schemas). Then build new images (see [the deployment guide](liga-pipelines-deployment.md)) and set `OM_SERVER_IMAGE` / `OM_INGESTION_IMAGE` |

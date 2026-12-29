@@ -46,7 +46,8 @@
         "SapBw4HanaPipeline",
         "TableauPipeline",
         "LigaDI",
-        "LigaBSL"
+        "LigaBSL",
+        "LigaJupyterHub"
       ],
       "javaEnums": [
         {
@@ -138,6 +139,9 @@
         },
         {
           "name": "LigaBSL"
+        },
+        {
+          "name": "LigaJupyterHub"
         }
       ]
     },
@@ -241,6 +245,9 @@
             },
             {
               "$ref": "./connections/pipeline/ligaBSLConnection.json"
+            },
+            {
+              "$ref": "./connections/pipeline/ligaJupyterHubConnection.json"
             }
           ]
         }

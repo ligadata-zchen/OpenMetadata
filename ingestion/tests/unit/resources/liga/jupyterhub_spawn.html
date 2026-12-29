@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html><head><title>JupyterHub</title></head>
+<body>
+<!-- KubeSpawner spawn form of a JupyterHub 4.1.6 (profile markup as served; one GPU profile with an image choice added) -->
+<form enctype="multipart/form-data" id="spawn_form" action="/hub/spawn" method="post" role="form">
+<div class="form-group" id="kubespawner-profiles-list">
+    <label for="profile-item-datascience-small-16gx2"
+           class="profile js-profile-label">
+      <div class="radio">
+        <input type="radio"
+               name="profile"
+               id="profile-item-datascience-small-16gx2"
+               value="datascience-small-16gx2"
+               checked />
+      </div>
+      <div>
+        <h3>Datascience (Small-16Gx2)</h3><p>Python 3.11 16G mem with 2 cores</p>
+      </div>
+    </label>
+    <label for="profile-item-datascience-medium-32gx4"
+           class="profile js-profile-label">
+      <div class="radio">
+        <input type="radio"
+               name="profile"
+               id="profile-item-datascience-medium-32gx4"
+               value="datascience-medium-32gx4"
+                />
+      </div>
+      <div>
+        <h3>Datascience (medium-32Gx4)</h3><p>Python 3.11 datascience with ai libs</p>
+      </div>
+    </label>
+    <label for="profile-item-tensorflow-small-16g-mem-with-2-core"
+           class="profile js-profile-label">
+      <div class="radio">
+        <input type="radio"
+               name="profile"
+               id="profile-item-tensorflow-small-16g-mem-with-2-core"
+               value="tensorflow-small-16g-mem-with-2-core"
+                />
+      </div>
+      <div>
+        <h3>Tensorflow (Small 16G mem with 2 core)</h3><p>Python 3.11 with Tensorflow 2.14</p>
+      </div>
+    </label>
+    <label for="profile-item-tensorflow-medium-32g-mem-with-4-core"
+           class="profile js-profile-label">
+      <div class="radio">
+        <input type="radio"
+               name="profile"
+               id="profile-item-tensorflow-medium-32g-mem-with-4-core"
+               value="tensorflow-medium-32g-mem-with-4-core"
+                />
+      </div>
+      <div>
+        <h3>Tensorflow (medium 32G mem with 4 core)</h3><p>Python 3.12 with Tensorflow 2.19</p>
+      </div>
+    </label>
+    <label for="profile-item-pyspark-medium-32g-mem-with-4-core"
+           class="profile js-profile-label">
+      <div class="radio">
+        <input type="radio"
+               name="profile"
+               id="profile-item-pyspark-medium-32g-mem-with-4-core"
+               value="pyspark-medium-32g-mem-with-4-core"
+                />
+      </div>
+      <div>
+        <h3>PySpark (medium 32G mem with 4 core)</h3><p>Python 3.9 and Spark 3.3 with SparkMagic</p>
+      </div>
+    </label>
+    <label for="profile-item-pyspark-large-64g-mem-with-8-core"
+           class="profile js-profile-label">
+      <div class="radio">
+        <input type="radio"
+               name="profile"
+               id="profile-item-pyspark-large-64g-mem-with-8-core"
+               value="pyspark-large-64g-mem-with-8-core"
+                />
+      </div>
+      <div>
+        <h3>PySpark (large 64G mem with 8 core)</h3><p>Python 3.11 and Spark 3.5 with SparkMagic2</p>
+      </div>
+    </label>
+    <label for="profile-item-gpu-custom" class="profile js-profile-label">
+      <div class="radio">
+        <input type="radio" name="profile" id="profile-item-gpu-custom" value="gpu-custom" />
+      </div>
+      <div>
+        <h3>GPU (custom image)</h3><p>1 GPU, 8 CPU</p>
+        <div class="js-options-container">
+          <div class="option">
+            <label for="profile-option-gpu-custom--image" class="js-profile-option-label">Image</label>
+            <select name="profile-option-gpu-custom--image" class="form-control js-profile-option-select">
+              <option value="ligadatainc/dismain:cuda12" selected>CUDA 12</option>
+              <option value="ligadatainc/dismain:cuda11">CUDA 11</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </label>
+</div>
+<input type="submit" value="Start" class="btn btn-jupyter form-control">
+</form>
+</body></html>

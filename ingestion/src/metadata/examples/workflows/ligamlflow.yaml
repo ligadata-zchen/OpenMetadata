@@ -1,0 +1,29 @@
+source:
+  type: ligamlflow
+  serviceName: aifabric_mlflow
+  serviceConnection:
+    config:
+      type: LigaMLflow
+      apiUrl: http://mlflow-host:8686/api/2.0/mlflow   # or the server base; MLflow 2.x and 3.x
+      # uiUrl: http://mlflow-host:8686/mlflow           # links from OpenMetadata to the MLflow UI
+      username: mlflow_user
+      password: mlflow_password
+      # token: <bearer token>                           # instead of username / password
+      includeExperiments: true
+      # experimentPipelineServiceName: aifabric_mlflow_experiments   # default <serviceName>_experiments
+      maxRunsPerExperiment: 50
+      # environmentServiceName: aifabric_jupyterhub     # Liga-JupyterHub service: environment -> experiment lineage
+  sourceConfig:
+    config:
+      type: MlModelMetadata
+      markDeletedMlModels: true
+sink:
+  type: metadata-rest
+  config: { }
+workflowConfig:
+#  loggerLevel: INFO # DEBUG, INFO, WARN or ERROR
+  openMetadataServerConfig:
+    hostPort: http://localhost:8585/api
+    authProvider: openmetadata
+    securityConfig:
+      jwtToken: "<ingestion-bot JWT>"

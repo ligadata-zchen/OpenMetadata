@@ -14,7 +14,7 @@
       "description": "Type of MlModel service",
       "type": "string",
       "javaInterfaces": ["org.openmetadata.schema.EnumInterface"],
-      "enum": ["Mlflow", "Sklearn", "CustomMlModel", "SageMaker", "VertexAI"],
+      "enum": ["Mlflow", "Sklearn", "CustomMlModel", "SageMaker", "VertexAI", "LigaMLflow"],
       "javaEnums": [
         {
           "name": "Mlflow"
@@ -30,6 +30,9 @@
         },
         {
           "name": "VertexAI"
+        },
+        {
+          "name": "LigaMLflow"
         }
       ]
     },
@@ -58,6 +61,9 @@
             },
             {
               "$ref": "./connections/mlmodel/vertexaiConnection.json"
+            },
+            {
+              "$ref": "./connections/mlmodel/ligaMLflowConnection.json"
             }
           ]
         }

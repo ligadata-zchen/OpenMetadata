@@ -127,6 +127,9 @@ export interface PipelineConnection {
  * Liga-DI connection: DI DSL pipelines deployed on Flare 4.
  *
  * Liga-BSL connection: BSL modules, one subfolder of DSL files per module.
+ *
+ * Liga-JupyterHub: notebook environments (spawn profiles with image and resources) and user
+ * servers of a JupyterHub.
  */
 export interface AirflowConnectionObject {
     /**
@@ -180,6 +183,8 @@ export interface AirflowConnectionObject {
      * Regex exclude or include pipelines that match the pattern.
      *
      * Regex to only include/exclude modules that matches the pattern.
+     *
+     * Regex to only include or exclude environments by name.
      */
     pipelineFilterPattern?: FilterPattern;
     /**
@@ -268,6 +273,8 @@ export interface AirflowConnectionObject {
     stripAssetKeyPrefixLength?: number;
     /**
      * Connection Time Limit Between OM and Dagster Graphql API in second
+     *
+     * HTTP timeout in seconds.
      */
     timeout?: number;
     /**
@@ -505,10 +512,14 @@ export interface AirflowConnectionObject {
     abapSchema?: string;
     /**
      * Password for the HANA database user.
+     *
+     * Password of the hub account.
      */
     password?: string;
     /**
      * HANA database username with access to BW metadata tables.
+     *
+     * Hub account used to read the spawn page; an admin also lists users and servers.
      */
     username?: string;
     /**
@@ -541,6 +552,20 @@ export interface AirflowConnectionObject {
      * selected files together.
      */
     moduleMode?: ModuleMode;
+    /**
+     * Hub API token (scopes read:users, read:servers) for users and servers, instead of the
+     * login.
+     */
+    apiToken?: string;
+    /**
+     * Hub base, e.g. http://aifabric:8686 (the /hub prefix is added).
+     */
+    hubUrl?: string;
+    /**
+     * Record user server starts as pipeline runs of their environment.
+     */
+    includeServers?: boolean;
+    kubernetes?:     Kubernetes;
     [property: string]: any;
 }
 
@@ -1382,6 +1407,8 @@ export interface AuthConfigurationType {
  * Regex exclude or include pipelines that match the pattern.
  *
  * Regex to only include/exclude modules that matches the pattern.
+ *
+ * Regex to only include or exclude environments by name.
  */
 export interface FilterPattern {
     /**
@@ -1697,6 +1724,25 @@ export enum VerifySSL {
 }
 
 /**
+ * Optional read-only access to the hub's Kubernetes namespace, for the profile images.
+ */
+export interface Kubernetes {
+    /**
+     * Read the profile images from the image-puller DaemonSet (in-cluster service account, else
+     * the runner's kubeconfig).
+     */
+    enabled?: boolean;
+    /**
+     * Name of the continuous image-puller DaemonSet.
+     */
+    imagePullerName?: string;
+    /**
+     * Namespace of the JupyterHub deployment.
+     */
+    namespace?: string;
+}
+
+/**
  * perModule analyses every folder that holds DSL files on its own; singleUnit analyses all
  * selected files together.
  *
@@ -1860,6 +1906,7 @@ export enum AirflowConnectionType {
     KinesisFirehose = "KinesisFirehose",
     LigaBSL = "LigaBSL",
     LigaDI = "LigaDI",
+    LigaJupyterHub = "LigaJupyterHub",
     Matillion = "Matillion",
     MicrosoftFabricPipeline = "MicrosoftFabricPipeline",
     Mulesoft = "Mulesoft",
