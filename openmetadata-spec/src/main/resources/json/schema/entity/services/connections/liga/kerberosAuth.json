@@ -1,0 +1,28 @@
+{
+  "$id": "https://open-metadata.org/schema/entity/services/connections/liga/kerberosAuth.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kerberos",
+  "description": "Kerberos login of the Liga Hadoop connectors (always on). The keytab is a file mounted on the ingestion runner from a secret; it is never stored in OpenMetadata.",
+  "javaType": "org.openmetadata.schema.services.connections.liga.LigaKerberosAuth",
+  "type": "object",
+  "properties": {
+    "principal": {
+      "title": "Principal",
+      "description": "Kerberos principal of the ingestion account, e.g. om_ingest@LDP.REALM or om_ingest/host@LDP.REALM.",
+      "type": "string"
+    },
+    "keytabPath": {
+      "title": "Keytab Path",
+      "description": "Path of the principal's keytab on the ingestion runner (a mounted secret). Empty: use the runner's ticket cache, kept fresh by the Kerberos renewer sidecar.",
+      "type": "string"
+    },
+    "krb5ConfPath": {
+      "title": "krb5.conf Path",
+      "description": "Path of krb5.conf on the ingestion runner.",
+      "type": "string",
+      "default": "/etc/krb5.conf"
+    }
+  },
+  "required": ["principal"],
+  "additionalProperties": false
+}

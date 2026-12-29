@@ -22,6 +22,7 @@
 #   db              create the airflow_dev database when it is missing (up/deps do this)
 #   ui              run the UI dev server on :3000 (live UI code, proxies to :8585)
 # LIGA_LIVE_CODE=1 mounts this tree's Liga connector code into the runner (docker-compose-liga-dev.code.yml).
+# LIGA_KERBEROS=1 mounts the LDP krb5.conf and keytab (LDPCATO_KRB5_CONF / LDPCATO_KEYTAB) into the runner.
 # Or `source scripts/liga/dev-stack.sh` to export the environment into the current shell.
 
 LIGA_REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -30,6 +31,9 @@ LIGA_VSCODE_ENV="${LIGA_REPO_ROOT}/.vscode/om-dev.env"
 LIGA_COMPOSE=(docker compose -f "${LIGA_REPO_ROOT}/docker/development/docker-compose-liga-dev.yml")
 if [ "${LIGA_LIVE_CODE:-0}" = "1" ]; then
   LIGA_COMPOSE+=(-f "${LIGA_REPO_ROOT}/docker/development/docker-compose-liga-dev.code.yml")
+fi
+if [ "${LIGA_KERBEROS:-0}" = "1" ]; then
+  LIGA_COMPOSE+=(-f "${LIGA_REPO_ROOT}/docker/development/docker-compose-liga-dev.kerberos.yml")
 fi
 
 # Parses .env.local without shell expansion (passwords may hold $, !, quotes) and prints either
@@ -106,6 +110,10 @@ derived = {
 }
 for key, value in derived.items():
     values.setdefault(key, value)
+# Kerberos files of the LDP cluster (paths relative to the POC repo, like the DSL folders)
+for name, target in (("LDPCATO_KRB5_CONF", "LIGA_KRB5_CONF_FILE"), ("LDPCATO_KEYTAB", "LIGA_KEYTAB_FILE")):
+    if values.get(name):
+        values.setdefault(target, folder(name, ""))
 
 for key, value in values.items():
     if mode == "shell":
@@ -187,7 +195,7 @@ liga_main() {
       [ -d "$nvm_node" ] && export PATH="$nvm_node:$PATH"
       "$(liga_yarn)" start
       ;;
-    *) sed -n '2,25p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2 ;;
+    *) sed -n '2,26p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2 ;;
   esac
 }
 

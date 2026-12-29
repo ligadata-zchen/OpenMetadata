@@ -398,6 +398,13 @@ plugins: dict[str, set[str]] = {
         "thrift-sasl~=0.4",
     },
     "kafka": {*COMMONS["kafka"]},
+    # Liga Hadoop connectors (Ambari-managed LDP / ODP): SPNEGO for WebHDFS, Ranger and Ambari, and
+    # Parquet / ORC footers. gssapi has no wheels: it compiles against libkrb5-dev in the image build.
+    "liga-hadoop": {
+        "requests-gssapi~=1.3",
+        VERSIONS["pyarrow"],
+        VERSIONS["pyarrow-py310"],
+    },
     "kafkaconnect": {VERSIONS["kafka-connect"]},
     "kinesis": {VERSIONS["boto3"]},
     "nats": {"nats-py[nkeys]>=2.7.0,<3.0.0"},

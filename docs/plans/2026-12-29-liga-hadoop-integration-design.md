@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | PROPOSED — scope confirmed 2026-12-29 (§4b) |
+| Status | IN PROGRESS — scope confirmed 2026-12-29 (§4b); H0 implemented (§10) |
 | Date | 2026-12-29 |
 | Branch | `feature/liga-ldp`, based on `feature/liga-aifabric-mlflow` (OpenMetadata `2.1.2` + Liga) |
 | Reference | POC `ligameta-poc/ldp/` (`catoldp/`, `CATOLDP_HADOOP_DESIGN.md`, `Ambari_OpenMetadata_Design.md`), `ligameta-poc/pySpark/`, `ligameta/docs/LDP_INTEGRATION_DESIGN.md` |
@@ -174,3 +174,28 @@ deployment: kerberos-renewer sidecar values, Spark OpenLineage guide
 ```
 Type names follow the `<type>Connection` rule found on 2026-12-29: type `LigaHDFS` → `ligaHDFSConnection.json` /
 `LigaHDFSConnection`, `LigaHBase` → `ligaHBaseConnection`, `LigaRanger` → `ligaRangerConnection`.
+
+## 10. Progress
+
+### H0 — shared layer (2026-12-29)
+
+- `liga_hadoop/kerberos.py`: kinit from a keytab into a private ticket cache (renewed every 8 h), or the runner's
+  ticket (`KRB5CCNAME`) when no keytab is set; SPNEGO auth from that cache (`requests-gssapi`, per-cache credentials,
+  nothing process-wide except a non-default `KRB5_CONFIG`).
+- `liga_hadoop/webhdfs.py`: read-only client on `requests` (LISTSTATUS, GETFILESTATUS, GETCONTENTSUMMARY, OPEN with
+  ranges), NameNode HA failover remembering the active NameNode, Knox/HttpFS bases, `pseudo_user` for clusters whose
+  HTTP filter runs `simple`.
+- `liga_hadoop/formats.py`: format by magic bytes, Parquet/ORC footer schema over ranged reads, folder classification
+  (dataset / partitioned / folder), partition values.
+- `liga_hadoop/ambari.py`: discovery (NameNodes with started ones first, nameservice, HBase root, Ranger URL, realm,
+  security and WebHDFS HTTP auth), allowlisted non-secret keys only; SPNEGO or an Ambari user.
+- Schemas `connections/liga/kerberosAuth.json`, `connections/liga/ambariConfig.json`; extra `liga-hadoop`
+  (`requests-gssapi`, pyarrow) in `setup.py`.
+- Deployment: [Kerberos guide](../liga-ldp-kerberos.md). **D3 refined**: production Airflow already runs the chart's
+  Kerberos sidecar / init containers, so the default is to reuse that ticket (Keytab Path empty); a dedicated
+  read-only principal is a mounted secret. No new sidecar. Local: `LIGA_KERBEROS=1 scripts/liga/dev-stack.sh up`.
+- Tests: 22 unit tests (fake kinit/klist, WebHDFS with a standby NameNode and real Parquet bytes, Ambari).
+- **Live, read-only (LDP-4.1.4)**: Ambari discovery — Kerberos cluster, 19 services (incl. Ranger, Atlas, Knox, HBase,
+  Spark), 2 NameNodes, nameservice, HBase root, Ranger URL, realm; WebHDFS HTTP auth `simple` (flagged).
+  `/user/ldprod/`: 17 folders → 4 datasets (3 CSV, 1 Parquet: 58 columns from the footer), 9 plain folders.
+  Not yet live: SPNEGO itself (needs an image with `gssapi`; LDP's HTTP filter is `simple` today) and kinit with the keytab.

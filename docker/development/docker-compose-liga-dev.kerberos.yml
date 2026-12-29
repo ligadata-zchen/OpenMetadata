@@ -1,0 +1,10 @@
+# Overlay for docker-compose-liga-dev.yml: the LDP Kerberos files in the runner, read-only, for the
+# Liga Hadoop connectors (Liga-HDFS, Liga-Ranger, Ambari discovery). Enabled by
+# `LIGA_KERBEROS=1 scripts/liga/dev-stack.sh up`; the paths come from LDPCATO_KRB5_CONF and
+# LDPCATO_KEYTAB in .env.local. In the connection: Keytab Path /opt/liga/kerberos/ldp.keytab,
+# krb5.conf Path /etc/krb5.conf. The keytab never leaves the host.
+services:
+  ingestion:
+    volumes:
+      - ${LIGA_KRB5_CONF_FILE:?LDPCATO_KRB5_CONF is not set in .env.local}:/etc/krb5.conf:ro
+      - ${LIGA_KEYTAB_FILE:?LDPCATO_KEYTAB is not set in .env.local}:/opt/liga/kerberos/ldp.keytab:ro
