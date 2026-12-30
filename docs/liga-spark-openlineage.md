@@ -133,7 +133,10 @@ Liga-HDFS agent has cataloged both folders) through that pipeline. The HTTP resp
 lists `unresolvedDatasets` / `unresolvedJobs` with the reason when something does not match.
 
 The cluster must reach OpenMetadata over HTTP(S); a workstation dev stack is not reachable from the
-cluster, so use the deployed instance (or replay a captured event body with `curl` against the dev stack).
+cluster, so use the deployed instance (or replay a captured event body with `curl` against the dev stack:
+`curl -X POST "$OM_URL/api/v1/openlineage/lineage" -H "Authorization: Bearer $OM_TOKEN" -H "Content-Type: application/json" --data-binary @event.json`).
+A hand-written event needs `eventTime` in the form the listener sends, `2026-12-29T18:20:00.000Z`: an
+offset form such as `+00:00` with microseconds is rejected with `400 Invalid request format`.
 
 ## 5. Troubleshooting
 
