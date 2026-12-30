@@ -46,18 +46,22 @@ import org.junit.jupiter.api.parallel.ResourceLock;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.openmetadata.it.factories.PipelineServiceTestFactory;
+import org.openmetadata.it.factories.StorageServiceTestFactory;
 import org.openmetadata.it.factories.TopicTestFactory;
 import org.openmetadata.it.util.SdkClients;
 import org.openmetadata.it.util.SharedResourceLocks;
 import org.openmetadata.it.util.TestNamespace;
 import org.openmetadata.it.util.TestNamespaceExtension;
 import org.openmetadata.schema.EntityInterface;
+import org.openmetadata.schema.api.data.CreateContainer;
 import org.openmetadata.schema.api.data.CreatePipeline;
 import org.openmetadata.schema.api.policies.CreatePolicy;
 import org.openmetadata.schema.api.services.CreateMessagingService;
 import org.openmetadata.schema.api.services.CreateMessagingService.MessagingServiceType;
+import org.openmetadata.schema.api.services.CreatePipelineService.PipelineServiceType;
 import org.openmetadata.schema.api.teams.CreateRole;
 import org.openmetadata.schema.api.teams.CreateUser;
+import org.openmetadata.schema.entity.data.Container;
 import org.openmetadata.schema.entity.data.Database;
 import org.openmetadata.schema.entity.data.DatabaseSchema;
 import org.openmetadata.schema.entity.data.Pipeline;
@@ -68,6 +72,7 @@ import org.openmetadata.schema.entity.policies.accessControl.Rule;
 import org.openmetadata.schema.entity.services.DatabaseService;
 import org.openmetadata.schema.entity.services.MessagingService;
 import org.openmetadata.schema.entity.services.PipelineService;
+import org.openmetadata.schema.entity.services.StorageService;
 import org.openmetadata.schema.entity.teams.Role;
 import org.openmetadata.schema.entity.teams.User;
 import org.openmetadata.schema.services.connections.messaging.KafkaConnection;
@@ -1276,6 +1281,93 @@ public class OpenLineageLineageResolutionIT {
             List.of(output.getFullyQualifiedName() + ".name", List.of(srcFqn + ".name")),
             "Legacy fallback"),
         functionByColumns);
+  }
+
+  /**
+   * A Spark write to a part file under a partition, addressed through a NameNode host, lands on the
+   * dataset container cataloged under the nameservice (ADR:2026-12-29-openlineage-hdfs-paths-resolve-to-containers-by-folder-path).
+   */
+  @Test
+  @Order(32)
+  void hdfsPartFile_resolvesToTheDatasetContainerByFolderPath(TestNamespace ns) throws Exception {
+    StorageService storage = StorageServiceTestFactory.createS3(ns);
+    String datasetName = "ol_hdfs_cdr_" + uniqueSuffix();
+    String folder = "/user/ldprod/" + datasetName;
+    Container dataset =
+        SdkClients.adminClient()
+            .containers()
+            .create(
+                new CreateContainer()
+                    .withName(datasetName)
+                    .withService(storage.getFullyQualifiedName())
+                    .withPrefix(folder)
+                    .withFullPath("hdfs://ldpns" + folder));
+    String inputName = "ol_hdfs_in_" + uniqueSuffix();
+    Tables.create().name(inputName).inSchema(schemaFqn).withColumns(DEFAULT_COLUMNS).execute();
+
+    JsonNode response =
+        send(
+            completeEvent(ns.prefix("ldprod"), "ol_hdfs_job_" + uniqueSuffix())
+                .addInput("ecommerce_db.shopify." + inputName, serviceName)
+                .addOutput(
+                    Map.of(
+                        "namespace",
+                        "hdfs://nn1:8020",
+                        "name",
+                        folder + "/date_key=20261229/part-00000.parquet")));
+
+    assertEquals("success", response.get("status").asText(), response.toString());
+    assertTrue(response.get("unresolvedDatasets").isEmpty(), response.toString());
+    assertNotNull(
+        fetchOpenLineageEdgeDetailsByFqn(
+            Entity.TABLE, schemaFqn + "." + inputName, dataset.getFullyQualifiedName()),
+        "The edge must land on the HDFS dataset container");
+  }
+
+  /**
+   * With autoCreatePipelines, a job without a pipeline gets one in the default pipeline service,
+   * which is created as a Spark service when missing
+   * (ADR:2026-12-29-openlineage-jobs-become-pipelines-only-with-autocreatepipelines).
+   */
+  @Test
+  @Order(33)
+  @ResourceLock(
+      value = SharedResourceLocks.OPEN_LINEAGE_SETTINGS,
+      mode = ResourceAccessMode.READ_WRITE)
+  void autoCreatePipelines_createsTheJobPipelineAndItsSparkService(TestNamespace ns)
+      throws Exception {
+    String pipelineServiceName = ns.prefix("ol_spark_" + uniqueSuffix());
+    String jobNamespace = "ol_spark_ns_" + uniqueSuffix();
+    String jobName = "ol_spark_job_" + uniqueSuffix();
+    String inputName = "ol_spark_in_" + uniqueSuffix();
+    String outputName = "ol_spark_out_" + uniqueSuffix();
+    Tables.create().name(inputName).inSchema(schemaFqn).withColumns(DEFAULT_COLUMNS).execute();
+    Tables.create().name(outputName).inSchema(schemaFqn).withColumns(DEFAULT_COLUMNS).execute();
+
+    JsonNode response =
+        withOpenLineageSettings(
+            Map.of("autoCreatePipelines", true, "defaultPipelineService", pipelineServiceName),
+            () ->
+                send(
+                    completeEvent(jobNamespace, jobName)
+                        .addInput("ecommerce_db.shopify." + inputName, serviceName)
+                        .addOutput("ecommerce_db.shopify." + outputName, serviceName)));
+    PipelineService created =
+        ns.trackRoot(
+            Entity.PIPELINE_SERVICE,
+            SdkClients.adminClient().pipelineServices().getByName(pipelineServiceName));
+
+    assertEquals("success", response.get("status").asText(), response.toString());
+    assertTrue(response.get("unresolvedJobs").isEmpty(), response.toString());
+    assertEquals(PipelineServiceType.Spark, created.getServiceType());
+    Pipeline pipeline =
+        SdkClients.adminClient()
+            .pipelines()
+            .getByName(pipelineServiceName + "." + jobNamespace + "-" + jobName);
+    assertEquals(jobName, pipeline.getDisplayName());
+    Map<?, ?> edgePipeline =
+        (Map<?, ?>) fetchOpenLineageEdgeDetails(inputName, outputName).get("pipeline");
+    assertEquals(pipeline.getFullyQualifiedName(), edgePipeline.get("fullyQualifiedName"));
   }
 
   // ====================================================================================

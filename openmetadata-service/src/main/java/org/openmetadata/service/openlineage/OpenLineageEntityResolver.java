@@ -25,10 +25,12 @@ import static org.openmetadata.service.openlineage.OpenLineageResolution.unresol
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.codec.digest.DigestUtils;
 import org.openmetadata.schema.api.lineage.openlineage.DatasetFacets;
 import org.openmetadata.schema.api.lineage.openlineage.DatasourceFacet;
 import org.openmetadata.schema.api.lineage.openlineage.OpenLineageInputDataset;
@@ -43,18 +45,26 @@ import org.openmetadata.service.exception.EntityNotFoundException;
 import org.openmetadata.service.jdbi3.EntityRepository;
 import org.openmetadata.service.jdbi3.ListFilter;
 import org.openmetadata.service.openlineage.OpenLineageDatasetNameNormalizer.DatasetCandidate;
+import org.openmetadata.service.openlineage.OpenLineageEntityCreator.PipelineDraft;
 import org.openmetadata.service.openlineage.OpenLineageEntityCreator.TableLocation;
+import org.openmetadata.service.util.FullyQualifiedName;
 import org.openmetadata.service.util.LikeEscape;
 
 @Slf4j
 public class OpenLineageEntityResolver {
 
   private static final int MAX_LOGGED_AMBIGUOUS_MATCHES = 5;
+  // partition folders (key=value) and a part file between a job's path and the cataloged dataset
+  private static final int MAX_HADOOP_PARENT_LEVELS = 8;
+  private static final int MAX_ENTITY_NAME_LENGTH = 256;
+  private static final int NAME_HASH_LENGTH = 8;
+  private static final String FQN_SEPARATOR_PAIR = "::";
 
   private final Map<String, EntityReference> tableCache = new ConcurrentHashMap<>();
   private final Map<String, EntityReference> pipelineCache = new ConcurrentHashMap<>();
   private final Map<String, EntityReference> containerCache = new ConcurrentHashMap<>();
   private final boolean autoCreateEntities;
+  private final boolean autoCreatePipelines;
   private final String defaultPipelineService;
   private final OpenLineageNamespaceMapping namespaceMapping;
   private final OpenLineageEntityCreator entityCreator;
@@ -81,7 +91,22 @@ public class OpenLineageEntityResolver {
       String defaultPipelineService,
       Map<String, String> namespaceToServiceMapping,
       OpenLineageEntityCreator entityCreator) {
+    this(
+        autoCreateEntities,
+        false,
+        defaultPipelineService,
+        namespaceToServiceMapping,
+        entityCreator);
+  }
+
+  public OpenLineageEntityResolver(
+      boolean autoCreateEntities,
+      boolean autoCreatePipelines,
+      String defaultPipelineService,
+      Map<String, String> namespaceToServiceMapping,
+      OpenLineageEntityCreator entityCreator) {
     this.autoCreateEntities = autoCreateEntities;
+    this.autoCreatePipelines = autoCreatePipelines;
     this.defaultPipelineService = defaultPipelineService;
     this.namespaceMapping = new OpenLineageNamespaceMapping(namespaceToServiceMapping);
     this.entityCreator = entityCreator;
@@ -264,35 +289,70 @@ public class OpenLineageEntityResolver {
   }
 
   public EntityReference resolveContainer(String namespace, String name) {
-    if (nullOrEmpty(namespace) || nullOrEmpty(name)) {
-      return null;
+    EntityReference result = null;
+    if (!nullOrEmpty(namespace) && !nullOrEmpty(name)) {
+      String fullPath = namespace.endsWith("/") ? namespace + name : namespace + "/" + name;
+      result =
+          containerCache.computeIfAbsent("container:" + fullPath, key -> findContainer(fullPath));
     }
+    return result;
+  }
 
-    String fullPath = namespace.endsWith("/") ? namespace + name : namespace + "/" + name;
-    String cacheKey = "container:" + fullPath;
+  private EntityReference findContainer(String fullPath) {
+    return OpenLineageDatasetNameNormalizer.isHadoopNamespace(fullPath)
+        ? findHadoopContainer(fullPath)
+        : findObjectStoreContainer(fullPath);
+  }
 
-    EntityReference cached = containerCache.get(cacheKey);
-    if (cached != null) {
-      return cached;
-    }
-
+  /** The exact path, else without a wildcard suffix ("gs://bucket/path/file_*.csv" -> "gs://bucket/path"). */
+  private EntityReference findObjectStoreContainer(String fullPath) {
     EntityReference ref = searchContainerByFullPath(fullPath);
-    if (ref != null) {
-      containerCache.put(cacheKey, ref);
-      return ref;
-    }
-
-    // Try without wildcard suffixes (e.g., "gs://bucket/path/file_*.csv" → "gs://bucket/path")
     String parentPath = extractParentPath(fullPath);
-    if (parentPath != null && !parentPath.equals(fullPath)) {
+    if (ref == null && parentPath != null && !parentPath.equals(fullPath)) {
       ref = searchContainerByFullPath(parentPath);
-      if (ref != null) {
-        containerCache.put(cacheKey, ref);
-        return ref;
-      }
     }
+    return ref;
+  }
 
-    return null;
+  /**
+   * An HDFS dataset is a folder a job reads or writes, often a partition or part file below the
+   * cataloged dataset, and its authority may be a NameNode host where the catalog records the
+   * nameservice. The path and its ancestors are tried nearest first, each by full path and then by
+   * the folder path alone (the {@code prefix} of an HDFS container, e.g. Liga-HDFS's).
+   */
+  private EntityReference findHadoopContainer(String fullPath) {
+    String authority = OpenLineageDatasetNameNormalizer.hadoopAuthority(fullPath);
+    return OpenLineageDatasetNameNormalizer.hadoopAncestors(fullPath, MAX_HADOOP_PARENT_LEVELS)
+        .stream()
+        .map(path -> findHadoopContainerAt(authority, path))
+        .filter(Objects::nonNull)
+        .findFirst()
+        .orElse(null);
+  }
+
+  private EntityReference findHadoopContainerAt(String authority, String path) {
+    EntityReference ref = searchContainerByFullPath(authority + path);
+    return ref != null ? ref : searchHadoopContainerByPrefix(path);
+  }
+
+  private EntityReference searchHadoopContainerByPrefix(String path) {
+    EntityReference result = null;
+    try {
+      @SuppressWarnings("unchecked")
+      EntityRepository<Container> containerRepository =
+          (EntityRepository<Container>) Entity.getEntityRepository(Entity.CONTAINER);
+      result =
+          containerRepository
+              .listAll(containerRepository.getFields(""), new ListFilterByJsonField("prefix", path))
+              .stream()
+              .filter(c -> OpenLineageDatasetNameNormalizer.isHadoopNamespace(c.getFullPath()))
+              .findFirst()
+              .map(Container::getEntityReference)
+              .orElse(null);
+    } catch (RuntimeException e) {
+      LOG.debug("Error searching for an HDFS container by prefix {}: {}", path, e.getMessage());
+    }
+    return result;
   }
 
   /**
@@ -300,14 +360,49 @@ public class OpenLineageEntityResolver {
    * to describe one, so an unknown job is reported and its edges are written without a pipeline.
    */
   public OpenLineageResolution resolvePipeline(String namespace, String name) {
+    return resolvePipeline(namespace, name, null);
+  }
+
+  /**
+   * Finds the pipeline of an OpenLineage job, or creates it in the default pipeline service when
+   * {@code autoCreatePipelines} is on and a caller ({@code updatedBy}) is known. The pipeline is named
+   * from the job's namespace and name (see {@link #buildPipelineName}), so jobs of different
+   * namespaces never share one, and an existing pipeline of that name is always reused, never
+   * replaced.
+   */
+  public OpenLineageResolution resolvePipeline(String namespace, String name, String updatedBy) {
     EntityReference pipeline = nullOrEmpty(name) ? null : findPipeline(namespace, name);
-    return pipeline != null
-        ? resolved(pipeline)
-        : unresolved(
-            PIPELINE_NOT_FOUND,
-            String.format(
-                "No pipeline '%s' exists, and pipelines are never created from OpenLineage events",
-                nullOrEmpty(name) ? "" : buildPipelineFqn(buildPipelineName(namespace, name))));
+    OpenLineageResolution result;
+    if (pipeline != null) {
+      result = resolved(pipeline);
+    } else if (!nullOrEmpty(name) && autoCreatePipelines && updatedBy != null) {
+      result = createPipeline(namespace, name, updatedBy);
+    } else {
+      result =
+          unresolved(
+              PIPELINE_NOT_FOUND,
+              String.format(
+                  "No pipeline '%s' exists, and autoCreatePipelines is off",
+                  nullOrEmpty(name) ? "" : buildPipelineFqn(buildPipelineName(namespace, name))));
+    }
+    return result;
+  }
+
+  private OpenLineageResolution createPipeline(String namespace, String name, String updatedBy) {
+    OpenLineageResolution result =
+        entityCreator.createPipeline(
+            new PipelineDraft(
+                defaultPipelineService,
+                buildPipelineName(namespace, name),
+                name,
+                String.format(
+                    "OpenLineage job `%s` of namespace `%s`, created from its run events.",
+                    name, nullOrEmpty(namespace) ? "" : namespace),
+                updatedBy));
+    if (result instanceof OpenLineageResolution.Resolved created) {
+      pipelineCache.put(namespace + "/" + name, created.entity());
+    }
+    return result;
   }
 
   private EntityReference findPipeline(String namespace, String name) {
@@ -615,15 +710,27 @@ public class OpenLineageEntityResolver {
     return path.substring(0, lastSlash);
   }
 
-  private String buildPipelineName(String namespace, String name) {
-    if (nullOrEmpty(namespace)) {
-      return name;
-    }
-    return namespace.replaceAll("[^a-zA-Z0-9_-]", "_") + "-" + name;
+  /**
+   * {@code <namespace>-<job>} with the namespace reduced to word characters, so one job name in two
+   * namespaces (clusters, teams) gives two pipelines. A name over the entity name limit keeps its
+   * start and gets a hash of the whole, so it stays unique and is found again on the next event.
+   */
+  static String buildPipelineName(String namespace, String name) {
+    String jobName = name.replace(FQN_SEPARATOR_PAIR, "_");
+    String full =
+        nullOrEmpty(namespace)
+            ? jobName
+            : namespace.replaceAll("[^a-zA-Z0-9_-]", "_") + "-" + jobName;
+    return full.length() <= MAX_ENTITY_NAME_LENGTH
+        ? full
+        : full.substring(0, MAX_ENTITY_NAME_LENGTH - NAME_HASH_LENGTH - 1)
+            + "-"
+            + DigestUtils.sha256Hex(full).substring(0, NAME_HASH_LENGTH);
   }
 
+  /** Quoted, so a job name with dots ({@code app.execute_insert}) is one name part. */
   private String buildPipelineFqn(String pipelineName) {
-    return defaultPipelineService + "." + pipelineName;
+    return FullyQualifiedName.build(defaultPipelineService, pipelineName);
   }
 
   private String buildCacheKey(String namespace, String name) {

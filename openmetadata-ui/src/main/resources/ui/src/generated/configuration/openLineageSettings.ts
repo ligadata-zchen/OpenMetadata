@@ -19,13 +19,22 @@ export interface OpenLineageSettings {
      * Create a Table that an OpenLineage event references but OpenMetadata lacks, along with
      * its missing Database and Database Schema, when the dataset namespace maps to a Database
      * Service through namespaceToServiceMapping and the event carries the table's columns in
-     * its schema facet. Pipelines are never created.
+     * its schema facet. Pipelines are created only with autoCreatePipelines.
      */
     autoCreateEntities?: boolean;
     /**
+     * Create the Pipeline of an OpenLineage job that has none, in defaultPipelineService
+     * (created as a Spark pipeline service when missing), named '<namespace>-<job name>'. The
+     * parent run's job (a Spark application) is preferred over the event's own job. An existing
+     * Pipeline of that name is reused, never replaced. Off by default: a job without a Pipeline
+     * is then reported and its edges carry none.
+     */
+    autoCreatePipelines?: boolean;
+    /**
      * Name of the Pipeline Service searched for the Pipeline of an OpenLineage job, named
-     * '<namespace>-<job name>'. Pipelines are never created from OpenLineage events; a job
-     * without one is reported in the response and its edges carry no pipeline.
+     * '<namespace>-<job name>'. With autoCreatePipelines, a missing Pipeline (and this service)
+     * is created; otherwise a job without one is reported in the response and its edges carry
+     * no pipeline.
      */
     defaultPipelineService?: string;
     /**

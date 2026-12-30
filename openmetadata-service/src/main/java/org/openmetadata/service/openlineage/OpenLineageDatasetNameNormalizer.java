@@ -15,6 +15,7 @@ package org.openmetadata.service.openlineage;
 
 import static org.openmetadata.common.utils.CommonUtil.nullOrEmpty;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -53,8 +54,22 @@ public final class OpenLineageDatasetNameNormalizer {
   private static final String HIVE_WAREHOUSE_DB_SUFFIX = ".db";
   private static final int MAX_SLASH_SEGMENTS = 3;
 
+  /** HDFS-compatible file systems: their datasets are folders matched by path (see the resolver). */
+  private static final Set<String> HADOOP_URI_SCHEMES = Set.of("hdfs://", "viewfs://");
+
   private static final Set<String> STORAGE_URI_SCHEMES =
-      Set.of("gs://", "s3://", "s3a://", "abfss://", "abfs://", "wasbs://", "adl://");
+      Set.of(
+          "gs://",
+          "s3://",
+          "s3a://",
+          "abfss://",
+          "abfs://",
+          "wasbs://",
+          "adl://",
+          "hdfs://",
+          "viewfs://");
+
+  private static final String SCHEME_SEPARATOR = "://";
 
   private OpenLineageDatasetNameNormalizer() {}
 
@@ -97,6 +112,36 @@ public final class OpenLineageDatasetNameNormalizer {
       }
     }
     return result;
+  }
+
+  /** Returns true when the namespace or URI is on an HDFS-compatible file system. */
+  public static boolean isHadoopNamespace(String namespace) {
+    boolean result = false;
+    if (!nullOrEmpty(namespace)) {
+      String lower = namespace.toLowerCase(Locale.ROOT);
+      result = HADOOP_URI_SCHEMES.stream().anyMatch(lower::startsWith);
+    }
+    return result;
+  }
+
+  /** {@code hdfs://nn1:8020/user/ldprod/x} -> {@code hdfs://nn1:8020}. */
+  public static String hadoopAuthority(String uri) {
+    int pathStart = uri.indexOf('/', uri.indexOf(SCHEME_SEPARATOR) + SCHEME_SEPARATOR.length());
+    return pathStart < 0 ? uri : uri.substring(0, pathStart);
+  }
+
+  /**
+   * The folder path of a Hadoop URI and its ancestors, nearest first, at most {@code maxParents}
+   * above it and never the root: {@code hdfs://ns/a//b/c/} -> {@code [/a/b/c, /a/b, /a]}.
+   */
+  public static List<String> hadoopAncestors(String uri, int maxParents) {
+    String authority = hadoopAuthority(uri);
+    String[] segments = splitPathSegments(uri.substring(authority.length()));
+    List<String> ancestors = new ArrayList<>();
+    for (int length = segments.length; length > 0 && ancestors.size() <= maxParents; length--) {
+      ancestors.add("/" + String.join("/", Arrays.copyOf(segments, length)));
+    }
+    return List.copyOf(ancestors);
   }
 
   /**

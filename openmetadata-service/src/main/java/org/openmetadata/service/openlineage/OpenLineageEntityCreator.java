@@ -36,19 +36,25 @@ import org.jdbi.v3.core.statement.UnableToExecuteStatementException;
 import org.openmetadata.schema.EntityInterface;
 import org.openmetadata.schema.api.data.CreateDatabase;
 import org.openmetadata.schema.api.data.CreateDatabaseSchema;
+import org.openmetadata.schema.api.data.CreatePipeline;
 import org.openmetadata.schema.api.data.CreateTable;
 import org.openmetadata.schema.api.lineage.openlineage.DatasetFacets;
 import org.openmetadata.schema.api.lineage.openlineage.DocumentationFacet;
 import org.openmetadata.schema.api.lineage.openlineage.Owner;
 import org.openmetadata.schema.api.lineage.openlineage.OwnershipFacet;
+import org.openmetadata.schema.api.services.CreatePipelineService;
 import org.openmetadata.schema.entity.data.Database;
 import org.openmetadata.schema.entity.data.DatabaseSchema;
+import org.openmetadata.schema.entity.data.Pipeline;
 import org.openmetadata.schema.entity.data.Table;
 import org.openmetadata.schema.entity.services.DatabaseService;
+import org.openmetadata.schema.entity.services.PipelineService;
 import org.openmetadata.schema.entity.teams.User;
+import org.openmetadata.schema.services.connections.pipeline.SparkConnection;
 import org.openmetadata.schema.type.Column;
 import org.openmetadata.schema.type.EntityReference;
 import org.openmetadata.schema.type.Include;
+import org.openmetadata.schema.type.PipelineConnection;
 import org.openmetadata.service.Entity;
 import org.openmetadata.service.exception.EntityNotFoundException;
 import org.openmetadata.service.exception.LimitsException;
@@ -58,6 +64,8 @@ import org.openmetadata.service.resources.databases.DatabaseMapper;
 import org.openmetadata.service.resources.databases.DatabaseSchemaMapper;
 import org.openmetadata.service.resources.databases.DatabaseUtil;
 import org.openmetadata.service.resources.databases.TableMapper;
+import org.openmetadata.service.resources.pipelines.PipelineMapper;
+import org.openmetadata.service.resources.services.pipeline.PipelineServiceMapper;
 import org.openmetadata.service.security.AuthorizationException;
 import org.openmetadata.service.util.FullyQualifiedName;
 
@@ -92,6 +100,10 @@ public class OpenLineageEntityCreator {
 
   private record CreatedEntity(String entityType, UUID id, String fullyQualifiedName) {}
 
+  /** A missing job's pipeline: its service, name, display name (the job name) and description. */
+  public record PipelineDraft(
+      String service, String name, String displayName, String description, String createdBy) {}
+
   /** Where a missing table goes. {@code database} is null when the dataset name omits it. */
   public record TableLocation(String service, String database, String schema, String table) {}
 
@@ -105,6 +117,8 @@ public class OpenLineageEntityCreator {
   private final DatabaseMapper databaseMapper = new DatabaseMapper();
   private final DatabaseSchemaMapper schemaMapper = new DatabaseSchemaMapper();
   private final TableMapper tableMapper = new TableMapper();
+  private final PipelineServiceMapper pipelineServiceMapper = new PipelineServiceMapper();
+  private final PipelineMapper pipelineMapper = new PipelineMapper();
   private final CreateAuthorization createAuthorization;
 
   public OpenLineageEntityCreator(CreateAuthorization createAuthorization) {
@@ -130,6 +144,57 @@ public class OpenLineageEntityCreator {
               new TableDraft(location, columns, description(facets), owners(facets), createdBy));
     }
     return result;
+  }
+
+  /**
+   * Creates the pipeline of an OpenLineage job, and its service (a Spark pipeline service, which
+   * holds pushed metadata only) when that does not exist yet. Both are authorized like REST creates;
+   * a refusal takes back what was created. An existing pipeline of that name is returned, never
+   * changed.
+   */
+  public OpenLineageResolution createPipeline(PipelineDraft draft) {
+    CreationRun run = new CreationRun(draft.createdBy());
+    OpenLineageResolution result;
+    try {
+      PipelineService service = findOrCreatePipelineService(run, draft.service());
+      result = resolved(findOrCreatePipeline(run, service, draft).getEntityReference());
+    } catch (AuthorizationException | LimitsException e) {
+      run.rollBack();
+      result = unresolved(CREATE_NOT_ALLOWED, e.getMessage());
+    } catch (RuntimeException e) {
+      run.rollBack();
+      result = unresolved(INVALID_ENTITY, e.getMessage());
+    }
+    return result;
+  }
+
+  private PipelineService findOrCreatePipelineService(CreationRun run, String name) {
+    return run.findOrCreate(
+        Entity.PIPELINE_SERVICE,
+        FullyQualifiedName.build(name),
+        () ->
+            pipelineServiceMapper.createToEntity(
+                new CreatePipelineService()
+                    .withName(name)
+                    .withServiceType(CreatePipelineService.PipelineServiceType.Spark)
+                    .withConnection(new PipelineConnection().withConfig(new SparkConnection()))
+                    .withDescription("Pipelines of the jobs that report OpenLineage events."),
+                run.createdBy()));
+  }
+
+  private Pipeline findOrCreatePipeline(
+      CreationRun run, PipelineService service, PipelineDraft draft) {
+    return run.findOrCreate(
+        Entity.PIPELINE,
+        FullyQualifiedName.add(service.getFullyQualifiedName(), draft.name()),
+        () ->
+            pipelineMapper.createToEntity(
+                new CreatePipeline()
+                    .withName(draft.name())
+                    .withDisplayName(draft.displayName())
+                    .withService(service.getFullyQualifiedName())
+                    .withDescription(draft.description()),
+                run.createdBy()));
   }
 
   private OpenLineageResolution createUnderService(TableDraft draft) {

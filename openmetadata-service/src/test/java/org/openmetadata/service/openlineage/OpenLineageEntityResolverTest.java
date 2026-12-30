@@ -192,28 +192,32 @@ class OpenLineageEntityResolverTest {
   }
 
   @Test
-  void buildPipelineName_handlesSpecialCharacters() {
-    // The resolver sanitizes namespace for pipeline name
-    // Verify the expected format: namespace-name with special chars replaced
-    String namespace = "http://airflow:8080";
-    String name = "my_dag";
+  void buildPipelineName_namespacesTheJobName() {
+    assertEquals(
+        "http___airflow_8080-my_dag",
+        OpenLineageEntityResolver.buildPipelineName("http://airflow:8080", "my_dag"));
+    assertEquals(
+        "ldprod-agg_job", OpenLineageEntityResolver.buildPipelineName("ldprod", "agg_job"));
+    assertEquals("my_dag", OpenLineageEntityResolver.buildPipelineName(null, "my_dag"));
+    assertEquals("ns-a_b", OpenLineageEntityResolver.buildPipelineName("ns", "a::b"));
+  }
 
-    // Expected: non-alphanumeric chars replaced with _
-    String expectedPrefix = "http___airflow_8080";
-    String expected = expectedPrefix + "-" + name;
-
-    // We can't call private method directly, but we can verify the pattern
-    String sanitized = namespace.replaceAll("[^a-zA-Z0-9_-]", "_");
-    assertEquals("http___airflow_8080", sanitized);
+  /** One job name in two namespaces (clusters) never shares a pipeline. */
+  @Test
+  void buildPipelineName_sameJobInTwoNamespaces_givesTwoPipelines() {
+    assertNotEquals(
+        OpenLineageEntityResolver.buildPipelineName("ldprod", "agg_job"),
+        OpenLineageEntityResolver.buildPipelineName("lddemo", "agg_job"));
   }
 
   @Test
-  void buildPipelineFqn_usesDefaultService() {
-    String defaultService = "openlineage";
-    String pipelineName = "my-pipeline";
+  void buildPipelineName_tooLong_isCutWithAStableHash() {
+    String job = "x".repeat(300);
+    String first = OpenLineageEntityResolver.buildPipelineName("ldprod", job);
 
-    String expectedFqn = defaultService + "." + pipelineName;
-    assertEquals("openlineage.my-pipeline", expectedFqn);
+    assertEquals(256, first.length());
+    assertEquals(first, OpenLineageEntityResolver.buildPipelineName("ldprod", job));
+    assertNotEquals(first, OpenLineageEntityResolver.buildPipelineName("ldprod", job + "y"));
   }
 
   @Test
@@ -2307,7 +2311,177 @@ class OpenLineageEntityResolverTest {
   }
 
   // ====================================================================================
-  // resolvePipeline: pipelines are found, never created
+  // resolveContainer: HDFS paths match Liga-HDFS containers by path, walking up to the dataset
+  // ====================================================================================
+
+  private static org.openmetadata.schema.entity.data.Container hdfsContainer(
+      String fqn, String fullPath) {
+    org.openmetadata.schema.entity.data.Container container =
+        new org.openmetadata.schema.entity.data.Container();
+    container.setId(UUID.randomUUID());
+    container.setName(fqn.substring(fqn.lastIndexOf('.') + 1));
+    container.setFullyQualifiedName(fqn);
+    container.setFullPath(fullPath);
+    return container;
+  }
+
+  /**
+   * A Spark write to a part file under a partition, addressed through a NameNode host, lands on the
+   * dataset container the catalog records under the nameservice: the full-path lookups miss, the
+   * prefix lookup of the dataset folder hits.
+   */
+  @Test
+  void resolveContainer_hdfsPartFile_resolvesTheDatasetContainerByPath() {
+    OpenLineageEntityResolver resolver = new OpenLineageEntityResolver(false, "openlineage");
+    @SuppressWarnings("unchecked")
+    EntityRepository<org.openmetadata.schema.entity.data.Container> repo =
+        mock(EntityRepository.class);
+    org.openmetadata.schema.entity.data.Container cdr =
+        hdfsContainer("ldp_hdfs.user_ldprod.cdr", "hdfs://ldpns/user/ldprod/cdr");
+    java.util.List<String> lookups = new java.util.ArrayList<>();
+
+    try (MockedStatic<Entity> mockedEntity = mockStatic(Entity.class)) {
+      mockedEntity.when(() -> Entity.getEntityRepository(Entity.CONTAINER)).thenReturn(repo);
+      when(repo.getFields(anyString())).thenReturn(mock(Fields.class));
+      when(repo.listAll(any(Fields.class), any()))
+          .thenAnswer(
+              invocation -> {
+                ListFilter filter = invocation.getArgument(1);
+                String value = filter.getQueryParams().get("jsonFieldValue");
+                lookups.add(value);
+                return "/user/ldprod/cdr".equals(value) ? List.of(cdr) : List.of();
+              });
+
+      EntityReference result =
+          resolver.resolveContainer("hdfs://nn1:8020", "/user/ldprod/cdr/date_key=20261229/part-0");
+
+      assertEquals("ldp_hdfs.user_ldprod.cdr", result.getFullyQualifiedName());
+      assertEquals(
+          List.of(
+              "hdfs://nn1:8020/user/ldprod/cdr/date_key=20261229/part-0",
+              "/user/ldprod/cdr/date_key=20261229/part-0",
+              "hdfs://nn1:8020/user/ldprod/cdr/date_key=20261229",
+              "/user/ldprod/cdr/date_key=20261229",
+              "hdfs://nn1:8020/user/ldprod/cdr",
+              "/user/ldprod/cdr"),
+          lookups);
+    }
+  }
+
+  /** A container of another storage service with the same prefix (an S3 key) is not an HDFS match. */
+  @Test
+  void resolveContainer_hdfsPath_ignoresNonHdfsContainersWithTheSamePrefix() {
+    OpenLineageEntityResolver resolver = new OpenLineageEntityResolver(false, "openlineage");
+    @SuppressWarnings("unchecked")
+    EntityRepository<org.openmetadata.schema.entity.data.Container> repo =
+        mock(EntityRepository.class);
+    org.openmetadata.schema.entity.data.Container s3 =
+        hdfsContainer("s3.bucket.data", "s3://bucket/data");
+
+    try (MockedStatic<Entity> mockedEntity = mockStatic(Entity.class)) {
+      mockedEntity.when(() -> Entity.getEntityRepository(Entity.CONTAINER)).thenReturn(repo);
+      when(repo.getFields(anyString())).thenReturn(mock(Fields.class));
+      when(repo.listAll(any(Fields.class), any()))
+          .thenAnswer(
+              invocation -> {
+                ListFilter filter = invocation.getArgument(1);
+                return "/data".equals(filter.getQueryParams().get("jsonFieldValue"))
+                    ? List.of(s3)
+                    : List.of();
+              });
+
+      assertNull(resolver.resolveContainer("hdfs://ldpns", "/data"));
+    }
+  }
+
+  // ====================================================================================
+  // resolvePipeline: created for a job when autoCreateEntities is on and the caller is known
+  // ====================================================================================
+
+  @Test
+  void resolvePipeline_missingJobWithAutoCreatePipelines_createsItsPipelineInTheDefaultService() {
+    OpenLineageEntityCreator creator = mock(OpenLineageEntityCreator.class);
+    OpenLineageEntityResolver resolver =
+        new OpenLineageEntityResolver(false, true, "ldprod_spark", Map.of(), creator);
+    EntityReference created = new EntityReference().withId(UUID.randomUUID()).withType("pipeline");
+    when(creator.createPipeline(any())).thenReturn(OpenLineageResolution.resolved(created));
+
+    try (MockedStatic<Entity> mockedEntity = mockStatic(Entity.class)) {
+      mockedEntity
+          .when(() -> Entity.getEntityReferenceByName(eq(Entity.PIPELINE), anyString(), any()))
+          .thenThrow(new EntityNotFoundException("Not found"));
+
+      assertEquals(created, assertResolved(resolver.resolvePipeline("ldprod", "agg_job", "bot")));
+      assertEquals(created, assertResolved(resolver.resolvePipeline("ldprod", "agg_job", "bot")));
+    }
+    org.mockito.ArgumentCaptor<OpenLineageEntityCreator.PipelineDraft> draft =
+        org.mockito.ArgumentCaptor.forClass(OpenLineageEntityCreator.PipelineDraft.class);
+    org.mockito.Mockito.verify(creator, org.mockito.Mockito.times(1))
+        .createPipeline(draft.capture());
+    assertEquals("ldprod_spark", draft.getValue().service());
+    assertEquals("ldprod-agg_job", draft.getValue().name());
+    assertEquals("agg_job", draft.getValue().displayName());
+    assertEquals("bot", draft.getValue().createdBy());
+  }
+
+  /** autoCreateEntities alone (tables) does not create pipelines: that needs autoCreatePipelines. */
+  @Test
+  void resolvePipeline_autoCreateEntitiesAlone_createsNoPipeline() {
+    OpenLineageEntityCreator creator = mock(OpenLineageEntityCreator.class);
+    OpenLineageEntityResolver resolver =
+        new OpenLineageEntityResolver(true, false, "openlineage", Map.of(), creator);
+
+    try (MockedStatic<Entity> mockedEntity = mockStatic(Entity.class)) {
+      mockedEntity
+          .when(() -> Entity.getEntityReferenceByName(eq(Entity.PIPELINE), anyString(), any()))
+          .thenThrow(new EntityNotFoundException("Not found"));
+
+      assertUnresolved(
+          resolver.resolvePipeline("ldprod", "agg_job", "bot"),
+          UnresolvedReason.PIPELINE_NOT_FOUND);
+      verifyNoInteractions(creator);
+    }
+  }
+
+  @Test
+  void resolvePipeline_withoutACaller_isNeverCreated() {
+    OpenLineageEntityCreator creator = mock(OpenLineageEntityCreator.class);
+    OpenLineageEntityResolver resolver =
+        new OpenLineageEntityResolver(true, true, "openlineage", Map.of(), creator);
+
+    try (MockedStatic<Entity> mockedEntity = mockStatic(Entity.class)) {
+      mockedEntity
+          .when(() -> Entity.getEntityReferenceByName(eq(Entity.PIPELINE), anyString(), any()))
+          .thenThrow(new EntityNotFoundException("Not found"));
+
+      assertUnresolved(
+          resolver.resolvePipeline("ldprod", "agg_job"), UnresolvedReason.PIPELINE_NOT_FOUND);
+      verifyNoInteractions(creator);
+    }
+  }
+
+  /** A job name with dots is one quoted name part of the FQN, so its pipeline is found again. */
+  @Test
+  void resolvePipeline_jobNameWithDots_isLookedUpQuoted() {
+    OpenLineageEntityResolver resolver = new OpenLineageEntityResolver(false, "openlineage");
+    EntityReference expected = new EntityReference().withId(UUID.randomUUID()).withType("pipeline");
+
+    try (MockedStatic<Entity> mockedEntity = mockStatic(Entity.class)) {
+      mockedEntity
+          .when(
+              () ->
+                  Entity.getEntityReferenceByName(
+                      eq(Entity.PIPELINE),
+                      eq("openlineage.\"ldprod-dag.task\""),
+                      eq(Include.NON_DELETED)))
+          .thenReturn(expected);
+
+      assertEquals(expected, assertResolved(resolver.resolvePipeline("ldprod", "dag.task")));
+    }
+  }
+
+  // ====================================================================================
+  // resolvePipeline: lookups
   // ====================================================================================
 
   @Test

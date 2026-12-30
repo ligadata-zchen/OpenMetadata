@@ -33,15 +33,19 @@ import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
 import org.openmetadata.schema.api.data.CreateDatabase;
 import org.openmetadata.schema.api.data.CreateDatabaseSchema;
+import org.openmetadata.schema.api.data.CreatePipeline;
 import org.openmetadata.schema.api.data.CreateTable;
 import org.openmetadata.schema.api.lineage.openlineage.DatasetFacets;
 import org.openmetadata.schema.api.lineage.openlineage.SchemaFacet;
 import org.openmetadata.schema.api.lineage.openlineage.SchemaField;
 import org.openmetadata.schema.api.lineage.openlineage.UnresolvedReason;
+import org.openmetadata.schema.api.services.CreatePipelineService;
 import org.openmetadata.schema.entity.data.Database;
 import org.openmetadata.schema.entity.data.DatabaseSchema;
+import org.openmetadata.schema.entity.data.Pipeline;
 import org.openmetadata.schema.entity.data.Table;
 import org.openmetadata.schema.entity.services.DatabaseService;
+import org.openmetadata.schema.entity.services.PipelineService;
 import org.openmetadata.schema.type.EntityReference;
 import org.openmetadata.schema.type.Include;
 import org.openmetadata.service.Entity;
@@ -52,6 +56,8 @@ import org.openmetadata.service.openlineage.OpenLineageEntityCreator.TableLocati
 import org.openmetadata.service.resources.databases.DatabaseMapper;
 import org.openmetadata.service.resources.databases.DatabaseSchemaMapper;
 import org.openmetadata.service.resources.databases.TableMapper;
+import org.openmetadata.service.resources.pipelines.PipelineMapper;
+import org.openmetadata.service.resources.services.pipeline.PipelineServiceMapper;
 import org.openmetadata.service.security.AuthorizationException;
 
 /**
@@ -567,6 +573,148 @@ class OpenLineageEntityCreatorTest {
       verify(repos.dbRepo, never()).delete(anyString(), any(), anyBoolean(), anyBoolean());
       verify(repos.schemaRepo, never()).delete(anyString(), any(), anyBoolean(), anyBoolean());
       verify(repos.tableRepo, never()).delete(anyString(), any(), anyBoolean(), anyBoolean());
+    }
+  }
+
+  // ====================================================================================
+  // createPipeline: the pipeline of an OpenLineage job, and its Spark service when missing
+  // ====================================================================================
+
+  private static final String JOB_SERVICE = "ldprod_spark";
+  private static final String JOB_PIPELINE = "ldprod-agg_job";
+
+  private record PipelineRepos(
+      EntityRepository<PipelineService> serviceRepo, EntityRepository<Pipeline> pipelineRepo) {}
+
+  @SuppressWarnings("unchecked")
+  private static PipelineRepos stubPipelineRepos(
+      MockedStatic<Entity> mockedEntity,
+      PipelineService existingService,
+      Pipeline existingPipeline) {
+    EntityRepository<PipelineService> serviceRepo = mock(EntityRepository.class);
+    EntityRepository<Pipeline> pipelineRepo = mock(EntityRepository.class);
+    when(serviceRepo.getEntityType()).thenReturn(Entity.PIPELINE_SERVICE);
+    when(pipelineRepo.getEntityType()).thenReturn(Entity.PIPELINE);
+    mockedEntity
+        .when(() -> Entity.getEntityRepository(Entity.PIPELINE_SERVICE))
+        .thenReturn(serviceRepo);
+    mockedEntity.when(() -> Entity.getEntityRepository(Entity.PIPELINE)).thenReturn(pipelineRepo);
+    when(serviceRepo.findByNameOrNull(anyString(), eq(Include.ALL))).thenReturn(existingService);
+    when(pipelineRepo.findByNameOrNull(anyString(), eq(Include.ALL))).thenReturn(existingPipeline);
+    when(serviceRepo.create(eq(null), any(PipelineService.class)))
+        .thenAnswer(invocation -> invocation.getArgument(1));
+    when(pipelineRepo.create(eq(null), any(Pipeline.class)))
+        .thenAnswer(invocation -> invocation.getArgument(1));
+    return new PipelineRepos(serviceRepo, pipelineRepo);
+  }
+
+  private static PipelineService pipelineService() {
+    return new PipelineService()
+        .withId(UUID.randomUUID())
+        .withName(JOB_SERVICE)
+        .withFullyQualifiedName(JOB_SERVICE);
+  }
+
+  private static OpenLineageEntityCreator.PipelineDraft jobDraft() {
+    return new OpenLineageEntityCreator.PipelineDraft(
+        JOB_SERVICE, JOB_PIPELINE, "agg_job", "OpenLineage job `agg_job`", CREATED_BY);
+  }
+
+  @Test
+  void createPipeline_missingServiceAndPipeline_createsASparkServiceAndThePipeline() {
+    List<CreatePipelineService> serviceRequests = new java.util.ArrayList<>();
+    List<CreatePipeline> pipelineRequests = new java.util.ArrayList<>();
+    try (MockedConstruction<PipelineServiceMapper> ignoredService =
+            mockConstruction(
+                PipelineServiceMapper.class,
+                (mockMapper, ctx) ->
+                    when(mockMapper.createToEntity(any(CreatePipelineService.class), anyString()))
+                        .thenAnswer(
+                            invocation -> {
+                              serviceRequests.add(invocation.getArgument(0));
+                              return pipelineService();
+                            }));
+        MockedConstruction<PipelineMapper> ignoredPipeline =
+            mockConstruction(
+                PipelineMapper.class,
+                (mockMapper, ctx) ->
+                    when(mockMapper.createToEntity(any(CreatePipeline.class), anyString()))
+                        .thenAnswer(
+                            invocation -> {
+                              pipelineRequests.add(invocation.getArgument(0));
+                              return new Pipeline()
+                                  .withId(UUID.randomUUID())
+                                  .withName(JOB_PIPELINE)
+                                  .withFullyQualifiedName(JOB_SERVICE + "." + JOB_PIPELINE);
+                            }));
+        MockedStatic<Entity> mockedEntity = mockStatic(Entity.class)) {
+      stubPipelineRepos(mockedEntity, null, null);
+
+      OpenLineageResolution result =
+          new OpenLineageEntityCreator(ALLOW_ALL).createPipeline(jobDraft());
+
+      OpenLineageResolution.Resolved resolved =
+          assertInstanceOf(OpenLineageResolution.Resolved.class, result);
+      assertEquals(JOB_SERVICE + "." + JOB_PIPELINE, resolved.entity().getFullyQualifiedName());
+      assertEquals(
+          CreatePipelineService.PipelineServiceType.Spark, serviceRequests.get(0).getServiceType());
+      assertEquals("agg_job", pipelineRequests.get(0).getDisplayName());
+      assertEquals(JOB_SERVICE, pipelineRequests.get(0).getService());
+    }
+  }
+
+  /** An existing pipeline of that name (another source's) is reused, never replaced. */
+  @Test
+  void createPipeline_existingPipeline_isReturnedUnchanged() {
+    Pipeline existing =
+        new Pipeline()
+            .withId(UUID.randomUUID())
+            .withName(JOB_PIPELINE)
+            .withFullyQualifiedName(JOB_SERVICE + "." + JOB_PIPELINE);
+    try (MockedStatic<Entity> mockedEntity = mockStatic(Entity.class)) {
+      PipelineRepos repos = stubPipelineRepos(mockedEntity, pipelineService(), existing);
+
+      OpenLineageResolution result =
+          new OpenLineageEntityCreator(ALLOW_ALL).createPipeline(jobDraft());
+
+      assertEquals(
+          existing.getId(),
+          assertInstanceOf(OpenLineageResolution.Resolved.class, result).entity().getId());
+      verify(repos.serviceRepo(), never()).create(any(), any());
+      verify(repos.pipelineRepo(), never()).create(any(), any());
+    }
+  }
+
+  @Test
+  void createPipeline_deniedPipeline_rollsBackTheNewService() {
+    PipelineService service = pipelineService();
+    CreateAuthorization auth =
+        (entityType, entity) -> {
+          if (Entity.PIPELINE.equals(entityType)) {
+            throw new AuthorizationException("not allowed");
+          }
+        };
+    try (MockedConstruction<PipelineServiceMapper> ignoredService =
+            mockConstruction(
+                PipelineServiceMapper.class,
+                (mockMapper, ctx) ->
+                    when(mockMapper.createToEntity(any(CreatePipelineService.class), anyString()))
+                        .thenReturn(service));
+        MockedConstruction<PipelineMapper> ignoredPipeline =
+            mockConstruction(
+                PipelineMapper.class,
+                (mockMapper, ctx) ->
+                    when(mockMapper.createToEntity(any(CreatePipeline.class), anyString()))
+                        .thenReturn(new Pipeline().withName(JOB_PIPELINE)));
+        MockedStatic<Entity> mockedEntity = mockStatic(Entity.class)) {
+      PipelineRepos repos = stubPipelineRepos(mockedEntity, null, null);
+
+      OpenLineageResolution result = new OpenLineageEntityCreator(auth).createPipeline(jobDraft());
+
+      assertEquals(
+          UnresolvedReason.CREATE_NOT_ALLOWED,
+          assertInstanceOf(OpenLineageResolution.Unresolved.class, result).reason());
+      verify(repos.serviceRepo()).delete(eq(CREATED_BY), eq(service.getId()), eq(false), eq(true));
     }
   }
 

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | IN PROGRESS — scope confirmed 2026-12-29 (§4b); H0, H1, H3, H4 implemented (§10); H2 open |
+| Status | IN PROGRESS — scope confirmed 2026-12-29 (§4b); H0–H4 implemented (§10) |
 | Date | 2026-12-29 |
 | Branch | `feature/liga-ldp`, based on `feature/liga-aifabric-mlflow` (OpenMetadata `2.1.2` + Liga) |
 | Reference | POC `ligameta-poc/ldp/` (`catoldp/`, `CATOLDP_HADOOP_DESIGN.md`, `Ambari_OpenMetadata_Design.md`), `ligameta-poc/pySpark/`, `ligameta/docs/LDP_INTEGRATION_DESIGN.md` |
@@ -278,3 +278,25 @@ Type names follow the `<type>Connection` rule found on 2026-12-29: type `LigaHDF
 - Tests: Python 13 new (path normalisation, foreign reconcile, end-to-end reuse with lineage, HDFS deletion guard,
   discover), Java 2 new (HBase / Ranger browse connections typed), UI 4 new. Live: discover against LDP-4.1.4 returns the
   cluster, 2 NameNodes, HBase root, Ranger URL, realm and the WebHDFS problem.
+
+### H2 — Spark lineage through OpenLineage (2026-12-29)
+
+- **HDFS paths** (ADR:2026-12-29-openlineage-hdfs-paths-resolve-to-containers-by-folder-path): `hdfs://` / `viewfs://`
+  are storage namespaces in `OpenLineageDatasetNameNormalizer` (an HDFS folder is no longer guessed as a table; a Hive
+  warehouse path still resolves to the Hive table first). `OpenLineageEntityResolver` resolves an HDFS dataset by its
+  path and up to 8 ancestors, each by `fullPath` and then by the folder path alone against an HDFS container's `prefix`,
+  so a part file under partitions, addressed through `hdfs://nn1:8020`, lands on the Liga-HDFS dataset container
+  recorded under `hdfs://ldpns`.
+- **Spark job as pipeline** (ADR:2026-12-29-openlineage-jobs-become-pipelines-only-with-autocreatepipelines): new
+  setting `autoCreatePipelines` (default off, independent of `autoCreateEntities`). With it, the parent job (the Spark
+  application) of an event without a pipeline gets one in `defaultPipelineService` (created as a Spark service when
+  missing) via `OpenLineageEntityCreator.createPipeline` — authorized like a REST create, rolled back on refusal,
+  race-safe, an existing pipeline reused unchanged. Name `<namespace>-<job>` (namespace reduced to `[A-Za-z0-9_-]`,
+  `::` replaced, over 256 characters cut with an 8-character SHA-256 suffix), display name the job; the FQN is built
+  quoted (job names with dots were not found before).
+- Guide: [Spark lineage on LDP](../liga-spark-openlineage.md) (settings, `spark-defaults`, token through
+  `OPENLINEAGE__*` env vars, naming, check with `agg_job_lineage.py`, troubleshooting).
+- Tests: Java unit 222 OpenLineage tests (12 new: HDFS paths and ancestors, prefix matching limited to HDFS containers,
+  pipeline names / hashing / quoting, creation on and off, creator service + pipeline / reuse / rollback); 2 new ITs in
+  `OpenLineageLineageResolutionIT` (HDFS part file → dataset container; `autoCreatePipelines` creates the job's
+  pipeline and Spark service). Not yet live: needs the cluster to reach a deployed OpenMetadata.

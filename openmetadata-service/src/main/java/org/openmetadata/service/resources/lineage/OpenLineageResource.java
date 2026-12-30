@@ -106,6 +106,7 @@ public class OpenLineageResource {
     OpenLineageEntityResolver entityResolver =
         new OpenLineageEntityResolver(
             autoCreate,
+            Boolean.TRUE.equals(settings.getAutoCreatePipelines()),
             pipelineService,
             namespaceMapping,
             new OpenLineageEntityCreator(

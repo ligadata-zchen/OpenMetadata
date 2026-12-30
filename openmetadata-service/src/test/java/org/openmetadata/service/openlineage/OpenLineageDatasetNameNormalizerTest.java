@@ -14,6 +14,7 @@
 package org.openmetadata.service.openlineage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -241,9 +242,45 @@ class OpenLineageDatasetNameNormalizerTest {
   @Test
   void extractCandidates_shortSlashFormNonStorageNamespace_convertedToDots() {
     List<DatasetCandidate> candidates =
-        OpenLineageDatasetNameNormalizer.extractCandidates("hdfs://nn", "my_db/my_table", null);
+        OpenLineageDatasetNameNormalizer.extractCandidates(
+            "hive://metastore:9083", "my_db/my_table", null);
 
     assertEquals(List.of("my_db.my_table"), tableNames(candidates));
+  }
+
+  /** An HDFS folder such as /user/ldprod is a path, not the table user.ldprod. */
+  @Test
+  void extractCandidates_hdfsFolder_isNoTableName() {
+    List<DatasetCandidate> candidates =
+        OpenLineageDatasetNameNormalizer.extractCandidates("hdfs://ldpns", "/user/ldprod", null);
+
+    assertEquals(List.of(), tableNames(candidates));
+  }
+
+  @Test
+  void extractCandidates_hdfsHiveWarehousePath_isTheHiveTable() {
+    List<DatasetCandidate> candidates =
+        OpenLineageDatasetNameNormalizer.extractCandidates(
+            "hdfs://ldpns", "/warehouse/tablespace/managed/hive/sales.db/orders", null);
+
+    assertEquals(List.of("sales.orders"), tableNames(candidates));
+  }
+
+  @Test
+  void hadoopPaths_areStorageAndWalkUpToTheirDataset() {
+    assertTrue(OpenLineageDatasetNameNormalizer.isStorageNamespace("hdfs://ldpns"));
+    assertTrue(OpenLineageDatasetNameNormalizer.isHadoopNamespace("viewfs://cluster/x"));
+    assertFalse(OpenLineageDatasetNameNormalizer.isHadoopNamespace("s3://bucket/x"));
+    assertEquals(
+        "hdfs://nn1:8020",
+        OpenLineageDatasetNameNormalizer.hadoopAuthority("hdfs://nn1:8020/user/ldprod/cdr"));
+    assertEquals(
+        List.of("/user/ldprod/cdr/date_key=1/part-0", "/user/ldprod/cdr/date_key=1"),
+        OpenLineageDatasetNameNormalizer.hadoopAncestors(
+            "hdfs://ldpns/user//ldprod/cdr/date_key=1/part-0/", 1));
+    assertEquals(
+        List.of("/a/b", "/a"),
+        OpenLineageDatasetNameNormalizer.hadoopAncestors("hdfs://ns/a/b", 8));
   }
 
   @Test

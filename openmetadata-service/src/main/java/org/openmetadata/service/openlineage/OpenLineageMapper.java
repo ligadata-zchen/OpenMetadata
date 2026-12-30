@@ -134,7 +134,7 @@ public class OpenLineageMapper {
             output -> new OpenLineageName(output.getNamespace(), output.getName()),
             unresolvedDatasets);
     List<UnresolvedEntity> unresolvedJobs = new ArrayList<>();
-    EdgeDetails details = edgeDetails(event, resolvePipeline(event, unresolvedJobs));
+    EdgeDetails details = edgeDetails(event, resolvePipeline(event, updatedBy, unresolvedJobs));
     return new OpenLineageEventPlan(
         false,
         buildEdges(details, inputs, outputs),
@@ -273,11 +273,11 @@ public class OpenLineageMapper {
   }
 
   private EntityReference resolvePipeline(
-      OpenLineageRunEvent event, List<UnresolvedEntity> unresolvedJobs) {
+      OpenLineageRunEvent event, String updatedBy, List<UnresolvedEntity> unresolvedJobs) {
     OpenLineageName job = pipelineJob(event);
     EntityReference pipeline = null;
     if (job != null) {
-      switch (entityResolver.resolvePipeline(job.namespace(), job.name())) {
+      switch (entityResolver.resolvePipeline(job.namespace(), job.name(), updatedBy)) {
         case OpenLineageResolution.Resolved resolved -> pipeline = resolved.entity();
         case OpenLineageResolution.Unresolved failure -> unresolvedJobs.add(
             toUnresolvedEntity(job, failure));
